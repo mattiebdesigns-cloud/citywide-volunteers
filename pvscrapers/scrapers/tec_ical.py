@@ -23,6 +23,11 @@ a time with no time zone when neither the feed nor the source names one;
 cancelled; no link; missing a category the source requires; a title the
 source's title rules drop (drop_titles, require_titles; see `pvscrapers.core`);
 the same event twice in one feed.
+
+A blank answer (no bytes, or only spaces and line breaks) means zero listings,
+not a broken scraper: when a calendar has no upcoming events, The Events
+Calendar answers its `?ical=1` address with an empty body. Any other text that
+is not an iCalendar file is still an error.
 """
 
 from __future__ import annotations
@@ -50,10 +55,13 @@ def parse_with_report(page_text: str, source: dict, fetched_at: datetime) -> Par
 
     Raises core.SourceError for a bad source entry and ical.ICalError when
     the text is not an iCalendar file (both mean: report a broken scraper).
+    A blank body is a calendar with no events: zero listings, no error.
     """
     if fetched_at.tzinfo is None:
         raise ValueError("fetched_at needs a time zone")
     defaults = SourceDefaults.from_source(source)
+    if not page_text.lstrip("\ufeff").strip():
+        return ParseResult()
     calendar = ical.parse(page_text)
     feed_zone = ical.zone(calendar.text("X-WR-TIMEZONE")) or ical.zone(defaults.timezone)
 

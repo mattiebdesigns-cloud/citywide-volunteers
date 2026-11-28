@@ -260,6 +260,25 @@ def test_not_a_calendar_is_an_error(text):
         tec_ical.parse(text, SOURCE, FETCHED)
 
 
+# A calendar with no upcoming events answers ?ical=1 with HTTP 200 and an empty body.
+@pytest.mark.parametrize("text", ["", "\r\n", "  \n\t\n", "\ufeff", "\ufeff\r\n"])
+def test_blank_body_is_zero_listings_not_an_error(text):
+    result = run(text)
+    assert result.events == []
+    assert result.dropped == []
+
+
+@pytest.mark.parametrize("text", ["There were no results found.", "\n<!DOCTYPE html>\n"])
+def test_text_that_is_not_blank_or_ical_is_still_an_error(text):
+    with pytest.raises(ical.ICalError):
+        run(text)
+
+
+def test_blank_body_still_checks_the_source_entry():
+    with pytest.raises(SourceError):
+        run("", sensitive="no")
+
+
 # Listing overrides (source keys listing_title, signup_url_always), for a calendar of public
 # events that each need volunteers (PROJECT.md 4; docs/sources page of the source).
 
