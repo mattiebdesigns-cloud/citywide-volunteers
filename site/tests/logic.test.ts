@@ -578,6 +578,11 @@ test("no reply-time or fix-time promises anywhere in the site's words (owner, 20
   const promise = /within (a|one|\d+) (day|days|hour|hours|business day)|within 24|24 hours|a few days|usually reply|we('ll| will) (fix|reply|respond)|en un plazo de|unos pocos días|24 horas|normalmente respondemos|lo corregiremos/i;
   for (const lang of ["en", "es"]) {
     const all = walk(JSON.parse(readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), "utf8")));
-    for (const [key, value] of all) assert.doesNotMatch(value, promise, `${lang} ${key}: ${value}`);
+    // about_page.account.sensitive: "we delete the saved star within 30 days" is the deletion rule
+    // (decision 0064, owner's words 2026-11-18), not a reply or fix time. Only that phrase is let through.
+    for (const [key, value] of all) {
+      const checked = key === "about_page.account.sensitive" ? value.replace(/within 30 days|en un plazo de 30 días/, "") : value;
+      assert.doesNotMatch(checked, promise, `${lang} ${key}: ${value}`);
+    }
   }
 });

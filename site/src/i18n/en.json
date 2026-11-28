@@ -418,7 +418,24 @@
     "near_you": {
       "heading": "Find one near you",
       "body": "Each listing shows its part of the city and its neighborhood.",
-      "filters": "Filters help you choose a day, a time of day and a cause."
+      "filters": "You can always filter shifts by cause, date, time of day and location."
+    },
+    "ways": {
+      "heading": "Ways to join",
+      "show_up": "Just show up: no sign-up needed. Arrive at the start time.",
+      "sign_up": "Sign-up required on host's site: save a spot on the host's page before you go.",
+      "apply": "Apply on host's site: the host reviews you first. This may need a form, a background check, training or a license. Wait for their answer before you go."
+    },
+    "account": {
+      "heading": "Your account",
+      "recommended": "Your Recommended Shifts shows your preferred causes and activities.",
+      "star": "Star recurring shifts and organizations to put them at the top.",
+      "privacy_heading": "Your data is secure and private.",
+      "control": "You control your data.",
+      "team": "If you are part of a team, the team's organizer only sees the team's total hours and how many members took part, never any one person's hours or shifts.",
+      "device": "Your swipe choices stay on your device unless you save them to an account. When you're signed in, your starred shifts save to your account.",
+      "sensitive_lead": "Sensitive shifts, such as political actions and protests, get extra protection.",
+      "sensitive": "We never store your stars for these shifts; they stay on your device. If a shift you starred is marked sensitive later, we delete the saved star within 30 days. If you log one of these shifts, we delete the record of it 30 days after the shift's date, and our backups drop it within a week after that. Then only your total hours remain. You can also mark any shift you log as sensitive."
     },
     "everyone": {
       "heading": "Built for everyone",

@@ -5,6 +5,15 @@
 export const ABOUT_SECTIONS = ["shifts", "near-you", "everyone", "private", "more", "rewards", "why", "support", "contact"] as const;
 export type AboutSection = (typeof ABOUT_SECTIONS)[number];
 
+/**
+ * Sections that reuse an onboarding drawing (src/components/ui/onboardingArt.ts)
+ * instead of one of the nine About drawings, the same drawing as the matching
+ * onboarding screen (decision 0066 amendment, 2026-11-18; decision 0064):
+ * "Ways to join" (live now) and "Your account" (only when accounts.url is set).
+ */
+export const ABOUT_ONBOARDING_ART = { "ways-to-join": "set-time", account: "privacy" } as const;
+export type AboutOnboardingSection = keyof typeof ABOUT_ONBOARDING_ART;
+
 /** The About page's running totals (owner, 2026-11-10): numbers only, from the totals file. */
 export interface AboutTotals {
   /** Dated shifts plus flexible cards ever listed. */
@@ -14,7 +23,7 @@ export interface AboutTotals {
 }
 
 /**
- * Reads the totals from the running totals file (metrics/listings-ledger.json,
+ * Reads the totals from the running totals file (kept in the private repo,
  * version 4 or later: {"totals": {"shifts", "cards", "organizations",
  * "neighborhoods"}}). Only those four whole numbers are read; the file's note
  * and anything else in it never reach the page. Throws a plain message when a

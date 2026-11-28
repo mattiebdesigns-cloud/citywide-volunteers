@@ -418,7 +418,24 @@
     "near_you": {
       "heading": "Encuentre uno cerca de usted",
       "body": "Cada anuncio muestra su parte de la ciudad y su barrio.",
-      "filters": "Los filtros le ayudan a elegir un día, una hora del día y una causa."
+      "filters": "Siempre puede filtrar los turnos por causa, fecha, hora del día y lugar."
+    },
+    "ways": {
+      "heading": "Formas de participar",
+      "show_up": "Llegar sin inscribirse: no hace falta inscripción. Llegue a la hora de inicio.",
+      "sign_up": "Inscripción en la página de la organización: reserve su lugar en la página de la organización antes de ir.",
+      "apply": "Solicitud en la página de la organización: la organización revisa su solicitud primero. Puede requerir un formulario, una verificación de antecedentes, una capacitación o una licencia. Espere su respuesta antes de ir."
+    },
+    "account": {
+      "heading": "Su cuenta",
+      "recommended": "La página Sus turnos recomendados muestra las causas y actividades que usted prefiere.",
+      "star": "Marque con una estrella los turnos recurrentes y las organizaciones para ponerlos arriba.",
+      "privacy_heading": "Sus datos están protegidos y son privados.",
+      "control": "Usted controla sus datos.",
+      "team": "Si usted forma parte de un equipo, quien organiza el equipo solo ve las horas totales del equipo y cuántas personas participaron, nunca las horas ni los turnos de una persona en particular.",
+      "device": "Sus elecciones al deslizar se quedan en su dispositivo, a menos que las guarde en una cuenta. Cuando inicia sesión, sus turnos con estrella se guardan en su cuenta.",
+      "sensitive_lead": "Los turnos sensibles, como acciones políticas y protestas, reciben protección adicional.",
+      "sensitive": "Nunca guardamos sus estrellas para estos turnos; se quedan en su dispositivo. Si un turno que marcó con estrella se marca como sensible más tarde, borramos la estrella guardada en un plazo de 30 días. Si registra uno de estos turnos, borramos el registro 30 días después de la fecha del turno, y nuestras copias de seguridad lo eliminan en la semana siguiente. Después solo quedan sus horas totales. También puede marcar como sensible cualquier turno que registre."
     },
     "everyone": {
       "heading": "Hecho para todos",

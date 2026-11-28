@@ -1,7 +1,10 @@
 ---
 /**
  * About page (decision 0025; PROJECT.md 2, 5, 10, 11.4): one page to scroll,
- * nine sections in order, each a drawing, a heading and a few short lines.
+ * sections in order, each a drawing, a heading and a few short lines.
+ * "Ways to join" is always there; "Your account" is built only when the
+ * city's settings have accounts.url (decision 0066 amendment, 2026-11-18;
+ * decision 0064), with the onboarding's words.
  * The owner can also send it to the City's Office of Volunteerism and to
  * possible sponsors, so it prints as a handout (no section split across
  * pages). Figures are worked out from this build's data (src/lib/about.ts),
@@ -14,6 +17,7 @@ import { MEDICAID, startDateText } from "../../../lib/medicaid.ts";
 import { cityName } from "../../../lib/og.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
 import { siteLinks } from "../../../lib/links.ts";
+import { accountsUrl } from "../../../lib/accounts.ts";
 
 export const getStaticPaths = languagePaths;
 
@@ -47,6 +51,8 @@ const [emailBefore, emailAfter] = t("about_page.contact.email").split("{email}")
 // place as the Progress page's (src/data/links.json), never typed into the page.
 const codeUrl = siteLinks().code_url;
 const [reachBefore, reachAfter] = t("progress.reach_out").split("{reach_out}");
+// "Your account" only when accounts are on; with accounts.url empty (today) it is not in the build.
+const accountsOn = accountsUrl(settings) !== "";
 ---
 
 <Base lang={lang} title={t("about_page.title", { site_name: siteName })} alternates={alternates} path={paths.about(lang)}>
@@ -85,6 +91,17 @@ const [reachBefore, reachAfter] = t("progress.reach_out").split("{reach_out}");
       <p>{t("about_page.near_you.filters")}</p>
     </section>
 
+    {/* Ways to join (decision 0066 amendment, 2026-11-18): the three join labels on the listings. */}
+    <section class="about__section" aria-labelledby="about-ways-to-join" data-about-ways>
+      <AboutArt id="ways-to-join" />
+      <h2 id="about-ways-to-join">{t("about_page.ways.heading")}</h2>
+      <ul>
+        <li>{t("about_page.ways.show_up")}</li>
+        <li>{t("about_page.ways.sign_up")}</li>
+        <li>{t("about_page.ways.apply")}</li>
+      </ul>
+    </section>
+
     <section class="about__section" aria-labelledby="about-everyone">
       <AboutArt id="everyone" />
       <h2 id="about-everyone">{t("about_page.everyone.heading")}</h2>
@@ -110,6 +127,21 @@ const [reachBefore, reachAfter] = t("progress.reach_out").split("{reach_out}");
         <li>{t("about_page.private.sensitive")}</li>
       </ul>
     </section>
+
+    {/* Your account (decision 0064 screens 12 and 15, owner's words 2026-11-16 and 2026-11-18; "never sold" held). */}
+    {accountsOn && (
+      <section class="about__section" aria-labelledby="about-account" data-about-account>
+        <AboutArt id="account" />
+        <h2 id="about-account">{t("about_page.account.heading")}</h2>
+        <p>{t("about_page.account.recommended")}</p>
+        <p><span aria-hidden="true">☆ </span>{t("about_page.account.star")}</p>
+        <h3>{t("about_page.account.privacy_heading")}</h3>
+        <p>{t("about_page.account.control")}</p>
+        <p>{t("about_page.account.team")}</p>
+        <p>{t("about_page.account.device")}</p>
+        <p><strong>{t("about_page.account.sensitive_lead")}</strong> {t("about_page.account.sensitive")}</p>
+      </section>
+    )}
 
     <section class="about__section" aria-labelledby="about-more">
       <AboutArt id="more" />

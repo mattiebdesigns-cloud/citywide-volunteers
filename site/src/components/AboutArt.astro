@@ -12,10 +12,11 @@
  * Decorative: the heading and words beside it say everything, so screen
  * readers skip it.
  */
-import { ABOUT_SECTIONS, type AboutSection } from "../lib/about.ts";
+import { ABOUT_ONBOARDING_ART, ABOUT_SECTIONS, type AboutOnboardingSection, type AboutSection } from "../lib/about.ts";
+import { onboardingSvg } from "./ui/onboardingArt.ts";
 
 interface Props {
-  id: AboutSection;
+  id: AboutSection | AboutOnboardingSection;
 }
 
 type ArtModule = { aboutArt?: Record<string, string> };
@@ -40,10 +41,15 @@ const placeholder =
   '<svg viewBox="0 0 480 300" aria-hidden="true" focusable="false"><circle cx="240" cy="150" r="90" fill="#fff" opacity=".55"/><rect x="160" y="138" width="160" height="24" rx="12" fill="var(--art-fill-2)"/></svg>';
 
 const { id } = Astro.props;
-const drawing = found?.aboutArt?.[id] ?? placeholder;
+// "Ways to join" and "Your account" reuse an onboarding drawing (pv-design's, MIT).
+const reused = (ABOUT_ONBOARDING_ART as Record<string, string>)[id];
+const reusedDrawing = reused ? onboardingSvg(reused) : "";
+if (reused && !reusedDrawing) throw new Error(`onboardingArt.ts has no drawing "${reused}" for the About section ${id}`);
+const drawing = reused ? reusedDrawing : (found?.aboutArt?.[id] ?? placeholder);
+const placeholderShown = !reused && !found;
 ---
 
-<div class="about-art" data-art={id} data-placeholder={found ? undefined : "true"} aria-hidden="true" set:html={drawing} />
+<div class="about-art" data-art={id} data-placeholder={placeholderShown ? "true" : undefined} aria-hidden="true" set:html={drawing} />
 
 <style>
   .about-art {

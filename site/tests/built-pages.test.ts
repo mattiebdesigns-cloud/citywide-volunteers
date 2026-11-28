@@ -703,22 +703,25 @@ test("a Volunteer Team listing never also says 'Good for groups'; other listings
 
 // ---- About page (decision 0025) ----
 
-test("About page: nine sections in order, each with its drawing, heading and words", () => {
+test("About page: ten sections in order (Your account only with accounts on), each with its drawing, heading and words", () => {
   const b = build({ PV_SITE_URL: URL_ });
   try {
-    const order = ["shifts", "near-you", "everyone", "private", "more", "rewards", "why", "support", "contact"];
+    const order = ["shifts", "near-you", "ways-to-join", "everyone", "private", "more", "rewards", "why", "support", "contact"];
     for (const lang of ["en", "es"]) {
       const tr = i18n.translator(lang);
       const html = b.read(`${lang}/about/index.html`);
       const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
-      assert.deepEqual([...main.matchAll(/data-art="([^"]+)"/g)].map((m) => m[1]), order);
+      assert.deepEqual([...main.matchAll(/class="about-art" data-art="([^"]+)"/g)].map((m) => m[1]), order);
       assert.doesNotMatch(main, /data-placeholder/, "the real drawings, not placeholders");
       for (const m of main.matchAll(/<div class="about-art"[^>]*>/g)) assert.match(m[0], /aria-hidden="true"/);
-      assert.equal([...main.matchAll(/<svg/g)].length, 9);
+      assert.equal([...main.matchAll(/<svg/g)].length, 10);
+      // "Ways to join" reuses the onboarding's drawing for that screen (decision 0066 amendment, 2026-11-18).
+      assert.match(main, /<div class="about-art" data-art="ways-to-join"[^>]*>\s*<svg[^>]*data-art="set-time"/);
       const h2 = [...main.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map((m) => decode(m[1])).filter((h) => h !== tr.t("about_page.open.heading"));
       assert.deepEqual(h2, [
         tr.t("about_page.shifts.heading"),
         tr.t("about_page.near_you.heading"),
+        tr.t("about_page.ways.heading"),
         tr.t("about_page.everyone.heading"),
         tr.t("about_page.private.heading"),
         tr.t("about_page.more.heading"),
@@ -735,6 +738,16 @@ test("About page: nine sections in order, each with its drawing, heading and wor
       }
       // The new bullets: the calculator link with the rule's year from its settings, and the City line.
       assert.match(main, new RegExp(`<a href="/${lang}/medicaid-hours/"[^>]*>[^<]*2027`));
+      // The owner's filter line and the three ways to join, as a list (2026-11-18).
+      assert.ok(text(main).includes(tr.t("about_page.near_you.filters")));
+      if (lang === "en") assert.equal(tr.t("about_page.near_you.filters"), "You can always filter shifts by cause, date, time of day and location.");
+      const ways = main.slice(main.indexOf("data-about-ways"), main.indexOf("</section>", main.indexOf("data-about-ways")));
+      assert.deepEqual(
+        [...ways.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => decode(m[1])),
+        ["show_up", "sign_up", "apply"].map((k) => tr.t(`about_page.ways.${k}`)),
+      );
+      // Accounts are off in this build: no "Your account" section.
+      assert.doesNotMatch(main, /data-about-account|about-account/);
       for (const key of ["why.one_place", "why.spanish", "support.sponsors"]) {
         assert.ok(text(main).includes(tr.t(`about_page.${key}`)), key);
       }
@@ -1182,10 +1195,12 @@ test("About page words: plain, no typed-in numbers, no 'just' or 'simply', print
   const walk = (o: unknown): string[] =>
     typeof o === "string" ? [o] : Object.values(o as Record<string, unknown>).flatMap(walk);
   for (const lang of ["en", "es"]) {
-    const words = walk(JSON.parse(readFileSync(join(site, `src/i18n/${lang}.json`), "utf8")).about_page);
-    for (const w of words) {
-      assert.doesNotMatch(w, /\d/, `${lang}: no numbers typed into the words: ${w}`);
-      if (lang === "en") assert.doesNotMatch(w, /\b(just|simply|obviously)\b/i, w);
+    const about = JSON.parse(readFileSync(join(site, `src/i18n/${lang}.json`), "utf8")).about_page;
+    for (const w of walk(about)) {
+      const rule = w === about.account.sensitive ? w.replaceAll("30", "") : w;
+      assert.doesNotMatch(rule, /\d/, `${lang}: no numbers typed into the words: ${w}`);
+      const label = lang === "en" && w === about.ways.show_up ? w.replace(/^Just show up:/, "") : w;
+      if (lang === "en") assert.doesNotMatch(label, /\b(just|simply|obviously)\b/i, w);
     }
   }
   const page = readFileSync(join(site, "src/pages/[lang]/about/index.astro"), "utf8");
