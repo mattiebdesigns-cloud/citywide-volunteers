@@ -1,6 +1,7 @@
 """Public-repo safety checks (PROJECT.md sections 3 and 13; CLAUDE.md "Never commit here").
 
 - No private folder, source list or .env file in this repo, now or in its history.
+- No file names the private repo, a private folder path or a local path (Q278).
 - No key-shaped text in tracked files or in the history.
 - The checkers themselves catch what they should (self-tests with invented keys).
 """
@@ -353,3 +354,168 @@ def test_leak_check_flags_listed_copy_once_public_source_changes(tmp_path):
     assert problems == [
         "private file web/src/lib/art/causeArt.ts has an exact copy in the public repo or its history"
     ]
+
+
+# ---------------------------------------------------------------------------
+# Words inside the public repo's files (owner, Q278; checklist Q143).
+# Local paths and the invented repo name are assembled at run time, so this
+# file never contains them itself.
+
+HOME = "/" + "Users"
+NAME = "invented-" + "hidden-place"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "// built from " + HOME + "/someone/code/thing/data",
+        "cd " + "~" + "/code/thing",
+        "cp out.json " + "/tm" + "p/build/out.json",
+        "file:///" + "tm" + "p/x.html",
+        "see " + "/ho" + "me/someone/thing",
+        "C:\\" + "Users\\someone\\thing",
+        "cache in " + "/private/va" + "r/folders/ab/xyz",
+        "key in " + "~" + "/.ssh/id_x",
+    ],
+)
+def test_text_check_catches_local_paths(line: str):
+    assert repo_guard.scan_private_words(line, "site/src/x.ts") == [
+        (1, "a path on someone's computer")
+    ]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "// Field names from supabase/functions/x/index.ts.",
+        "// Field names and limits from support/contact-worker/README.md.",
+        "See web/src/lib/x.ts for the rules.",
+        "the totals file (metrics/listings-ledger.json, version 4)",
+        "outreach/drafts/a.md",
+        "`config/` holds it",
+        "see docs/sources/a-source.md",
+        "see docs/decisions/0066-x.md",
+        "fixtures in tests/fixtures/campaign/page.html",
+        'return root / "config/sources.yml"',
+    ],
+)
+def test_text_check_catches_private_folder_paths(line: str):
+    hits = repo_guard.scan_private_words(line, "site/src/x.ts")
+    assert len(hits) == 1 and hits[0][1].startswith("private folder path "), hits
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "git clone https://github.com/someone/" + NAME + ".git",
+        "next to " + NAME.replace("-", "_") + " on disk",
+        "# " + NAME.upper() + " holds it",
+    ],
+)
+def test_text_check_catches_private_repo_name(line: str):
+    hits = repo_guard.scan_private_words(line, "site/src/x.ts", {NAME})
+    assert hits == [(1, "names the private repo")]
+    assert all(NAME not in what for _, what in hits)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Labelled as private, on the same line or the line before or after.
+        "/** The id pattern (web/README.md, private): ids that match. */",
+        "// the private repo's metrics/listings-ledger.json",
+        "// web/README.md contract in\n// the private repo). Built only when set.",
+        (
+            "The exception applies only in the private repo: it needs PROJECT.md and\n"
+            "config/sources.yml at the repo root."
+        ),
+        "// (support/contact-worker README, private).",
+        # The settings file every city has (Q252).
+        "// a city chooses its drawing in config/site.yml",
+        # A folder inside another path, a web address or a package name.
+        "site/src/config/filters.ts",
+        "pvscrapers/support/x.py",
+        "https://example.org/support/help and https://example.org/web/x",
+        'import { createClient } from "@supabase/supabase-js";',
+        "../web/x.ts",
+        # Words, not paths.
+        "Supabase holds accounts; config files are private; support us.",
+        "Say /users/ in a web address path: https://example.org/users/1",
+        "Write temp files to ${{ runner.temp }}/build.",
+        # The name rule matches whole words only.
+        "citywide-volunteers and " + NAME + "s-extra and pre-" + NAME,
+    ],
+)
+def test_text_check_allows_approved_and_ordinary_text(text: str):
+    assert repo_guard.scan_private_words(text, "site/src/x.ts", {NAME}) == []
+
+
+def test_text_check_needs_the_label_near_the_path():
+    text = "This file is private.\n\n\n// from supabase/functions/x."
+    assert repo_guard.scan_private_words(text, "site/src/x.ts") == [
+        (4, "private folder path supabase/")
+    ]
+
+
+def test_text_check_folder_rule_skips_only_the_guard_files():
+    line = "supabase/migrations/001.sql"
+    assert repo_guard.scan_private_words(line, "tests/test_repo_guards.py") == []
+    assert repo_guard.scan_private_words(line, "tests/guards/repo_guard.py") == []
+    assert repo_guard.scan_private_words(line, "tests/test_other.py")
+    # The local-path and name rules still apply to the guard files.
+    local = HOME + "/someone/x"
+    assert repo_guard.scan_private_words(local, "tests/test_repo_guards.py")
+    assert repo_guard.scan_private_words(NAME, "tests/guards/repo_guard.py", {NAME})
+
+
+def test_guard_file_does_not_flag_itself():
+    path = ROOT / "tests/guards/repo_guard.py"
+    text = path.read_text(encoding="utf-8")
+    assert repo_guard.scan_private_words(text, "tests/guards/repo_guard.py") == []
+
+
+def test_private_repo_names_come_from_folder_and_origin(tmp_path):
+    import subprocess
+
+    private = tmp_path / NAME
+    private.mkdir()
+    subprocess.run(["git", "init", "-q", str(private)], check=True)
+    assert repo_guard.private_repo_names(private) == {NAME}
+    subprocess.run(
+        ["git", "-C", str(private), "remote", "add", "origin", "git@example.org:o/other-name.git"],
+        check=True,
+    )
+    assert repo_guard.private_repo_names(private) == {NAME, "other-name"}
+
+
+def test_leak_check_reads_file_text_and_never_prints_the_name(tmp_path):
+    import subprocess
+
+    public = tmp_path / "public"
+    private = tmp_path / NAME
+    public.mkdir()
+    private.mkdir()
+    git = _new_repo(public)
+    subprocess.run(["git", "init", "-q", str(private)], check=True)
+    page = public / "site/src/page.ts"
+    page.parent.mkdir(parents=True)
+    page.write_text(
+        "// ok line\n"
+        "// see ../" + NAME + "/data\n"
+        "// from support/contact-worker/README.md\n"
+        "// built in " + HOME + "/someone/x\n"
+    )
+    subprocess.run([*git, "add", "site"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "Add page"], check=True)
+    problems = [p for p in repo_guard.find_leaks(public, private) if "(in the file's text)" in p]
+    assert problems == [
+        "site/src/page.ts:2: names the private repo (in the file's text)",
+        "site/src/page.ts:3: private folder path support/ (in the file's text)",
+        "site/src/page.ts:4: a path on someone's computer (in the file's text)",
+    ]
+    # Without the private repo, the name is unknown; the other rules still run.
+    without = [p for p in repo_guard.find_leaks(public) if "(in the file's text)" in p]
+    assert without == problems[1:]
+    # An untracked new file is read too (it could be committed next).
+    (public / "site/src/new.ts").write_text("// " + "~" + "/code/x\n")
+    assert any(p.startswith("site/src/new.ts:1:") for p in repo_guard.find_leaks(public))

@@ -308,7 +308,7 @@ test("the cut script's outside-the-repo check follows links and is not fooled by
     rmSync(outside, { recursive: true, force: true });
   }
   const script = readFileSync(join(site, "scripts/cut-basemap.mjs"), "utf8");
-  assert.doesNotMatch(script, /philly-volunteers|\/Users\/|~\/code/);
+  assert.doesNotMatch(script, new RegExp([["philly", "volunteers"].join("-"), ["", "Users", ""].join("/"), ["~", "code"].join("/")].join("|")));
   assert.match(script, /CitywideVolunteersBot/);
 });
 

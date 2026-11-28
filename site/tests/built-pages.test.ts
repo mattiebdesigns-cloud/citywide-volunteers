@@ -1046,7 +1046,7 @@ test("Contact form (decision 0046): fields match the Worker's contract; Turnstil
       const form = html.match(/<form[^>]*>[\s\S]*?<\/form>/)![0];
       assert.match(form, /<form[^>]*method="post"/);
       assert.match(form, /action="https:\/\/contact\.phillyvolunteers\.org\/"/);
-      // Field names and limits from support/contact-worker/README.md.
+      // Field names and limits from the contact worker README (private repo).
       const names = [...form.matchAll(/\sname="([^"]+)"/g)].map((m) => m[1]).sort();
       assert.deepEqual(names, ["email", "kind", "lang", "message", "name", "website"]);
       assert.deepEqual([...form.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]), ["listing-fix", "add-org", "press", "other", "build-city"], "menu order (owner, 2026-11-13: Build this for my city last)");

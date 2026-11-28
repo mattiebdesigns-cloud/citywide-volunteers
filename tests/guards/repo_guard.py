@@ -16,6 +16,16 @@ Two checks:
    copied into the private repo (COPIED_FROM_PUBLIC), each only while it is
    byte-identical to its source in the public repo's latest commit.
 
+   It also reads the words inside the public repo's current files (owner,
+   Q278; checklist Q143). A file may not name the private repo, name a private
+   folder as a path, or give a path on someone's computer (a home folder,
+   a temp folder or the projects folder). A private folder path is allowed
+   when the same line, or the line just before or after it, says it is private,
+   as in "(web/README.md, private)" or "in the private repo". The private
+   repo's name is never written into this file: it is read from the private
+   repo (its folder name and its origin address), so that part runs only when
+   the private repo is given.
+
 2. Secret scan. Looks for key-shaped text, and for passwords written into
    web addresses (scheme://user:password@host), in tracked files and in every
    added line of the git history, and in every commit and tag message. It never
@@ -219,6 +229,7 @@ def find_leaks(public_repo: Path, private_repo: Path | None = None) -> list[str]
         reason = forbidden_reason(path)
         if reason:
             problems.append(f"{path}: {reason} (in the git history)")
+    problems += find_private_words(public_repo, private_repo)
     if private_repo is not None:
         public_blobs = all_blob_ids(public_repo)
         for blob, path in sorted(private_blob_ids(private_repo).items()):
@@ -230,6 +241,112 @@ def find_leaks(public_repo: Path, private_repo: Path | None = None) -> list[str]
                     f"private file {path} has an exact copy in the public repo or its history"
                 )
     return sorted(set(problems))
+
+
+# Words inside the public repo's files (owner, Q278; checklist Q143).
+
+# Paths on someone's computer: home folders (macOS, Linux, Windows), temp
+# folders and the projects folder. Each pattern is written so that this file
+# does not match itself (for example "User[s]").
+LOCAL_PATH_PATTERNS = (
+    re.compile(r"(?<![\w.\-])/User[s]/"),
+    re.compile(r"(?<![\w.\-])/hom[e]/[A-Za-z]"),
+    re.compile(r"(?i)\b[A-Z]:\\User[s]\\"),
+    re.compile(r"(?<![\w.\-])/tm[p]/"),
+    re.compile(r"(?<![\w.\-])/(?:private/)?va[r]/folders/"),
+    re.compile(r"~/(?:cod[e]|Deskto[p]|Document[s]|Download[s]|Librar[y]|\.ss[h])\b"),
+)
+
+# A private folder written as a path: the folder name at the start of a path,
+# then a slash ("supabase/..."). A folder inside another path, such as
+# "site/src/config/", is not one. Built from the block list above.
+PRIVATE_FOLDER_PATH = re.compile(
+    r"(?<![\w./\-@])("
+    + "|".join(re.escape(f) for f in (*PRIVATE_TOP_FOLDERS, *PRIVATE_SUB_FOLDERS))
+    + r")/"
+)
+
+# The word that marks an approved mention: "(private repo)", ", private".
+PRIVATE_LABEL = re.compile(r"(?i)\bprivate\b")
+
+# The settings file every city has (docs/NEW-CITY-SETUP.md). Naming it is not
+# private content; the scraping and licence gate reads it as allowed (Q252).
+GENERIC_SETTINGS_FILES = ("config/site.yml",)
+
+# The guard's own code and self-tests name private folders as test data; only
+# the folder-path rule skips them. The name and local-path rules still apply.
+FOLDER_RULE_SKIPS = ("tests/guards/repo_guard.py", "tests/test_repo_guards.py")
+
+
+def private_repo_names(private_repo: Path, public_repo: Path | None = None) -> set[str]:
+    """The private repo's names: its folder name and the last part of its
+    origin address. Never written into this file, which the public repo shares."""
+    names = {private_repo.resolve().name}
+    remote = subprocess.run(
+        ["git", "-C", str(private_repo), "remote", "get-url", "origin"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if remote.returncode == 0 and remote.stdout.strip():
+        last = re.split(r"[/:]", remote.stdout.strip().rstrip("/"))[-1]
+        names.add(last.removesuffix(".git"))
+    if public_repo is not None:
+        names.discard(public_repo.resolve().name)
+    return {n for n in names if len(n) >= 4}
+
+
+def _name_pattern(name: str) -> re.Pattern[str]:
+    """Matches the name as a whole word, any case, with - and _ alike."""
+    body = "[-_]".join(re.escape(part) for part in re.split(r"[-_]", name))
+    return re.compile(r"(?i)(?<![A-Za-z0-9_\-])" + body + r"(?![A-Za-z0-9_\-])")
+
+
+def _folder_mention_allowed(match: re.Match[str], lines: list[str], index: int) -> bool:
+    line = lines[index]
+    if any(line.startswith(f, match.start()) for f in GENERIC_SETTINGS_FILES):
+        return True
+    nearby = lines[max(index - 1, 0) : index + 2]
+    return any(PRIVATE_LABEL.search(text) for text in nearby)
+
+
+def scan_private_words(
+    text: str, path: str = "", names: tuple[str, ...] | set[str] = ()
+) -> list[tuple[int, str]]:
+    """Return (line number, what was found) for private words in text. The
+    private repo's name is never repeated in the result."""
+    patterns = [_name_pattern(n) for n in sorted(names)]
+    folder_rule = path not in FOLDER_RULE_SKIPS
+    lines = text.splitlines()
+    hits: list[tuple[int, str]] = []
+    for index, line in enumerate(lines):
+        number = index + 1
+        if any(p.search(line) for p in patterns):
+            hits.append((number, "names the private repo"))
+        if any(p.search(line) for p in LOCAL_PATH_PATTERNS):
+            hits.append((number, "a path on someone's computer"))
+        if folder_rule:
+            for match in PRIVATE_FOLDER_PATH.finditer(line):
+                if not _folder_mention_allowed(match, lines, index):
+                    hits.append((number, f"private folder path {match.group(1)}/"))
+                    break
+    return hits
+
+
+def find_private_words(public_repo: Path, private_repo: Path | None = None) -> list[str]:
+    """Private words in the public repo's current files (committed and new)."""
+    names = private_repo_names(private_repo, public_repo) if private_repo else set()
+    problems: list[str] = []
+    for rel in tracked_files(public_repo):
+        full = public_repo / rel
+        if not full.is_file():
+            continue  # deleted in the working copy
+        text = _read_text(full)
+        if text is None:
+            continue
+        for line, what in scan_private_words(text, rel, names):
+            problems.append(f"{rel}:{line}: {what} (in the file's text)")
+    return problems
 
 
 # ---------------------------------------------------------------------------

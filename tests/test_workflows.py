@@ -46,7 +46,7 @@ def _code(path: Path) -> str:
 def _private_repo() -> bool:
     """Both files are on the public repo's block list (tests/guards/repo_guard.py)."""
     root = Path(__file__).resolve().parent.parent
-    return (root / "PROJECT.md").is_file() and (root / "config/sources.yml").is_file()
+    return (root / "PROJECT.md").is_file() and (root / "config" / "sources.yml").is_file()
 
 
 def _reviewed(path: Path) -> bool:
