@@ -86,7 +86,6 @@ Line height 1.55 for body text, 1.25 for headings. Links are always underlined.
 | Filter chip on | Main colour fill | Check mark appears; `aria-pressed` |
 | Links | Main colour | Always underlined |
 | By Date / Flexible / Team bar | Bar in the test banner's colour with an ink outline; the page you are on is a band-navy chip with an ink ring | That chip is not a link and has no underline; `aria-current="page"` for screen readers |
-| List \| Map switch | The same bar, pill shaped; the chosen view is a band-navy pill with an ink ring | `aria-pressed` on the chosen button |
 | Test build | Pale coral strip (dark rust in dark mode) | Striped edge, the 🚧 emoji and the words "Test version" |
 
 ## Components
@@ -164,7 +163,7 @@ The header shows the site name as a logo: the link-preview map of the city's eig
 
 On phones the four page links (About, Progress, MLK Day of Service while its window is open, Contact) took two rows above the page heading. They now sit behind one **Menu** button at every width, in the same order.
 
-- **Look.** The secondary button (white, navy edge, pill), with the three-line `menu` icon before the word "Menu" ("Menú" in Spanish), on the logo's row at the right. While open it is filled navy.
+- **Look.** The secondary button (white, navy edge, pill), with the three-line `menu` icon before the word "Menu" ("Menú" in Spanish), on the logo's row at the right. While open it is filled navy, like a chosen List | Map button.
 - **Open.** A white panel hangs under the button, lined up with its right edge, over the page (2 px `--color-line` edge, `--radius`, `--shadow`). One link per row, each 48 px tall; the page you are on is bold with a thick underline, as before. Never wider than the screen.
 - **How it works.** A disclosure, not an ARIA menu: a real `<button>` with `aria-expanded` and `aria-controls`, and the links stay ordinary links in the "Pages" `<nav>`. Tab goes from the button into the links. Escape closes it (focus goes back to the button when it was in the menu); so do a tap outside, tabbing away, and coming back with the browser's back button.
 - **Without JavaScript.** The button stays hidden and the links show as before (two columns, or one row of three after the MLK window). A small inline script right after the menu folds the links away before the first paint, so a long page never shows them and then jumps.
