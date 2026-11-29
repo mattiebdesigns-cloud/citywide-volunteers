@@ -69,6 +69,22 @@ const labels = {
   :global(.results__searchrow) {
     margin-block: 0 var(--space-3);
   }
+  /* Construction tape under the search box, the width of the column, closing off
+     the controls above the listings (owner, 2026-11-29, trial). The same 6 px ink
+     and coral stripes as the test banner's bottom edge. Decoration only: an empty
+     pseudo-element, so screen readers skip it, and it shows even before the
+     search box does. */
+  :global(.results__searchrow)::after {
+    content: "";
+    display: block;
+    height: 6px;
+    margin-block-start: var(--space-3);
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-ink) 0 8px,
+      var(--color-accent) 8px 16px
+    );
+  }
   .search {
     position: relative;
     flex: 1 1 15rem;

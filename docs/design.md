@@ -45,6 +45,8 @@ Navy and coral. This table is the light set; the dark set is under "Dark mode" b
 
 The accent is used only as a fill behind dark text, never as text, and never as the only edge of anything (it is 2.4:1 on the page).
 
+Construction tape (6 px diagonal stripes of ink and coral, light and coral in dark mode) is decoration only. It runs along the bottom of the test banner, and under the search box across the width of the column (owner, 2026-11-29, trial).
+
 Each cause has its own pale background (`--art-<cause id>`), used only behind drawings. Text never sits on it. The drawings use navy and coral.
 
 ## Type
