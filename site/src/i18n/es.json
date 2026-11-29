@@ -435,7 +435,9 @@
       "team": "Si usted forma parte de un equipo, quien organiza el equipo solo ve las horas totales del equipo y cuántas personas participaron, nunca las horas ni los turnos de una persona en particular.",
       "device": "Sus elecciones al deslizar se quedan en su dispositivo, a menos que las guarde en una cuenta. Cuando inicia sesión, sus turnos con estrella se guardan en su cuenta.",
       "sensitive_lead": "Los turnos sensibles, como acciones políticas y protestas, reciben protección adicional.",
-      "sensitive": "Nunca guardamos sus estrellas para estos turnos; se quedan en su dispositivo. Si un turno que marcó con estrella se marca como sensible más tarde, borramos la estrella guardada en un plazo de 30 días. Si registra uno de estos turnos, borramos el registro 30 días después de la fecha del turno, y nuestras copias de seguridad lo eliminan en la semana siguiente. Después solo quedan sus horas totales. También puede marcar como sensible cualquier turno que registre."
+      "sensitive": "Nunca guardamos sus estrellas para estos turnos; se quedan en su dispositivo. Si un turno que marcó con estrella se marca como sensible más tarde, borramos la estrella guardada en un plazo de 30 días. Si registra uno de estos turnos, borramos el registro 30 días después de la fecha del turno, y nuestras copias de seguridad lo eliminan en la semana siguiente. Después solo quedan sus horas totales. También puede marcar como sensible cualquier turno que registre.",
+      "qr_label": "Código QR que abre la página para crear una cuenta",
+      "qr_caption": "Escanee el código con la cámara de su teléfono para crear una cuenta, o vaya a {address}."
     },
     "everyone": {
       "heading": "Hecho para todos",

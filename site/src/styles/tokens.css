@@ -87,6 +87,11 @@
   --map-hint-bg: rgb(23 32 46 / 85%); /* MapLibre's two-finger hint */
   --map-hint-text: #ffffff;        /* 11.7:1 or more over any map colour, both modes */
 
+  /* The About page's sign-up QR code: dark on white in both modes, because
+     phone cameras read a dark-on-light code most reliably. Ink on white 16.4:1. */
+  --qr-dark: #17202e;
+  --qr-light: #ffffff;
+
   /* Our own drop-down arrow on selects, drawn in the text colour */
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317202e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
@@ -214,6 +219,10 @@
     --map-area-fill: rgb(15 23 36 / 75%);
     --map-hint-bg: rgb(0 0 0 / 85%);
     --map-hint-text: #ffffff;
+
+    /* The sign-up QR code stays dark on white (see the light set) */
+    --qr-dark: #17202e;
+    --qr-light: #ffffff;
 
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef2f8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
