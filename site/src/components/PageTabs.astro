@@ -1,16 +1,19 @@
 ---
 /**
  * By Date · Flexible Shifts · Team Shifts, under the page heading on the home,
- * Flexible and Teams pages (owner, 2026-11-10). Shown as one coral bar, full
- * width, so the three views read as one control (owner, 2026-11-29, trial).
+ * Flexible and Teams pages (owner, 2026-11-10). Shown as one bar, full width,
+ * so the three views read as one control (owner, 2026-11-29, trial).
  *
- * The bar is the accent fill with an ink outline (the accent is 2.4:1 on the
- * page, so it is never the only edge of anything; coral shapes with an ink
- * outline are the site's drawing style). Ink words on it: 6.7:1.
+ * The bar takes the "Test version" banner's own fill, --color-notice-bg (owner,
+ * 2026-11-29: "the same as the bg for the Test version text"), with an ink
+ * outline, since that fill is only 1.1:1 on the page (1.2:1 dark). Ink words on
+ * it, as in the banner: 14.3:1 light, 12.9:1 dark.
  * The page you are on sits in a band-navy chip with white words (14.5:1 light,
- * 12.1:1 dark; the chip against the coral 5.9:1 light, 5.0:1 dark). It is not a
- * link, has no underline, and carries aria-current="page", so it is told apart
- * by more than colour. The other two are underlined links, as links are
+ * 12.1:1 dark). The chip stands out from the pale bar by 12.7:1 in light mode;
+ * in dark mode the navy and the dark rust are close (1.2:1), so the chip also
+ * has an inner ring in the ink colour (12.9:1 on the bar). It is not a link,
+ * has no underline, and carries aria-current="page", so it is told apart by
+ * more than colour. The other two are underlined links, as links are
  * everywhere on the site, with the usual focus ring.
  *
  * Words are 16 px bold. English fits on one line from 360 px wide, Spanish
@@ -56,8 +59,8 @@ const items = [
     margin: var(--space-3) 0 0;
     padding: var(--space-1);
     list-style: none;
-    background: var(--color-accent);
-    border: var(--border) solid var(--color-on-accent);
+    background: var(--color-notice-bg);
+    border: var(--border) solid var(--color-ink);
     border-radius: var(--radius-pill);
   }
   .page-tabs > li {
@@ -79,15 +82,18 @@ const items = [
     text-align: center;
     text-wrap: balance;
   }
-  /* The other two views: ink words on the coral, underlined like every link. */
+  /* The other two views: ink words on the banner colour, underlined like every link. */
   .page-tabs__link,
   .page-tabs__link:hover {
-    color: var(--color-on-accent);
+    color: var(--color-ink);
   }
-  /* The page you are on: already chosen, so a navy chip, not a link, no underline. */
+  /* The page you are on: already chosen, so a navy chip, not a link, no underline.
+     The inner ring keeps the chip clear of the bar in dark mode. */
   .page-tabs__current {
     background: var(--color-band);
     color: var(--color-on-band);
+    outline: var(--border) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--border));
   }
 
   @media (forced-colors: active) {
