@@ -156,6 +156,16 @@ The header shows the site name as a logo: the link-preview map of the city's eig
 - **Other cities.** The lettering spells "Philly Volunteers". A city that copies the site with another `site.name` needs its own `logo.svg`.
 - **Options not chosen.** A, B, C, A2, A3, A5 and A6, with previews and a README, are in `site/design/brand-options/`. That folder is outside `public/`, so it is not published. The generator scripts were build-time only and are not kept in the repo.
 
+## Header Menu button (owner, 2026-11-29)
+
+On phones the four page links (About, Progress, MLK Day of Service while its window is open, Contact) took two rows above the page heading. They now sit behind one **Menu** button at every width, in the same order.
+
+- **Look.** The secondary button (white, navy edge, pill), with the three-line `menu` icon before the word "Menu" ("Menú" in Spanish), on the logo's row at the right. While open it is filled navy, like a chosen List | Map button.
+- **Open.** A white panel hangs under the button, lined up with its right edge, over the page (2 px `--color-line` edge, `--radius`, `--shadow`). One link per row, each 48 px tall; the page you are on is bold with a thick underline, as before. Never wider than the screen.
+- **How it works.** A disclosure, not an ARIA menu: a real `<button>` with `aria-expanded` and `aria-controls`, and the links stay ordinary links in the "Pages" `<nav>`. Tab goes from the button into the links. Escape closes it (focus goes back to the button when it was in the menu); so do a tap outside, tabbing away, and coming back with the browser's back button.
+- **Without JavaScript.** The button stays hidden and the links show as before (two columns, or one row of three after the MLK window). A small inline script right after the menu folds the links away before the first paint, so a long page never shows them and then jumps.
+- **Language switch.** Stays outside the menu, always in view under the logo on phones: a Spanish reader must find "Español" without opening an English "Menu".
+
 ## Link-preview picture (decision 0014)
 
 `site/public/og/en.png` and `es.png`, 1200 x 630, about 85 KB each: the headline (white, 80 px heavy, 14.5:1) and tagline (coral, 42 px bold, 5.9:1) on the band navy `#15294a`, beside a stylized map of the city's eight sections (pale blues, Center City in coral, the Schuylkill as a gap, the Delaware as a line, five coral pins). No labels on the map: they would be unreadable in a Facebook thumbnail. Words stay inside x 72 to 612, y 70 to 560, away from edge crops. Words come from `og.headline` and `og.tagline`, with `{city}` from the area's name in the settings file. To redraw after a word change: `node scripts/render-og.mjs` in `site/` (template: `site/scripts/og/template.svg`; uses the Mac's Google Chrome, no packages, system fonts). The script shrinks the headline if a language runs long, and stops with an error if the words still do not fit, or if a picture is not 1200 x 630 or is over 300 KB.
@@ -184,7 +194,7 @@ Nine drawings for the About page, one per section, in `site/src/components/ui/ab
 
 ## Page layout (guidance for pv-calendar-site)
 
-- **Home:** test banner (test builds), header (site name left, language link right, written in its own language with `lang="es"`), the rewards line (white box, coral left edge), a row of day chips, "This week's picks" with a one-line note, then day headings ("Tonight", "Tomorrow", then dates) each with a `.stack` list of cards. The Filters button is fixed to the bottom of the screen; it opens a full-height sheet with the filter groups and a full-width "Show shifts" button at the bottom.
+- **Home:** test banner (test builds), header (site name left, the Menu button right, then the language links, each written in its own language with `lang="es"`), the rewards line (white box, coral left edge), a row of day chips, "This week's picks" with a one-line note, then day headings ("Tonight", "Tomorrow", then dates) each with a `.stack` list of cards. The Filters button is fixed to the bottom of the screen; it opens a full-height sheet with the filter groups and a full-width "Show shifts" button at the bottom.
 - **Listing page:** back link, cause drawing (11rem tall), title (h1, in the listing's language), "Hosted by", how-to-join pill and spots badge, When and Where with icons, the join hint, the main button to the organization's page with the external note under it, "Add to my calendar", Save and Share, "About this shift" tags, the business-led note when it applies, "Last checked", and "Report a problem".
 - Wrap the page in `.page`. Put the skip link first in `<body>`.
 

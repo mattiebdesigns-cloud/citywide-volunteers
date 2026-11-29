@@ -30,7 +30,8 @@ export type IconName =
   | "message"
   | "mail"
   | "link"
-  | "camera";
+  | "camera"
+  | "menu";
 
 // Stroked with currentColor, so an icon takes the colour of the text next to it.
 export const paths: Record<IconName, string> = {
@@ -68,4 +69,6 @@ export const paths: Record<IconName, string> = {
   mail: '<rect x="3.5" y="6" width="17" height="12" rx="1.5"/><path d="m4 7 8 6 8-6"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   camera: '<rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M8.5 7 10 4.5h4L15.5 7"/><circle cx="12" cy="13.2" r="3.4"/>',
+  // Three lines: the header's Menu button (owner, 2026-11-29). Always next to the word "Menu".
+  menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
 };

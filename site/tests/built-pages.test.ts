@@ -653,6 +653,59 @@ test("header as before (1715dec): logo, About, languages; footer: calculator, Da
   }
 });
 
+test("header Menu button: the page links fold behind it, the language switch stays in view (owner, 2026-11-29)", () => {
+  const b = build({});
+  try {
+    for (const lang of ["en", "es"]) {
+      const tr = i18n.translator(lang);
+      // Every page built on the layout, the Medicaid calculator (no storage scripts) included.
+      for (const page of ["index.html", "flexible/index.html", "about/index.html", "progress/index.html", "contact/index.html", "medicaid-hours/index.html"]) {
+        const html = b.read(`${lang}/${page}`);
+        const where = `${lang} ${page}`;
+        const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+        // One real button: closed, names the links it opens, hidden until a script shows it
+        // (so without JavaScript the links show as before).
+        const buttons = [...header.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)].map((m) => m[0]);
+        assert.equal(buttons.length, 1, `${where}: one button in the header`);
+        const tag = buttons[0].slice(0, buttons[0].indexOf(">") + 1);
+        for (const attr of [/type="button"/, /data-site-menu-button/, /aria-expanded="false"/, /aria-controls="site-menu"/, /\shidden[\s>]/]) {
+          assert.match(tag, attr, `${where}: ${attr}`);
+        }
+        // Its name is the word "Menu" in the page's language; the three-line icon is decorative.
+        assert.equal(text(buttons[0]), tr.t("site.menu"), where);
+        assert.match(buttons[0], /<svg[^>]*aria-hidden="true"[^>]*>\s*<use href="#icon-menu"/, where);
+        assert.ok(html.includes('id="icon-menu"'), `${where}: the icon is in the page's sprite`);
+        // The links it opens come right after it, in the nav it names.
+        assert.match(header, new RegExp(`<nav class="site-header__pages" id="site-menu"[^>]*aria-label="${tr.t("site.pages_nav")}"`), where);
+        assert.ok(header.indexOf("data-site-menu-button") < header.indexOf('id="site-menu"'), `${where}: button, then links`);
+        // Folded away before the first paint by the small script right after the menu.
+        const fold = header.search(/setAttribute\(\s*"data-site-menu",\s*"closed"\s*\)/);
+        assert.ok(fold > header.indexOf("</nav>") && fold < header.indexOf("lang-switch"), `${where}: inline script after the menu`);
+        // The language switch stays outside the menu, always in view.
+        const menu = header.slice(header.indexOf("data-site-menu"), header.indexOf("</nav>", header.indexOf('id="site-menu"')));
+        assert.doesNotMatch(menu, /lang-switch/, `${where}: languages outside the menu`);
+        assert.match(header, /<nav class="lang-switch"/, `${where}: languages in the header`);
+      }
+    }
+  } finally {
+    b.done();
+  }
+});
+
+test("header Menu script: Escape, a tap outside and tabbing away close it; it stores and sends nothing", () => {
+  const script = readFileSync(join(site, "src/scripts/site-menu.ts"), "utf8");
+  const code = script.replace(/\/\/.*$/gm, "");
+  assert.match(code, /aria-expanded/);
+  assert.match(code, /"Escape"/);
+  assert.match(code, /"pointerdown"/);
+  assert.match(code, /"focusout"/);
+  assert.match(code, /button\.focus\(\)/, "Escape from inside the menu puts focus back on the button");
+  // The Medicaid page runs this script too (decision 0022).
+  for (const banned of ["localStorage", "sessionStorage", "indexedDB", "cookie", "fetch", "sendBeacon", "XMLHttpRequest", "location", "pushState", "replaceState"]) {
+    assert.ok(!script.includes(banned), banned);
+  }
+});
+
 test("Volunteer Teams: with none, a plain message and no filters; no team filter on the calendar either", () => {
   const [path, done] = oppFile({ generated_at: "2026-11-05T06:00:00-05:00", opportunities: [] });
   const b = build({ PV_OPPORTUNITIES: path }, (file) => {
