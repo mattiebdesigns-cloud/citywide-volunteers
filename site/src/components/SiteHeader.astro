@@ -135,6 +135,16 @@ const logoSvg = logo.replace(/<!--[\s\S]*?-->\s*/g, "");
     position: relative;
     margin-inline-start: auto;
   }
+  /* The language switch on its own line, centred, at every width (owner, 2026-11-29: "Let's try
+     centering English / Espanol beta", trial). On phones it already had a line of its own; on
+     wider screens it moves down from beside the Menu button. It stays after the menu in the
+     page, so the Tab order still matches what you see. */
+  .site-header__inner > :global(.lang-switch) {
+    flex-basis: 100%;
+  }
+  .site-header__inner :global(.lang-switch__list) {
+    justify-content: center;
+  }
   .site-header__menu :global(.site-header__menu-button[hidden]) {
     display: none;
   }
