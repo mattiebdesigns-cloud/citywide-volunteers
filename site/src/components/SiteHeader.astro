@@ -135,15 +135,36 @@ const logoSvg = logo.replace(/<!--[\s\S]*?-->\s*/g, "");
     position: relative;
     margin-inline-start: auto;
   }
-  /* The language switch on its own line, centred, at every width (owner, 2026-11-29: "Let's try
-     centering English / Espanol beta", trial). On phones it already had a line of its own; on
-     wider screens it moves down from beside the Menu button. It stays after the menu in the
-     page, so the Tab order still matches what you see. */
+  /* The language switch, centred (owner, 2026-11-29, trial). On phones it has a line of its own,
+     centred under the logo and Menu ("Let's try centering English / Espanol beta"). */
   .site-header__inner > :global(.lang-switch) {
     flex-basis: 100%;
   }
   .site-header__inner :global(.lang-switch__list) {
     justify-content: center;
+  }
+  /* From 40rem wide there is room for all three on one row: the logo at the left, the languages
+     centred in the column, beside the Menu button at the right (owner: "Centered beside menu on
+     desktop"). Only once the menu is folded behind its button (the inline script sets
+     data-site-menu), because without JavaScript the page links show in full and need the room;
+     then, and in browsers without :has(), the phone layout above stays. The languages stay after
+     the menu in the page, as the header tests require, so on this row Tab reaches Menu first. */
+  @media (min-width: 40rem) {
+    .site-header__inner:has(> .site-header__menu:is([data-site-menu="closed"], [data-site-menu="open"])) {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+    }
+    .site-header__inner:has(> .site-header__menu:is([data-site-menu="closed"], [data-site-menu="open"])) > .site-header__name {
+      grid-area: 1 / 1;
+      justify-self: start;
+    }
+    .site-header__inner:has(> .site-header__menu:is([data-site-menu="closed"], [data-site-menu="open"])) > :global(.lang-switch) {
+      grid-area: 1 / 2;
+    }
+    .site-header__inner:has(> .site-header__menu:is([data-site-menu="closed"], [data-site-menu="open"])) > .site-header__menu {
+      grid-area: 1 / 3;
+      justify-self: end;
+    }
   }
   .site-header__menu :global(.site-header__menu-button[hidden]) {
     display: none;
