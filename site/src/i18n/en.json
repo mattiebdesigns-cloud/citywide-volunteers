@@ -435,7 +435,9 @@
       "team": "If you are part of a team, the team's organizer only sees the team's total hours and how many members took part, never any one person's hours or shifts.",
       "device": "Your swipe choices stay on your device unless you save them to an account. When you're signed in, your starred shifts save to your account.",
       "sensitive_lead": "Sensitive shifts, such as political actions and protests, get extra protection.",
-      "sensitive": "We never store your stars for these shifts; they stay on your device. If a shift you starred is marked sensitive later, we delete the saved star within 30 days. If you log one of these shifts, we delete the record of it 30 days after the shift's date, and our backups drop it within a week after that. Then only your total hours remain. You can also mark any shift you log as sensitive."
+      "sensitive": "We never store your stars for these shifts; they stay on your device. If a shift you starred is marked sensitive later, we delete the saved star within 30 days. If you log one of these shifts, we delete the record of it 30 days after the shift's date, and our backups drop it within a week after that. Then only your total hours remain. You can also mark any shift you log as sensitive.",
+      "qr_label": "QR code that opens the page to create an account",
+      "qr_caption": "Scan the code with your phone's camera to create an account, or go to {address}."
     },
     "everyone": {
       "heading": "Built for everyone",

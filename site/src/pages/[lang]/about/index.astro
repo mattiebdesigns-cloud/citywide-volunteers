@@ -17,7 +17,8 @@ import { MEDICAID, startDateText } from "../../../lib/medicaid.ts";
 import { cityName } from "../../../lib/og.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
 import { siteLinks } from "../../../lib/links.ts";
-import { accountsUrl } from "../../../lib/accounts.ts";
+import SignUpQr from "../../../components/SignUpQr.astro";
+import { accountsUrl, signUpUrl } from "../../../lib/accounts.ts";
 
 export const getStaticPaths = languagePaths;
 
@@ -52,7 +53,8 @@ const [emailBefore, emailAfter] = t("about_page.contact.email").split("{email}")
 const codeUrl = siteLinks().code_url;
 const [reachBefore, reachAfter] = t("progress.reach_out").split("{reach_out}");
 // "Your account" only when accounts are on; with accounts.url empty (today) it is not in the build.
-const accountsOn = accountsUrl(settings) !== "";
+const accounts = accountsUrl(settings);
+const accountsOn = accounts !== "";
 ---
 
 <Base lang={lang} title={t("about_page.title", { site_name: siteName })} alternates={alternates} path={paths.about(lang)}>
@@ -140,6 +142,8 @@ const accountsOn = accountsUrl(settings) !== "";
         <p>{t("about_page.account.team")}</p>
         <p>{t("about_page.account.device")}</p>
         <p><strong>{t("about_page.account.sensitive_lead")}</strong> {t("about_page.account.sensitive")}</p>
+        {/* A code to scan on the printed handout (owner, 2026-11-29). */}
+        <SignUpQr href={signUpUrl(accounts, lang)} lang={lang} />
       </section>
     )}
 

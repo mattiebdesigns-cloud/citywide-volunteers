@@ -44,6 +44,15 @@ export function weeklyUrl(base: string, lang: string): string {
   return `${base}${langPart(lang)}/weekly/`;
 }
 
+/**
+ * The account pages' first page, where a person signs in or creates an account
+ * (web/README.md, private: "/" is the age step, then sign-in). The About page's
+ * QR code opens it (owner, 2026-11-29).
+ */
+export function signUpUrl(base: string, lang: string): string {
+  return `${base}${langPart(lang)}/`;
+}
+
 export { ORG_ID, SERIES_ID };
 
 /** What a listing carries for favorites (decision 0060). Both optional: older files have neither. */

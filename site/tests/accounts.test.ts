@@ -24,10 +24,12 @@ import {
   sortingFacts,
   logUrl,
   reportUrl,
+  signUpUrl,
   weeklyUrl,
 } from "../src/lib/accounts.ts";
 import { isSensitive, prepareListings, prepareOpportunities } from "../src/lib/prepare.ts";
 import { placeId } from "../src/lib/ids.ts";
+import { qrCode, qrPath } from "../src/lib/qr.ts";
 import { localParts } from "../src/lib/time.ts";
 import { createI18n } from "../src/i18n/index.ts";
 import type { EventsFile, OpportunitiesFile, SiteSettings } from "../src/lib/types.ts";
@@ -72,11 +74,13 @@ test("accounts address: empty means off; otherwise https, no path, no trailing s
   }
 });
 
-test("links: the id goes after #; Spanish pages use /es/; weekly email has no id", () => {
+test("links: the id goes after #; Spanish pages use /es/; weekly email and sign-up have no id", () => {
   assert.equal(logUrl(MY, "en", "s-0007"), `${MY}/log/#listing=s-0007`);
   assert.equal(logUrl(MY, "es", "s-0007"), `${MY}/es/log/#listing=s-0007`);
   assert.equal(reportUrl(MY, "en", "s-0007"), `${MY}/report/#listing=s-0007`);
   assert.equal(weeklyUrl(MY, "es"), `${MY}/es/weekly/`);
+  assert.equal(signUpUrl(MY, "en"), `${MY}/`);
+  assert.equal(signUpUrl(MY, "es"), `${MY}/es/`);
   assert.ok(LISTING_ID.test("3f9a1c0e7b2d4a6f") && !LISTING_ID.test("Has_Caps") && !LISTING_ID.test("-lead"));
 });
 
@@ -258,7 +262,7 @@ function htmlFiles(out: string): string[] {
   return found;
 }
 
-test("accounts off (today): no /listings.json, no account links, no sensitive note, no weekly link, no favorites links", () => {
+test("accounts off (today): no /listings.json, no account links, no sensitive note, no weekly link, no favorites links, no sign-up QR", () => {
   const dir = buildFolder();
   try {
     const out = astroBuild(dir, inputs(dir, ""));
@@ -267,7 +271,7 @@ test("accounts off (today): no /listings.json, no account links, no sensitive no
       const html = readFileSync(p, "utf8");
       assert.doesNotMatch(
         html,
-        /data-account-links|data-sensitive-note|data-card-log|data-weekly|data-favorite|favorites\/|recommended\/|#add=|#offer=|my\.phillyvolunteers|#listing=/,
+        /data-account-links|data-sensitive-note|data-card-log|data-weekly|data-favorite|data-signup-qr|favorites\/|recommended\/|#add=|#offer=|my\.phillyvolunteers|#listing=/,
         p.slice(out.length),
       );
     }
@@ -276,7 +280,7 @@ test("accounts off (today): no /listings.json, no account links, no sensitive no
   }
 });
 
-test("accounts on: listings.json, log and report links, card log links, weekly link, no referrer; the file and the note agree for every listing, dated and flexible", () => {
+test("accounts on: listings.json, log and report links, card log links, weekly link, About page sign-up QR, no referrer; the file and the note agree for every listing, dated and flexible", () => {
   const dir = buildFolder();
   try {
     // One flexible entry is sensitive in this copy, so the card note is really tested.
@@ -357,6 +361,16 @@ test("accounts on: listings.json, log and report links, card log links, weekly l
       // The footer's Weekly email link, on every page.
       const home = readFileSync(join(out, lang, "index.html"), "utf8");
       assert.ok(home.slice(home.indexOf("<footer")).includes(`href="${MY}${prefix}/weekly/"`));
+      // The About page's sign-up QR (owner, 2026-11-29): the code and the link both open the
+      // account pages' first page, in the page's language, and the code is named for screen readers.
+      const about = readFileSync(join(out, lang, "about", "index.html"), "utf8");
+      const at = about.indexOf("data-signup-qr");
+      assert.ok(at > about.indexOf('id="about-account"'), `${lang}: the sign-up QR is in Your account`);
+      const figure = about.slice(at, about.indexOf("</figure>", at));
+      const signUp = `${MY}${prefix}/`;
+      assert.ok(figure.includes(`href="${signUp}"`), `${lang}: link to ${signUp}`);
+      assert.ok(figure.includes(`d="${qrPath(qrCode(signUp))}"`), `${lang}: the code opens ${signUp}`);
+      assert.ok(figure.includes(`role="img"`) && figure.includes(`aria-label="${tr[lang].t("about_page.account.qr_label")}"`), `${lang}: named code`);
     }
     assert.ok(checked >= 2 * sample.events.length, `listing pages checked: ${checked}`);
     assert.equal(favorites, checked, "every listing page had its favorites links checked");

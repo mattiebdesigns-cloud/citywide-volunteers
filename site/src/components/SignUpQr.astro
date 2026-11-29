@@ -1,0 +1,69 @@
+---
+/**
+ * The account pages' sign-up address as a QR code, with the address as a link
+ * under it (owner, 2026-11-29). Used only in the About page's "Your account"
+ * section, which is built only when the city's settings have accounts.url, so
+ * a printed About page can be scanned to create an account. Drawn at build
+ * time from the settings (src/lib/qr.ts): no picture file, no script, and
+ * nothing is sent anywhere. Dark on white in both colour modes (tokens.css).
+ */
+import { QR_QUIET_ZONE, qrCode, qrPath } from "../lib/qr.ts";
+import { translator } from "../lib/site.ts";
+
+interface Props {
+  /** The page the code opens, such as https://my.example.org/ (lib/accounts.ts signUpUrl). */
+  href: string;
+  lang: string;
+}
+
+const { href, lang } = Astro.props;
+const t = translator(lang).t;
+const code = qrCode(href);
+const box = code.size + QR_QUIET_ZONE * 2;
+// The address as people would type it: no https://, no trailing slash.
+const shown = href.replace(/^https:\/\//, "").replace(/\/$/, "");
+const [before, after] = t("about_page.account.qr_caption").split("{address}");
+---
+
+<figure class="signup-qr" data-signup-qr>
+  <svg class="signup-qr__code" viewBox={`0 0 ${box} ${box}`} role="img" aria-label={t("about_page.account.qr_label")} focusable="false">
+    <rect class="signup-qr__light" width={box} height={box}></rect>
+    <path class="signup-qr__dark" d={qrPath(code)}></path>
+  </svg>
+  <figcaption>
+    {before}<a class="signup-qr__link" href={href} rel="noopener noreferrer">{shown}</a>{after ?? ""}
+  </figcaption>
+</figure>
+
+<style>
+  .signup-qr {
+    margin: var(--space-4) 0 0;
+  }
+  .signup-qr__code {
+    display: block;
+    shape-rendering: crispEdges;
+    width: 10rem;
+    height: 10rem;
+  }
+  .signup-qr__light {
+    fill: var(--qr-light, #ffffff);
+  }
+  .signup-qr__dark {
+    fill: var(--qr-dark, #17202e);
+  }
+  .signup-qr figcaption {
+    margin-top: var(--space-2);
+  }
+  /* Inside a sentence, but still an easy tap (WCAG 2.5.8; the project asks 44 px). */
+  .signup-qr__link {
+    display: inline-block;
+    padding-block: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+  @media print {
+    .signup-qr__code {
+      width: 1.5in;
+      height: 1.5in;
+    }
+  }
+</style>
