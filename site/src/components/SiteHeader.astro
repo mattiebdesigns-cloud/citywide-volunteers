@@ -1,7 +1,7 @@
 ---
 /**
  * Header (docs/briefs/phase1-home-page.md): site name from the settings,
- * the About link and the language switch. The Filters button sits beside
+ * the Menu button with the page links, and the language switch. The Filters button sits beside
  * each page's heading (components/ResultsHeading.astro). (The "rewards are coming" line was removed at the owner's request,
  * 2026-11-08.)
  * The site name is shown as the logo (owner's pick A4, 2026-11-10; docs/design.md
@@ -9,8 +9,19 @@
  * straight into the page, so it costs no extra download (the Medicaid page
  * allows no images). It is hidden from screen readers; the link's name is the
  * site name from the settings, in visually hidden text.
+ *
+ * Menu button (owner, 2026-11-29: "a Menu button that on click displays About, Contact, MLK Day,
+ * Progress"): on phones the page links took two rows above the page heading. They now sit behind
+ * one "Menu" button at every width, in the same order as before. It is a disclosure (a real
+ * <button> with aria-expanded and aria-controls), not an ARIA menu: the links stay ordinary links
+ * in a <nav>, Tab moves through them, and Escape, a tap outside or tabbing away closes it
+ * (scripts/site-menu.ts). Without JavaScript the button stays hidden and the links show as before.
+ * The small inline script right after the menu folds the links away before the page is first
+ * drawn, so a long page never shows them and then jumps. The language switch stays outside the
+ * menu, always in view: a Spanish reader must find "Español" without opening an English "Menu".
  */
 import LanguageSwitch from "./LanguageSwitch.astro";
+import Button from "./ui/Button.astro";
 import logo from "./ui/logo.svg?raw";
 import { paths, siteData, translator } from "../lib/site.ts";
 import { mlkDays, promoteNow } from "../lib/mlk.ts";
@@ -42,18 +53,45 @@ const logoSvg = logo.replace(/<!--[\s\S]*?-->\s*/g, "");
         <span class="sr-only">{siteName}</span>
       </a>
     </p>
-    {/* Two columns (owner, 2026-11-13): About · Progress, then MLK Day of Service · Contact while the
-        MLK window is open; after it, one row: About · Progress · Contact. (A menu button waits for
-        profiles; IDEAS.md.) */}
-    <nav class="site-header__pages" aria-label={tr.t("site.pages_nav")}>
-      <ul data-rows={mlkOpen ? "2" : "1"}>
-        <li><a class="site-header__about" href={paths.about(lang)} aria-current={current(paths.about(lang))}>{tr.t("about_page.nav")}</a></li>
-        <li><a class="site-header__about" href={paths.progress(lang)} aria-current={current(paths.progress(lang))}>{tr.t("progress.nav")}</a></li>
-        {/* Martin Luther King Jr. Day of Service (decision 0041; owner, 2026-11-10): only while its window in src/data/mlk-day.json is open. */}
-        {mlkOpen && <li><a class="site-header__about" href={paths.mlk(lang)} aria-current={current(paths.mlk(lang))}>{tr.t("mlk.nav")}</a></li>}
-        <li><a class="site-header__about" href={paths.contact(lang)} aria-current={current(paths.contact(lang))}>{tr.t("contact.nav")}</a></li>
-      </ul>
-    </nav>
+    {/* Without JavaScript: two columns (owner, 2026-11-13), About · Progress, then MLK Day of Service ·
+        Contact while the MLK window is open; after it, one row: About · Progress · Contact.
+        With JavaScript: the same links in one column, behind the Menu button (owner, 2026-11-29). */}
+    <div class="site-header__menu" data-site-menu="">
+      <Button
+        variant="secondary"
+        icon="menu"
+        class="site-header__menu-button"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-site-menu-button
+        hidden
+      >
+        {tr.t("site.menu")}
+      </Button>
+      <nav class="site-header__pages" id="site-menu" aria-label={tr.t("site.pages_nav")}>
+        <ul data-rows={mlkOpen ? "2" : "1"}>
+          <li><a class="site-header__about" href={paths.about(lang)} aria-current={current(paths.about(lang))}>{tr.t("about_page.nav")}</a></li>
+          <li><a class="site-header__about" href={paths.progress(lang)} aria-current={current(paths.progress(lang))}>{tr.t("progress.nav")}</a></li>
+          {/* Martin Luther King Jr. Day of Service (decision 0041; owner, 2026-11-10): only while its window in src/data/mlk-day.json is open. */}
+          {mlkOpen && <li><a class="site-header__about" href={paths.mlk(lang)} aria-current={current(paths.mlk(lang))}>{tr.t("mlk.nav")}</a></li>}
+          <li><a class="site-header__about" href={paths.contact(lang)} aria-current={current(paths.contact(lang))}>{tr.t("contact.nav")}</a></li>
+        </ul>
+      </nav>
+    </div>
+    {/* Runs as soon as the menu is read, before the first paint: shows the button and folds the
+        links away. Kept tiny and free of any storage or network call (the Medicaid page runs it too). */}
+    <script is:inline>
+      (function () {
+        var menu = document.querySelector("[data-site-menu]");
+        var button = menu && menu.querySelector("[data-site-menu-button]");
+        if (!button) return;
+        menu.setAttribute("data-site-menu", "closed");
+        button.hidden = false;
+      })();
+    </script>
+    <script>
+      import "../scripts/site-menu.ts";
+    </script>
     <LanguageSwitch lang={lang} alternates={alternates} noStorage={noStorage} />
   </div>
   {tr.isBeta && <p class="page site-header__beta muted">{tr.t("language.beta_note")}</p>}
@@ -91,9 +129,48 @@ const logoSvg = logo.replace(/<!--[\s\S]*?-->\s*/g, "");
       height: 4rem;
     }
   }
-  /* Kept at the right edge, also when it wraps under the logo on a narrow screen. */
-  .site-header__pages {
+  /* Kept at the right edge, also when it wraps under the logo on a narrow screen. The open
+     menu hangs from here. */
+  .site-header__menu {
+    position: relative;
     margin-inline-start: auto;
+  }
+  .site-header__menu :global(.site-header__menu-button[hidden]) {
+    display: none;
+  }
+  /* Open: filled, like a chosen List | Map button; aria-expanded tells screen readers. */
+  .site-header__menu :global(.site-header__menu-button[aria-expanded="true"]) {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  /* With JavaScript (the inline script sets "closed"): the links are folded away until opened. */
+  .site-header__menu[data-site-menu="closed"] .site-header__pages {
+    display: none;
+  }
+  /* Open: a panel under the button, lined up with its right edge, over the page below it.
+     Never wider than the screen. */
+  .site-header__menu[data-site-menu="open"] .site-header__pages {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + var(--space-2));
+    z-index: 10;
+    min-width: 15rem;
+    max-width: calc(100vw - 2 * var(--page-pad));
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-surface);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .site-header__menu[data-site-menu="open"] .site-header__pages ul {
+    grid-template-columns: 1fr;
+    justify-content: stretch;
+  }
+  /* In the panel each link is a full-width 48 px row. */
+  .site-header__menu[data-site-menu="open"] .site-header__about {
+    display: flex;
+    min-height: var(--tap);
   }
   /* Two columns, or one row of three once the MLK link is gone (owner, 2026-11-13). Each link is a
      44 px tall target (the By Date row's rule); the rows touch, the columns have a gap. */
