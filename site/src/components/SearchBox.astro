@@ -52,7 +52,6 @@ const labels = {
 </div>
 
 <style>
-  /* The count and the search on one row; on phones the search wraps under. */
   /* The count on the left, the List | Map switch on the right, one line. */
   :global(.results__bar) {
     display: flex;
@@ -84,6 +83,41 @@ const labels = {
       var(--color-ink) 0 8px,
       var(--color-accent) 8px 16px
     );
+  }
+  /* Desktop: the count on its own line, then the search box with the List | Map
+     switch at the right edge of the same line, then the tape across the column
+     (owner, 2026-11-30, trial). Phones keep the layout above. The page order is
+     unchanged (count, switch, search), so the two wrappers step aside with
+     display: contents and their children share one grid. They are plain divs
+     with no role, so screen readers lose nothing. Dense placement keeps the rows
+     tight when the switch or the search box is hidden. */
+  @media (min-width: 40rem) {
+    :global(.results__controls) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-auto-flow: row dense;
+      align-items: center;
+      gap: var(--space-3);
+      margin-block: var(--space-2) var(--space-3);
+    }
+    :global(.results__controls > .results__bar),
+    :global(.results__controls > .results__searchrow) {
+      display: contents;
+    }
+    :global(.results__controls .results__count) {
+      grid-column: 1 / -1;
+    }
+    :global(.results__controls [data-map-switch]) {
+      grid-column: 2;
+      justify-self: end;
+    }
+    :global(.results__controls [data-search]) {
+      grid-column: 1;
+    }
+    :global(.results__controls > .results__searchrow)::after {
+      grid-column: 1 / -1;
+      margin-block-start: 0;
+    }
   }
   .search {
     position: relative;

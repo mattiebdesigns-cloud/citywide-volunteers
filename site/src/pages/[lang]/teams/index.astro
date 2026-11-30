@@ -76,19 +76,21 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
           <p id="external-note" class="muted">{t("listing.external_note")}</p>
           {/* Shown once when a card here links straight to the organization in machine-translated words (decision 0036; licence gate). */}
           {anyTranslatedOut && <p id="translated-note" class="muted">{t("listing.translated_note_list")}</p>}
-          <div class="results__bar">
-          <p
-            id="results-count"
-            class="results__count"
-            role="status"
-            data-count-one={t("teams.count.one")}
-            data-count-other={t("teams.count.other")}
-          >
-            {tr.plural("teams.count", items.length)}
-          </p>
-            <MapSwitch lang={lang} />
+          <div class="results__controls">
+            <div class="results__bar">
+            <p
+              id="results-count"
+              class="results__count"
+              role="status"
+              data-count-one={t("teams.count.one")}
+              data-count-other={t("teams.count.other")}
+            >
+              {tr.plural("teams.count", items.length)}
+            </p>
+              <MapSwitch lang={lang} />
+            </div>
+            <div class="results__searchrow"><SearchBox lang={lang} kind="teams" /></div>
           </div>
-          <div class="results__searchrow"><SearchBox lang={lang} kind="teams" /></div>
           <MapView lang={lang} mode="all" kind="teams" />
           <div
             id="results-none"

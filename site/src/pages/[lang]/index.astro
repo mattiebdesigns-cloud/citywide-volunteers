@@ -55,23 +55,25 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
   </div>
   <FilterPanel lang={lang} />
   <div class="page results">
-    <div class="results__bar">
-    <p
-      id="results-count"
-      class="results__count"
-      role="status"
-      data-count-one={t("results.count.one")}
-      data-count-other={t("results.count.other")}
-      data-count-flexible-one={t("flexible.count.one")}
-      data-count-flexible-other={t("flexible.count.other")}
-      data-count-teams-one={t("teams.count.one")}
-      data-count-teams-other={t("teams.count.other")}
-    >
-      {tr.plural("results.count", listings.length)}
-    </p>
-    <MapSwitch lang={lang} />
+    <div class="results__controls">
+      <div class="results__bar">
+      <p
+        id="results-count"
+        class="results__count"
+        role="status"
+        data-count-one={t("results.count.one")}
+        data-count-other={t("results.count.other")}
+        data-count-flexible-one={t("flexible.count.one")}
+        data-count-flexible-other={t("flexible.count.other")}
+        data-count-teams-one={t("teams.count.one")}
+        data-count-teams-other={t("teams.count.other")}
+      >
+        {tr.plural("results.count", listings.length)}
+      </p>
+      <MapSwitch lang={lang} />
+      </div>
+      <div class="results__searchrow"><SearchBox lang={lang} /></div>
     </div>
-    <div class="results__searchrow"><SearchBox lang={lang} /></div>
     <MapView lang={lang} mode="day" kind="dated" />
     <div
       id="results-none"

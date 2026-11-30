@@ -47,6 +47,8 @@ The accent is used only as a fill behind dark text, never as text, and never as 
 
 Construction tape (6 px diagonal stripes of ink and coral, light and coral in dark mode) is decoration only. It runs along the bottom of the test banner, and under the search box across the width of the column (owner, 2026-11-29, trial).
 
+On the shift lists, phones show the count with the List | Map switch on one line and the search box under them. From 640 px up the count has its own line and the switch moves to the right end of the search box's line (owner, 2026-11-30, trial). The page order stays count, switch, search.
+
 Each cause has its own pale background (`--art-<cause id>`), used only behind drawings. Text never sits on it. The drawings use navy and coral.
 
 ## Type
@@ -60,6 +62,7 @@ System fonts (the phone's own), so there is nothing to download.
 | `--text-lead` | 20 px | Card titles |
 | `--text-h3` / `--text-h2` | 22 / 26 px | Section headings ("This week's picks", "Tonight") |
 | `--text-h1` | 30 to 40 px | The listing title on its own page |
+| `--text-h1-list` | 28 to 36 px | The shift lists' heading ("Find a shift"), a touch under h1 so it does not outweigh the site's name (owner, 2026-11-30, trial) |
 
 Line height 1.55 for body text, 1.25 for headings. Links are always underlined.
 

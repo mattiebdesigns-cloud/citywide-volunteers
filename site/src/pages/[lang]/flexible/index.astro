@@ -60,19 +60,21 @@ function facts(o: (typeof opportunities)[number]) {
           <p id="external-note" class="muted">{t("listing.external_note")}</p>
           {/* Shown once when a card here links straight to the organization in machine-translated words (decision 0036; licence gate). */}
           {anyTranslatedOut && <p id="translated-note" class="muted">{t("listing.translated_note_list")}</p>}
-          <div class="results__bar">
-          <p
-            id="results-count"
-            class="results__count"
-            role="status"
-            data-count-one={t("flexible.count.one")}
-            data-count-other={t("flexible.count.other")}
-          >
-            {tr.plural("flexible.count", opportunities.length)}
-          </p>
-            <MapSwitch lang={lang} />
+          <div class="results__controls">
+            <div class="results__bar">
+            <p
+              id="results-count"
+              class="results__count"
+              role="status"
+              data-count-one={t("flexible.count.one")}
+              data-count-other={t("flexible.count.other")}
+            >
+              {tr.plural("flexible.count", opportunities.length)}
+            </p>
+              <MapSwitch lang={lang} />
+            </div>
+            <div class="results__searchrow"><SearchBox lang={lang} kind="flexible" /></div>
           </div>
-          <div class="results__searchrow"><SearchBox lang={lang} kind="flexible" /></div>
           <MapView lang={lang} mode="all" kind="flexible" />
           <div
             id="results-none"
