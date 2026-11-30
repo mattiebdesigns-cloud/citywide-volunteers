@@ -521,6 +521,7 @@
     "label_dated": "Search shifts",
     "label_flexible": "Search flexible shifts",
     "label_teams": "Search team shifts",
+    "placeholder_count": "Search {count}",
     "clear": "Clear search",
     "none": "No results for this search.",
     "none_hint": "Try other words, or clear the search."

@@ -1,12 +1,26 @@
 ---
 /**
  * By Date · Flexible Shifts · Team Shifts, under the page heading on the home,
- * Flexible and Teams pages (owner, 2026-11-10). The page you are on is shown as
- * already chosen: not a link, marked aria-current="page", in muted text on a
- * soft tile with no underline (more than colour alone; muted text on the tile
- * is 5.9:1 light, 8.0:1 dark). The others are underlined links. One line at
- * 360 px in English; Spanish needs 336 px or more at the 16 px text floor and
- * wraps to two lines until the owner chooses (QUESTIONS.md). Each item is 44 px tall.
+ * Flexible and Teams pages (owner, 2026-11-10). Shown as one bar, full width,
+ * so the three views read as one control (owner, 2026-11-29, trial).
+ *
+ * The bar takes the "Test version" banner's own fill, --color-notice-bg (owner,
+ * 2026-11-29: "the same as the bg for the Test version text"), with an ink
+ * outline, since that fill is only 1.1:1 on the page (1.2:1 dark). Ink words on
+ * it, as in the banner: 14.3:1 light, 12.9:1 dark.
+ * The page you are on sits in a band-navy chip with white words (14.5:1 light,
+ * 12.1:1 dark). The chip stands out from the pale bar by 12.7:1 in light mode;
+ * in dark mode the navy and the dark rust are close (1.2:1), so the chip also
+ * has an inner ring in the ink colour (12.9:1 on the bar). It is not a link,
+ * has no underline, and carries aria-current="page", so it is told apart by
+ * more than colour. The other two are underlined links, as links are
+ * everywhere on the site, with the usual focus ring.
+ *
+ * Words are 16 px bold. English fits on one line from 360 px wide, Spanish
+ * with room to spare; if a phone's text size is turned up, a label wraps
+ * inside its own segment rather than breaking the bar. Each segment is 44 px
+ * tall. In forced-colours mode (Windows contrast themes) the fills drop away,
+ * so the bar and the chip keep a system-colour outline.
  */
 import { paths, translator } from "../lib/site.ts";
 
@@ -41,26 +55,54 @@ const items = [
 <style>
   .page-tabs {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0;
-    margin: var(--space-2) 0 0;
-    padding: 0;
+    gap: var(--space-1);
+    margin: var(--space-3) 0 0;
+    padding: var(--space-1);
     list-style: none;
+    background: var(--color-notice-bg);
+    border: var(--border) solid var(--color-ink);
+    border-radius: var(--radius-pill);
+  }
+  .page-tabs > li {
+    display: flex;
+    flex: 1 1 auto;
   }
   .page-tabs__link,
   .page-tabs__current {
-    display: inline-flex;
+    display: flex;
+    flex: 1;
     align-items: center;
+    justify-content: center;
     min-height: 2.75rem;
-    padding-inline: 0.375rem;
-    border-radius: var(--radius-sm, 0.5rem);
-    white-space: nowrap;
-  }
-  /* The page you are on: already chosen, so greyed, on a soft tile, not underlined. */
-  .page-tabs__current {
-    background: var(--color-line-soft);
-    color: var(--color-ink-muted);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-min);
     font-weight: var(--weight-strong);
+    line-height: var(--leading-tight);
+    text-align: center;
+    text-wrap: balance;
+  }
+  /* The other two views: ink words on the banner colour, underlined like every link. */
+  .page-tabs__link,
+  .page-tabs__link:hover {
+    color: var(--color-ink);
+  }
+  /* The page you are on: already chosen, so a navy chip, not a link, no underline.
+     The inner ring keeps the chip clear of the bar in dark mode. */
+  .page-tabs__current {
+    background: var(--color-band);
+    color: var(--color-on-band);
+    outline: var(--border) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--border));
+  }
+
+  @media (forced-colors: active) {
+    .page-tabs {
+      border-color: CanvasText;
+    }
+    .page-tabs__current {
+      outline: var(--border) solid CanvasText;
+      outline-offset: -2px;
+    }
   }
 </style>

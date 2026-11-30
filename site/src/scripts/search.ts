@@ -7,7 +7,7 @@
 export interface Search {
   /** What is typed now. */
   query(): string;
-  /** The label and placeholder follow the Kind filter on the home page. */
+  /** The label follows the Kind filter on the home page; the placeholder follows the count. */
   setKind(kind: string): void;
 }
 
@@ -18,7 +18,18 @@ export function setupSearch(changed: () => void): Search | null {
   if (!box || !input) return null;
   const clear = box.querySelector<HTMLButtonElement>("[data-search-clear]");
   const label = box.querySelector<HTMLElement>("[data-search-label]");
+  const count = document.getElementById("results-count");
   let timer: number | undefined;
+
+  // The count shows inside the box, as its placeholder: "Search 403 shifts"
+  // (owner, 2026-11-30, trial). It follows the count as filters change. The
+  // count line itself stays in the page for screen readers, which still hear
+  // it change (role="status"), but is hidden from view while the box shows.
+  const template = input.dataset.placeholderCount ?? "";
+  const syncPlaceholder = () => {
+    const words = count?.textContent?.trim() ?? "";
+    input.placeholder = words && template.includes("{count}") ? template.replace("{count}", words) : (label?.textContent ?? "");
+  };
 
   const showClear = () => {
     if (clear) clear.hidden = input.value === "";
@@ -53,6 +64,11 @@ export function setupSearch(changed: () => void): Search | null {
   });
 
   box.hidden = false;
+  if (count) {
+    count.classList.add("sr-only");
+    new MutationObserver(syncPlaceholder).observe(count, { childList: true, characterData: true, subtree: true });
+  }
+  syncPlaceholder();
   return {
     query: () => input.value,
     setKind(kind: string) {
@@ -60,7 +76,7 @@ export function setupSearch(changed: () => void): Search | null {
       const name = kind === "flexible" ? "labelFlexible" : kind === "teams" ? "labelTeams" : "labelDated";
       const words = input.dataset[name] ?? "";
       if (label) label.textContent = words;
-      input.placeholder = words;
+      syncPlaceholder();
     },
   };
 }

@@ -40,10 +40,14 @@ Navy and coral. This table is the light set; the dark set is under "Dark mode" b
 | Main colour, hover | `#183e70` | white on it 10.7:1; it on page 10.2:1 |
 | Card text band | `#15294a` | white on it 14.5:1; light text `#d5deeb` 10.7:1 |
 | Accent ("how to join" pill, focus inside the band) | `#f08a6c` | text on it 6.7:1; on band 5.9:1 |
-| Notice (business-led note, test banner) | `#fdece6`, edge `#a8432b` | text on it 14.3:1; edge 5.2:1 |
+| Notice (business-led note, test banner, the By Date / Flexible / Team bar) | `#fdece6`, edge `#a8432b` | text on it 14.3:1; edge 5.2:1; band navy on it 12.7:1 |
 | "Full" badge | `#17202e` | white on it 16.4:1 |
 
 The accent is used only as a fill behind dark text, never as text, and never as the only edge of anything (it is 2.4:1 on the page).
+
+Construction tape (6 px diagonal stripes of ink and coral, light and coral in dark mode) is decoration only. It runs along the bottom of the test banner, and under the search box across the width of the column (owner, 2026-11-29, trial).
+
+On the shift lists the search box and the List | Map switch share one row at every width, the switch at the right end, and the count is the search box's placeholder: "Search 403 shifts" (owner, 2026-11-30, trial). The count's own line stays in the page for screen readers, hidden from view. Without JavaScript the count shows on its own line. The page order stays count, switch, search.
 
 Each cause has its own pale background (`--art-<cause id>`), used only behind drawings. Text never sits on it. The drawings use navy and coral.
 
@@ -58,6 +62,7 @@ System fonts (the phone's own), so there is nothing to download.
 | `--text-lead` | 20 px | Card titles |
 | `--text-h3` / `--text-h2` | 22 / 26 px | Section headings ("This week's picks", "Tonight") |
 | `--text-h1` | 30 to 40 px | The listing title on its own page |
+| `--text-h1-list` | 28 to 36 px | The shift lists' heading ("Find a shift"), a touch under h1 so it does not outweigh the site's name (owner, 2026-11-30, trial) |
 
 Line height 1.55 for body text, 1.25 for headings. Links are always underlined.
 
@@ -83,6 +88,7 @@ Line height 1.55 for body text, 1.25 for headings. Links are always underlined.
 | Saved (heart) | Main colour | Heart fills in solid; `aria-pressed` for screen readers |
 | Filter chip on | Main colour fill | Check mark appears; `aria-pressed` |
 | Links | Main colour | Always underlined |
+| By Date / Flexible / Team bar | Bar in the test banner's colour with an ink outline; the page you are on is a band-navy chip with an ink ring | That chip is not a link and has no underline; `aria-current="page"` for screen readers |
 | Test build | Pale coral strip (dark rust in dark mode) | Striped edge, the 🚧 emoji and the words "Test version" |
 
 ## Components

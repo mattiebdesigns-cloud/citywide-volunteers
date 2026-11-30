@@ -67,12 +67,14 @@ const to = new Intl.DateTimeFormat(tr.lang, { year: "numeric", month: "long", da
     {
       any ? (
         <>
-          <div class="results__bar">
-            <p id="results-count" class="results__count" role="status" data-count-one={t("mlk.count.one")} data-count-other={t("mlk.count.other")}>
-              {tr.plural("mlk.count", items.length)}
-            </p>
+          <div class="results__controls">
+            <div class="results__bar">
+              <p id="results-count" class="results__count" role="status" data-count-one={t("mlk.count.one")} data-count-other={t("mlk.count.other")}>
+                {tr.plural("mlk.count", items.length)}
+              </p>
+            </div>
+            <div class="results__searchrow"><SearchBox lang={lang} kind="mlk" /></div>
           </div>
-          <div class="results__searchrow"><SearchBox lang={lang} kind="mlk" /></div>
           <div
             id="results-none"
             class="results__none"
