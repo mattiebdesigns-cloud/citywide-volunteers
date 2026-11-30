@@ -47,7 +47,7 @@ The accent is used only as a fill behind dark text, never as text, and never as 
 
 Construction tape (6 px diagonal stripes of ink and coral, light and coral in dark mode) is decoration only. It runs along the bottom of the test banner, and under the search box across the width of the column (owner, 2026-11-29, trial).
 
-On the shift lists, phones show the count with the List | Map switch on one line and the search box under them. From 640 px up the count has its own line and the switch moves to the right end of the search box's line (owner, 2026-11-30, trial). The page order stays count, switch, search.
+On the shift lists the search box and the List | Map switch share one row at every width, the switch at the right end, and the count is the search box's placeholder: "Search 403 shifts" (owner, 2026-11-30, trial). The count's own line stays in the page for screen readers, hidden from view. Without JavaScript the count shows on its own line. The page order stays count, switch, search.
 
 Each cause has its own pale background (`--art-<cause id>`), used only behind drawings. Text never sits on it. The drawings use navy and coral.
 

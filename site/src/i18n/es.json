@@ -521,6 +521,7 @@
     "label_dated": "Buscar turnos",
     "label_flexible": "Buscar turnos flexibles",
     "label_teams": "Buscar turnos en equipo",
+    "placeholder_count": "Buscar {count}",
     "clear": "Borrar la búsqueda",
     "none": "No hay resultados para esta búsqueda.",
     "none_hint": "Pruebe con otras palabras o borre la búsqueda."

@@ -1,6 +1,7 @@
 ---
 /**
- * Search box next to the results count (owner, 2026-11-08). Matches as you
+ * Search box beside the List | Map switch, with the results count as its
+ * placeholder (owner, 2026-11-08; 2026-11-30, trial). Matches as you
  * type, in the browser only: the words are never sent, never stored, never
  * put in the address. There is no form and the field has no name, so
  * pressing Enter submits nothing. Hidden until the page's filter script
@@ -44,6 +45,7 @@ const labels = {
     data-label-flexible={labels.flexible}
     data-label-teams={labels.teams}
     data-fixed-kind={kind === "dated" ? undefined : kind}
+    data-placeholder-count={t("search.placeholder_count")}
   />
   <button type="button" class="search__clear" data-search-clear hidden>
     <Icon name="close" />
@@ -52,21 +54,33 @@ const labels = {
 </div>
 
 <style>
-  /* The count on the left, the List | Map switch on the right, one line. */
-  :global(.results__bar) {
+  /* The search box and the List | Map switch share one row at every width, the
+     switch at the right end, with the tape across the column under both (owner,
+     2026-11-30, trial). The count goes into the search box's placeholder
+     ("Search 403 shifts", scripts/search.ts) and its own line is then hidden from
+     view but kept for screen readers. Without JavaScript neither box nor switch
+     shows, and the count stays on its own line. The page order is unchanged
+     (count, switch, search), so the two wrappers step aside with display:
+     contents; they are plain divs with no role, so screen readers lose nothing.
+     When the row is too narrow (a large text size), the switch wraps under the
+     search box, still at the right. */
+  :global(.results__controls) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-3);
+    gap: var(--space-3);
     margin-block: var(--space-2) var(--space-3);
+  }
+  :global(.results__controls > .results__bar),
+  :global(.results__controls > .results__searchrow) {
+    display: contents;
   }
   :global(.results__bar .results__count) {
     margin: 0;
   }
-  /* The search box on its own line, under the count and the List | Map switch (owner, 2026-11-10). */
-  :global(.results__searchrow) {
-    margin-block: 0 var(--space-3);
+  :global(.results__controls [data-map-switch]) {
+    order: 1;
+    margin-inline-start: auto;
   }
   /* Construction tape under the search box, the width of the column, closing off
      the controls above the listings (owner, 2026-11-29, trial). The same 6 px ink
@@ -77,51 +91,17 @@ const labels = {
     content: "";
     display: block;
     height: 6px;
-    margin-block-start: var(--space-3);
+    flex-basis: 100%;
+    order: 2;
     background: repeating-linear-gradient(
       -45deg,
       var(--color-ink) 0 8px,
       var(--color-accent) 8px 16px
     );
   }
-  /* Desktop: the count on its own line, then the search box with the List | Map
-     switch at the right edge of the same line, then the tape across the column
-     (owner, 2026-11-30, trial). Phones keep the layout above. The page order is
-     unchanged (count, switch, search), so the two wrappers step aside with
-     display: contents and their children share one grid. They are plain divs
-     with no role, so screen readers lose nothing. Dense placement keeps the rows
-     tight when the switch or the search box is hidden. */
-  @media (min-width: 40rem) {
-    :global(.results__controls) {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-auto-flow: row dense;
-      align-items: center;
-      gap: var(--space-3);
-      margin-block: var(--space-2) var(--space-3);
-    }
-    :global(.results__controls > .results__bar),
-    :global(.results__controls > .results__searchrow) {
-      display: contents;
-    }
-    :global(.results__controls .results__count) {
-      grid-column: 1 / -1;
-    }
-    :global(.results__controls [data-map-switch]) {
-      grid-column: 2;
-      justify-self: end;
-    }
-    :global(.results__controls [data-search]) {
-      grid-column: 1;
-    }
-    :global(.results__controls > .results__searchrow)::after {
-      grid-column: 1 / -1;
-      margin-block-start: 0;
-    }
-  }
   .search {
     position: relative;
-    flex: 1 1 15rem;
+    flex: 1 1 10rem; /* with List | Map, fits one row from a 320 px phone */
     max-width: 22rem;
     min-width: 0;
   }
@@ -137,6 +117,14 @@ const labels = {
     background: var(--color-surface);
     color: var(--color-ink);
     font-size: var(--text-body);
+  }
+  /* While empty the clear button is hidden, so the placeholder may use its room;
+     a placeholder still too long for the box ends in "…". */
+  .search__input {
+    text-overflow: ellipsis;
+  }
+  .search__input:placeholder-shown {
+    padding-inline-end: var(--space-3);
   }
   .search__input::placeholder {
     color: var(--color-ink-muted);

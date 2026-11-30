@@ -1431,7 +1431,7 @@ test("the saved share picture has a neutral file name, never the title (owner, Q
 
 // ---- Search (owner, 2026-11-08) ----
 
-test("count and List | Map on one line, search box under them, on home, Flexible and Teams; every card has its search words in the page's language", () => {
+test("count, then List | Map, then the search box in the page, on home, Flexible and Teams; every card has its search words in the page's language", () => {
   const b = build({});
   try {
     for (const lang of ["en", "es"]) {
@@ -1443,7 +1443,8 @@ test("count and List | Map on one line, search box under them, on home, Flexible
       ]) {
         const html = b.read(page);
         const bar = html.slice(html.indexOf('<div class="results__bar"'), html.indexOf('id="results-none"'));
-        // One line: the count, then the List | Map switch; the search box on the next line (owner, 2026-11-10).
+        // Page order: the count, then the List | Map switch, then the search box (owner, 2026-11-10). On screen the
+        // count is the search box's placeholder and the switch sits at the end of its row (owner, 2026-11-30, trial).
         const line = bar.slice(0, bar.indexOf("</div>", bar.indexOf("data-map-switch")) + 6);
         assert.ok(line.indexOf('id="results-count"') < line.indexOf("data-map-switch"), `${page}: count, then the switch`);
         assert.ok(!line.includes('id="results-search"'), `${page}: search not on the count line`);
