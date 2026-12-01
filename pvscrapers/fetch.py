@@ -412,6 +412,35 @@ class Fetcher:
             return response
         raise FetchError(url, f"more than {self.max_redirects} redirects")
 
+    def permit(self, url: str, *, extra_delay_seconds: float = 0.0) -> None:
+        """Clear one request that something else will send (the headless browser in
+        `pvscrapers.browser`), under exactly the rules `fetch` keeps: http or https
+        only, never a site that turned the bot away, robots.txt read first (through
+        this fetcher) and obeyed, an unreadable Crawl-delay refused, and the same wait
+        between requests to one site. The request counts as sent from this moment.
+        Raises FetchError, Blocked or DisallowedByRobots instead of clearing it. The
+        caller must send our User-Agent, and pass each answer's status to `note_status`.
+        """
+        self._check_scheme(url)
+        origin = _origin(url)
+        if origin in self._blocked:
+            raise Blocked(url, self._blocked[origin])
+        rules = self._robots_for(origin, extra_delay_seconds)
+        self._check_crawl_delay(url, rules)
+        if not rules.allowed(url):
+            raise DisallowedByRobots(url, "robots.txt disallows this address for our bot")
+        self._wait_turn(origin, extra_delay_seconds)
+        self._last_request[origin] = self.clock()
+
+    def note_status(
+        self, url: str, status: int, headers: dict[str, str] | None = None, body: bytes = b""
+    ) -> None:
+        """An answer to a request cleared by `permit`. HTTP 401, 403 or 429, or a
+        bot-check page (from its headers and body, when given), means the site turned
+        the bot away: raises Blocked, and the site is asked for nothing more this run."""
+        lower = {k.lower(): v for k, v in (headers or {}).items()}
+        self._raise_if_refused(Response(url=url, status=status, headers=lower, body=body))
+
     def robots_rules(self, url: str) -> RobotsRules | None:
         """The robots.txt rules already read for this address's site, if any."""
         return self._robots.get(_origin(url))
@@ -534,12 +563,15 @@ class Fetcher:
         carried = self._carried_delay.get(origin, 0.0)  # from an earlier command
         return max(FLOOR_DELAY_SECONDS, self.min_delay_seconds, site_delay, extra_delay, carried)
 
-    def _request(self, url: str, origin: str, extra_delay: float) -> Response:
+    def _wait_turn(self, origin: str, extra_delay: float) -> None:
         last = self._last_request.get(origin)
         if last is not None:
             wait = last + self._gap(origin, extra_delay) - self.clock()
             if wait > 0:
                 self.sleep(wait)
+
+    def _request(self, url: str, origin: str, extra_delay: float) -> Response:
+        self._wait_turn(origin, extra_delay)
         headers = {"User-Agent": self.user_agent, "Accept": "*/*", "Accept-Encoding": "identity"}
         try:
             return self.transport(url, headers, self.timeout_seconds, self.max_bytes)

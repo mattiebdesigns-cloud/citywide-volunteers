@@ -13,6 +13,19 @@ dependencies = [
     "truststore>=0.10",
 ]
 
+[project.optional-dependencies]
+# Only for scrapers marked RENDERED (pages built by JavaScript; pvscrapers.browser).
+# Playwright is Apache-2.0 (it bundles Node, MIT) and needs greenlet (MIT).
+# The browser: a source with `browser: chrome` (or `--chrome` on the command line)
+# uses the Google Chrome already installed on the computer, and nothing is
+# downloaded; never run `playwright install chrome`. Otherwise Playwright's own
+# Chromium: `uv run playwright install --only-shell chromium` (it contains FFmpeg,
+# LGPL-2.1; see decision 0049 before using it anywhere). Nothing of either is kept
+# in this repo.
+browser = [
+    "playwright>=1.48",
+]
+
 # Test and lint tools (pv-testing). All MIT licensed.
 [dependency-groups]
 dev = [

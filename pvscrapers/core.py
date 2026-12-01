@@ -56,6 +56,20 @@ Filter rules (optional, generic, checked before a listing is kept):
     require_titles        list of words. When set, an event is kept only if its
                           title contains one of them (case-insensitive); every
                           other event is dropped and reported.
+    The date window (read by tec_ical and handson_connect):
+    require_dates_from    date (YYYY-MM-DD). An event that starts before this
+                          day (its own local date) is dropped and reported.
+    require_dates_to      date (YYYY-MM-DD). An event that starts after this
+                          day (its own local date) is dropped and reported.
+
+When the source may be read (optional; checked by `pvscrapers.scrapers.scrape`
+before anything is fetched, on the local date of the read):
+    read_weekdays         list of day names (monday ... sunday). The source is
+                          read only on these days; any other day nothing is
+                          fetched and ReadNotAllowed is raised.
+    read_from             date (YYYY-MM-DD): no read before this day.
+    read_until            date (YYYY-MM-DD): no read after this day. The source
+                          stays off afterwards until someone changes the date.
 
 Fetching (read by the fetcher, not by parse):
     crawl_delay_seconds   minimum seconds between requests to this site, on
@@ -67,7 +81,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from pvscrapers import ids
@@ -80,6 +94,57 @@ _LANGUAGE = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
 
 class SourceError(ValueError):
     """The source entry is missing something the scraper needs, or has a bad value."""
+
+
+class ReadNotAllowed(Exception):
+    """The source entry does not allow a read today (read_weekdays, read_from,
+    read_until). Nothing was fetched. Not a broken scraper: the next allowed day reads."""
+
+
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def _optional_date(source: dict, key: str) -> date | None:
+    value = source.get(key)
+    if value is None:
+        return None
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return value  # YAML reads an unquoted 2027-01-18 as a date
+    if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            pass
+    raise SourceError(
+        f"source entry {source.get('id', '?')!r}: {key} must be a date like 2027-01-18"
+    )
+
+
+def read_refusal(source: dict[str, Any], moment: datetime) -> str | None:
+    """Why this source may not be read at `moment` (a time with a zone; its own date
+    and weekday count), or None when it may. Raises SourceError for a bad setting."""
+    if moment.tzinfo is None:
+        raise ValueError("the read time needs a time zone")
+    sid = source.get("id", "?")
+    days = source.get("read_weekdays")
+    if days is not None and (
+        not isinstance(days, list)
+        or not days
+        or not all(isinstance(d, str) and d.strip().lower() in WEEKDAYS for d in days)
+    ):
+        raise SourceError(f"source entry {sid!r}: read_weekdays must list day names like monday")
+    first = _optional_date(source, "read_from")
+    last = _optional_date(source, "read_until")
+    today = moment.date()
+    if first is not None and today < first:
+        return f"not read before {first.isoformat()} (read_from)"
+    if last is not None and today > last:
+        return f"not read after {last.isoformat()} (read_until); off until the setting changes"
+    if days is not None:
+        allowed = [d.strip().lower() for d in days]
+        if WEEKDAYS[today.weekday()] not in allowed:
+            return f"read only on {', '.join(allowed)}; today is {WEEKDAYS[today.weekday()]}"
+    return None
 
 
 @dataclass(frozen=True)
@@ -158,6 +223,8 @@ class SourceDefaults:
     drop_titles: tuple[str, ...] = ()
     require_titles: tuple[str, ...] = ()
     default_address: str | None = None
+    require_dates_from: date | None = None
+    require_dates_to: date | None = None
 
     @classmethod
     def from_source(cls, source: dict[str, Any]) -> SourceDefaults:
@@ -253,7 +320,19 @@ class SourceDefaults:
             drop_titles=tuple(" ".join(c.split()) for c in drops),
             require_titles=tuple(" ".join(c.split()) for c in keeps),
             default_address=" ".join(address.split()) if address else None,
+            require_dates_from=_optional_date(source, "require_dates_from"),
+            require_dates_to=_optional_date(source, "require_dates_to"),
         )
+
+    def date_filter(self, start: datetime) -> str | None:
+        """Why the source's date window drops an event starting at `start` (its own
+        local date), or None to keep it."""
+        day = start.date()
+        if self.require_dates_from is not None and day < self.require_dates_from:
+            return f"before the source's date window ({self.require_dates_from.isoformat()})"
+        if self.require_dates_to is not None and day > self.require_dates_to:
+            return f"after the source's date window ({self.require_dates_to.isoformat()})"
+        return None
 
     def drop_title_match(self, title: str) -> str | None:
         """The first of the source's drop_titles this title contains, if any."""

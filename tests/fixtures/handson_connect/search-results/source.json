@@ -1,0 +1,23 @@
+{
+  "id": "example-mlk-portal",
+  "org_name": "Example Service Network",
+  "scraper": "handson_connect",
+  "url": "https://portal.example.org/s/search?location=Springfield",
+  "area": "example-area",
+  "listing_language": "en",
+  "default_type": "service",
+  "default_join_method": "signup",
+  "sensitive": false,
+  "timezone": "America/Chicago",
+  "card_class": "opportunity-card",
+  "title_class": "opportunity-title",
+  "organizer_class": "opportunity-org",
+  "date_class": "opportunity-date",
+  "time_class": "opportunity-time",
+  "duration_class": "opportunity-duration",
+  "location_class": "opportunity-location",
+  "require_dates_from": "2027-01-15",
+  "require_dates_to": "2027-01-18",
+  "drop_organizers": ["Example Own-Calendar Group"],
+  "read_weekdays": ["monday", "thursday"]
+}

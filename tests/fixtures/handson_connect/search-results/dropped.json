@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Winter Coat Drive",
+    "start": "2027-02-06T09:00:00-06:00",
+    "reason": "after the source's date window (2027-01-18)",
+    "categories": []
+  },
+  {
+    "title": "Literacy Day",
+    "start": "2027-01-18T12:00:00-06:00",
+    "reason": "organizer has its own source (drop_organizers)",
+    "categories": []
+  },
+  {
+    "title": "Mural Painting",
+    "start": "2027-01-18",
+    "reason": "the project link is not on the portal's own site",
+    "categories": []
+  },
+  {
+    "title": "Letters to Seniors",
+    "start": "2027-01-15",
+    "reason": "no start time on the card",
+    "categories": []
+  },
+  {
+    "title": "Build Little Free Libraries",
+    "start": "2027-01-18T09:00:00-06:00",
+    "reason": "the same project appears twice on the page",
+    "categories": []
+  }
+]
