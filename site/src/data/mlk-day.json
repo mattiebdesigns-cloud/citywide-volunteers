@@ -1,7 +1,32 @@
 {
-  "_about": "The Martin Luther King Jr. Day of Service page (decision 0041). from/to: the weekend shown on /<lang>/mlk-day/ (local dates, the city's time zone). promote_from/promote_until: the dates (inclusive) when the home page shows its small link to the page; the link is decided when the site is built (twice a week).",
+  "_about": "The Martin Luther King Jr. Day of Service page (decision 0041). from/to: the weekend shown on /<lang>/mlk-day/ (local dates, the city's time zone). promote_from/promote_until: the dates (inclusive) when the home page shows its small link to the page; the link is decided when the site is built (twice a week). signup, walk_up and organizers are optional and fill the page's 'Where to sign up' part. Names, places and other text here are written in the city's default language. signup: the main place most projects take sign-ups {name, url, free_account: true when people make a free account there}. walk_up: one event that needs no sign-up {name (the event's own name), organizer, date, start, end, place, url, first_come: true when projects fill in the order people arrive}. organizers: others with posted plans for this year {name, from, to, start, end, place, join, url}; join is 'own_site' (sign up on the organizer's page) or 'portal' (sign up on the signup site, linked from the organizer's page). Dates are YYYY-MM-DD, times HH:MM (24-hour, local). Only facts the organizer has posted on its own page for this year; leave a field out rather than guess.",
   "from": "2027-01-16",
   "to": "2027-01-18",
   "promote_from": "2026-11-10",
-  "promote_until": "2027-01-18"
+  "promote_until": "2027-01-18",
+  "signup": {
+    "name": "Global Citizen",
+    "url": "https://volunteer.globalcitizen365.org/kingday",
+    "free_account": true
+  },
+  "organizers": [
+    {
+      "name": "Cradles to Crayons",
+      "from": "2027-01-16",
+      "to": "2027-01-18",
+      "place": "Giving Factory, 4700 Wissahickon Ave",
+      "join": "own_site",
+      "url": "https://www.cradlestocrayons.org/philadelphia/mlk/"
+    },
+    {
+      "name": "Historic Fair Hill & HACE",
+      "from": "2027-01-18",
+      "to": "2027-01-18",
+      "start": "12:00",
+      "end": "15:00",
+      "place": "Casa Indiana, 2935 N 2nd St",
+      "join": "portal",
+      "url": "https://historicfairhill.com/events/martin-luther-king-jr-day-of-service-with-hace/"
+    }
+  ]
 }

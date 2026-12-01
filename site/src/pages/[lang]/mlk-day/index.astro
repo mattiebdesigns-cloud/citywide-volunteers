@@ -8,7 +8,9 @@
  * them. No new data, no accounts. Filters: day, part of the city, cause, how to
  * join and "Only shifts good for groups" (the group_friendly field, or a shift
  * that needs a team). Until listings for the weekend are posted, a plain line
- * says when they appear.
+ * says when they appear. Below the shifts, "Where to sign up" (owner,
+ * 2026-12-01): the main signup site, one walk-up event and other organizers
+ * with posted plans, all from the optional parts of src/data/mlk-day.json.
  */
 import ResultsHeading from "../../../components/ResultsHeading.astro";
 import SharePanel from "../../../components/SharePanel.astro";
@@ -21,7 +23,7 @@ import { MLK_FILTERS_KEY } from "../../../scripts/device.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
 import { cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, requirementFacts, spotsLabel, typeLabel, whenText } from "../../../lib/words.ts";
 import { shownListing } from "../../../i18n/listing-text.ts";
-import { goodForGroups, inWeekend, mlkDays, weekendDays } from "../../../lib/mlk.ts";
+import { goodForGroups, inWeekend, localInstant, mlkDays, mlkWhere, weekendDays } from "../../../lib/mlk.ts";
 
 export const getStaticPaths = languagePaths;
 
@@ -43,6 +45,30 @@ const emptyParts = [
   ...(emptyAfter !== undefined ? [{ text: t("mlk.team_link"), link: true }, { text: emptyAfter, link: false }] : []),
 ].filter((p) => p.text !== "");
 const to = new Intl.DateTimeFormat(tr.lang, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(utc(days.to));
+// "Where to sign up": dates and times are the city's local ones, times in the site's clock style.
+// Names and places in the data file are in the city's default language, tagged when the page is not.
+const where = mlkWhere();
+const dataLang = i18n.defaultLanguage === lang ? undefined : i18n.defaultLanguage;
+const dayText = (d: string, year: boolean) =>
+  new Intl.DateTimeFormat(tr.lang, { weekday: "long", month: "long", day: "numeric", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" }).format(utc(d));
+const timeText = (d: string, hm: string) => tr.formatTime(localInstant(d, hm, settings.site.timezone));
+const whenWhere = (o: { from: string; to: string; start?: string; end?: string }) => {
+  const date = o.from === o.to ? dayText(o.from, true) : t("mlk.where.days", { from: dayText(o.from, o.from.slice(0, 4) !== o.to.slice(0, 4)), to: dayText(o.to, true) });
+  const line = o.start && o.end ? t("mlk.where.day_time", { date, start: timeText(o.from, o.start), end: timeText(o.from, o.end) }) : date;
+  // Each date starts its own line, so it starts with a capital (Spanish weekdays are lowercase).
+  return line.charAt(0).toLocaleUpperCase(tr.lang) + line.slice(1);
+};
+// A translated line with one name from the data file in it, split so the name can carry its language.
+const MARK = "\u0000";
+const withName = (key: string, slot: string, name: string) => {
+  const [before, after = ""] = t(key, { [slot]: MARK }).split(MARK);
+  return { before, name, after };
+};
+const signupLine = where.signup && withName("mlk.where.signup", "name", where.signup.name);
+const signupLink = where.signup && withName("mlk.where.signup_link", "name", where.signup.name);
+const portalLine = where.signup && withName("mlk.where.portal", "name", where.signup.name);
+const walkUpLink = where.walkUp && withName("mlk.where.walk_up_link", "organizer", where.walkUp.organizer);
+const showWhere = Boolean(where.signup || where.walkUp || where.organizers.length);
 ---
 
 <Base lang={lang} title={t("mlk.title")} alternates={alternates} path={paths.mlk(lang)}>
@@ -139,6 +165,64 @@ const to = new Intl.DateTimeFormat(tr.lang, { year: "numeric", month: "long", da
       )
     }
   </div>
+  {
+    showWhere && (
+      <section class="page mlk__where" aria-labelledby="mlk-where" data-mlk-where>
+        <h2 id="mlk-where">{t("mlk.where.heading")}</h2>
+        {where.signup && (
+          <>
+            <p>
+              <>{signupLine!.before}<span lang={dataLang}>{signupLine!.name}</span>{signupLine!.after}</>
+              {where.signup.free_account && <> {t("mlk.where.free_account")}</>}
+            </p>
+            <p>
+              <a class="tap-link" href={where.signup.url} rel="noopener noreferrer" data-mlk-signup>
+                <>{signupLink!.before}<span lang={dataLang}>{signupLink!.name}</span>{signupLink!.after}</>
+              </a>
+            </p>
+          </>
+        )}
+        {where.walkUp && (
+          <div data-mlk-walk-up>
+            <h3 lang={dataLang}>{where.walkUp.name}</h3>
+            <p>{whenWhere({ from: where.walkUp.date, to: where.walkUp.date, start: where.walkUp.start, end: where.walkUp.end })}</p>
+            <p lang={dataLang}>{where.walkUp.place}</p>
+            <p>
+              {t("mlk.where.walk_up")}
+              {where.walkUp.first_come && <> {t("mlk.where.first_come")}</>}
+            </p>
+            <p>
+              <a class="tap-link" href={where.walkUp.url} rel="noopener noreferrer">
+                <>{walkUpLink!.before}<span lang={dataLang}>{walkUpLink!.name}</span>{walkUpLink!.after}</>
+              </a>
+            </p>
+          </div>
+        )}
+        {where.organizers.length > 0 && (
+          <>
+            <h3>{t("mlk.where.organizers_heading")}</h3>
+            <p>{t("mlk.where.organizers_note")}</p>
+            <ul class="mlk__organizers">
+              {where.organizers.map((o) => (
+                <li data-mlk-organizer>
+                  <p>
+                    <a class="tap-link" href={o.url} rel="noopener noreferrer" lang={dataLang}>{o.name}</a>
+                  </p>
+                  <p>{whenWhere(o)}</p>
+                  <p lang={dataLang}>{o.place}</p>
+                  <p>
+                    {o.join === "portal"
+                      ? <>{portalLine!.before}<span lang={dataLang}>{portalLine!.name}</span>{portalLine!.after}</>
+                      : t("mlk.where.own_site")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    )
+  }
   <SharePanel lang={lang} />
 </Base>
 
@@ -160,5 +244,16 @@ const to = new Intl.DateTimeFormat(tr.lang, { year: "numeric", month: "long", da
   }
   .mlk__back {
     margin: 0;
+  }
+  .mlk__organizers {
+    list-style: none;
+    padding: 0;
+  }
+  .mlk__organizers li + li {
+    margin-top: 1rem;
+  }
+  .mlk__organizers p,
+  .mlk__where [data-mlk-walk-up] p {
+    margin: 0.25rem 0;
   }
 </style>

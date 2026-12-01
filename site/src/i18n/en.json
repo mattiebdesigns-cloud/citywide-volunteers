@@ -764,7 +764,22 @@
     },
     "apply": "Show shifts",
     "search_label": "Search these shifts",
-    "group_only": "Only shifts good for groups"
+    "group_only": "Only shifts good for groups",
+    "where": {
+      "heading": "Where to sign up",
+      "signup": "Most projects for this day take sign-ups on {name}'s volunteer website.",
+      "free_account": "You make a free account there, then choose a project.",
+      "signup_link": "Find a project on {name}'s website",
+      "walk_up": "No sign-up needed. Come that day.",
+      "first_come": "Projects fill in the order people arrive.",
+      "walk_up_link": "Details on {organizer}'s website",
+      "organizers_heading": "More organizers",
+      "organizers_note": "These organizers have posted their plans for this year. We add more as they post.",
+      "own_site": "Sign up on the organizer's website.",
+      "portal": "Sign up on {name}'s volunteer website. The organizer's page links to it.",
+      "day_time": "{date}, {start} to {end}",
+      "days": "{from} to {to}"
+    }
   },
   "contact": {
     "nav": "Contact",

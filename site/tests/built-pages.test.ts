@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createI18n } from "../src/i18n/index.ts";
 import { cityName, previewTags, robotsTxt, type MetaTag } from "../src/lib/og.ts";
+import { mlkWhere } from "../src/lib/mlk.ts";
 import type { EventsFile, OpportunitiesFile, SiteSettings } from "../src/lib/types.ts";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
@@ -879,6 +880,30 @@ test("MLK Day page: only the weekend's listings, same cards and sensitive rules 
       assert.equal(decode(line.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(), tr.t("mlk.empty", { team_shifts: tr.t("mlk.team_link") }));
       assert.match(line, new RegExp(`<a href="/${lang}/teams/"[^>]*>${tr.t("mlk.team_link")}</a>`), `${lang}: Team Shifts link`);
       assert.doesNotMatch(html, /id="filter-panel"/);
+      // "Where to sign up" (owner, 2026-12-01): from src/data/mlk-day.json, in both languages, shown
+      // with or without listings; every sign-up link goes out to the organizer's or signup site's own page.
+      const where = mlkWhere();
+      const part = html.match(/<section[^>]*data-mlk-where[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+      assert.ok(part, `${lang}: Where to sign up part`);
+      const text = decode(part.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ");
+      assert.ok(text.includes(tr.t("mlk.where.heading")));
+      // Names and places from the data file carry the city's default language on other-language pages.
+      const nameLang = lang === i18n.defaultLanguage ? "" : ` lang="${i18n.defaultLanguage}"`;
+      if (where.signup) {
+        assert.ok(text.includes(tr.t("mlk.where.signup", { name: where.signup.name })), `${lang}: names the signup site`);
+        assert.ok(part.includes(`href="${where.signup.url}"`), `${lang}: links to the signup site`);
+        assert.match(part, new RegExp(`<span${nameLang}(?: data-astro-cid-\\w+)?>${where.signup.name}</span>`), `${lang}: signup site name tagged`);
+        assert.equal(text.includes(tr.t("mlk.where.free_account")), where.signup.free_account === true, `${lang}: free-account line only when the file says so`);
+      }
+      if (where.walkUp) {
+        assert.ok(text.includes(tr.t("mlk.where.walk_up")));
+        assert.ok(part.includes(`href="${where.walkUp.url}"`));
+        assert.equal(text.includes(tr.t("mlk.where.first_come")), where.walkUp.first_come === true);
+      }
+      for (const o of where.organizers) assert.match(part, new RegExp(`<p${nameLang}(?: data-astro-cid-\\w+)?>${o.place.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</p>`), `${lang}: ${o.name}'s place tagged`);
+      assert.equal((part.match(/data-mlk-organizer/g) ?? []).length, where.organizers.length);
+      for (const o of where.organizers) assert.ok(part.includes(`href="${o.url}"`), `${lang}: ${o.name} links to its own page`);
+      assert.doesNotMatch(part, /mlk\.where\./, `${lang}: no missing strings`);
       // The header links here, under Progress, only in the window (decided when the site is built);
       // the long home-page line is gone (owner, 2026-11-10).
       const home = empty.read(`${lang}/index.html`);

@@ -764,7 +764,22 @@
     },
     "apply": "Mostrar turnos",
     "search_label": "Buscar en estos turnos",
-    "group_only": "Solo turnos ideales para grupos"
+    "group_only": "Solo turnos ideales para grupos",
+    "where": {
+      "heading": "Dónde inscribirse",
+      "signup": "La mayoría de los proyectos de este día reciben inscripciones en el sitio web de voluntariado de {name}.",
+      "free_account": "Allí crea una cuenta gratis y luego elige un proyecto.",
+      "signup_link": "Buscar un proyecto en el sitio web de {name}",
+      "walk_up": "No hace falta inscribirse. Venga ese día.",
+      "first_come": "Los proyectos se llenan en el orden en que llega la gente.",
+      "walk_up_link": "Detalles en el sitio web de {organizer}",
+      "organizers_heading": "Más organizaciones",
+      "organizers_note": "Estas organizaciones ya publicaron sus planes para este año. Agregamos más a medida que los publican.",
+      "own_site": "Inscríbase en el sitio web de la organización.",
+      "portal": "Inscríbase en el sitio web de voluntariado de {name}. La página de la organización tiene el enlace.",
+      "day_time": "{date}, de {start} a {end}",
+      "days": "Del {from} al {to}"
+    }
   },
   "contact": {
     "nav": "Contacto",

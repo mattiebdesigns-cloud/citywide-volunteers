@@ -506,6 +506,35 @@ test("MLK Day page: the weekend window, its days, the home link's dates, and the
   assert.equal(flexibleActiveCount({ ...EMPTY_FLEXIBLE_FILTERS, day: "2027-01-17", group: "only" }), 2);
 });
 
+// "Where to sign up" on the MLK Day page (owner, 2026-12-01): optional, checked facts.
+test("MLK Day page: the Where to sign up facts are checked, and every part is optional", async () => {
+  const { mlkDays, mlkWhere, localInstant } = await import("../src/lib/mlk.ts");
+  const days = mlkDays();
+  const where = mlkWhere();
+  if (where.signup) assert.ok(where.signup.url.startsWith("https://"), "the signup site is a web address");
+  for (const o of where.organizers) assert.ok(o.from >= days.from && o.to <= days.to, `${o.name}: inside the weekend`);
+  if (where.walkUp) assert.ok(where.walkUp.date >= days.from && where.walkUp.date <= days.to, "walk-up event inside the weekend");
+  // Local clock times become the right instant, in winter and summer time.
+  assert.equal(localInstant("2027-01-18", "08:00", "America/New_York").toISOString(), "2027-01-18T13:00:00.000Z");
+  assert.equal(localInstant("2027-07-04", "08:00", "America/New_York").toISOString(), "2027-07-04T12:00:00.000Z");
+  assert.equal(localInstant("2027-01-18", "08:00", "Europe/Madrid").toISOString(), "2027-01-18T07:00:00.000Z");
+  const walk = { name: "Event", organizer: "Org", date: "2027-01-18", place: "Hall", url: "https://example.org/" };
+  assert.doesNotThrow(() => mlkWhere({ walk_up: { ...walk, first_come: true } }));
+  assert.throws(() => mlkWhere({ walk_up: { ...walk, name: "" } }), /"name" is needed/);
+  assert.throws(() => mlkWhere({ walk_up: { ...walk, first_come: "yes" } }), /true or false/);
+  assert.throws(() => mlkWhere({ signup: { name: "Site", url: "https://example.org/", free_account: 1 } }), /true or false/);
+  assert.deepEqual(mlkWhere({}), { signup: undefined, walkUp: undefined, organizers: [] }, "a city can leave it all out");
+  const org = { name: "Org", from: "2027-01-18", to: "2027-01-18", place: "Hall", join: "own_site", url: "https://example.org/" };
+  assert.doesNotThrow(() => mlkWhere({ organizers: [org] }));
+  assert.throws(() => mlkWhere({ organizers: [{ ...org, join: "portal" }] }), /needs "signup"/);
+  assert.throws(() => mlkWhere({ organizers: [{ ...org, join: "email" }] }), /"join" must be/);
+  assert.throws(() => mlkWhere({ organizers: [{ ...org, url: "http://example.org/" }] }), /https/);
+  assert.throws(() => mlkWhere({ organizers: [{ ...org, start: "09:00" }] }), /both "start" and "end"/);
+  assert.throws(() => mlkWhere({ organizers: [{ ...org, start: "12:00", end: "09:00" }] }), /before "end"/);
+  assert.throws(() => mlkWhere({ organizers: [{ ...org, from: "2027-01-19", to: "2027-01-18" }] }), /not be after/);
+  assert.throws(() => mlkWhere({ walk_up: { ...walk, date: "Jan 18" } }), /YYYY-MM-DD/);
+});
+
 test("progress: each phase's start in words, actual or estimated, never a dash (owner, 2026-11-10)", async () => {
   const { phaseStart } = await import("../src/lib/progress.ts");
   const w = { started: "Started {date}.", estimated: "Estimated start: {date}.", spring: "spring {year}", summer: "summer {year}", noDate: "No date yet." };
