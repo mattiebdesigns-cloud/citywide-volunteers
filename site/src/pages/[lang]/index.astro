@@ -20,6 +20,7 @@ import PageTabs from "../../components/PageTabs.astro";
 import MapSwitch from "../../components/MapSwitch.astro";
 import CardLogLink from "../../components/CardLogLink.astro";
 import CardFavorite from "../../components/CardFavorite.astro";
+import WishForm from "../../components/WishForm.astro";
 import MapView from "../../components/MapView.astro";
 import { mapAttrs } from "../../lib/map-build.ts";
 import { languagePaths, paths, siteData, translator } from "../../lib/site.ts";
@@ -93,6 +94,7 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
     >
       <p data-none-main>{listings.length > 0 ? t("results.none") : t("results.empty")}</p>
       <p class="muted" data-none-hint hidden={listings.length === 0}>{t("results.none_hint")}</p>
+      <WishForm lang={lang} />
     </div>
     <p id="external-note" class="muted" hidden>{t("listing.external_note")}</p>
     {/* Cards that link straight to the organization have no page of ours to carry the full note (decision 0036; licence gate). */}
@@ -195,7 +197,7 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
             />
             <OriginalText lang={lang} item={o} />
             <CardLogLink lang={lang} item={o} id={o.id} title={shownListing(o, lang).title.text} titleLang={shownListing(o, lang).title.lang} />
-            <CardFavorite lang={lang} item={o} flexible />
+            <CardFavorite lang={lang} item={o} flexible plan />
           </li>
         ))
       }

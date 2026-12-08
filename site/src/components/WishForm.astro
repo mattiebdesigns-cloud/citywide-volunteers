@@ -1,0 +1,139 @@
+---
+/**
+ * "What shifts do you want more of or wish existed?" under the "No shifts
+ * match" message (decision 0066 item 6 and its amendments, last "the wish
+ * form's layout", owner 2026-11-18; PROJECT.md 4.1, 13). It matches the
+ * account site's form (private repo, web/src/components/account/WishForm.astro):
+ * same order, same words.
+ *
+ * The form always shows. The typed idea comes first and is the main answer,
+ * with the city's example above it (wish_list.idea_example; rule 14). Below
+ * it, five optional drop-down menus, one choice each: type, day, time, cause
+ * and location (the sections of live areas). The bot check (Cloudflare
+ * Turnstile) loads only when the person first focuses something in the form
+ * (scripts/wish-form.ts).
+ *
+ * Shown only when accounts.url, accounts.public_api_url,
+ * accounts.public_api_key and accounts.bot_check_site_key are all set
+ * (lib/wish-setup.ts). With any one empty, nothing here exists in the build:
+ * no form, no outside script.
+ *
+ * Totals only: the line under the menus says so. Every id on the page starts
+ * with "wish-"; one form per page.
+ */
+import Button from "./ui/Button.astro";
+import { siteData, translator } from "../lib/site.ts";
+import { IDEA_MAX, WISH_MENUS, type WishMenu } from "../lib/wish.ts";
+import { wishExample, wishSetup } from "../lib/wish-setup.ts";
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const { settings } = siteData();
+const setup = wishSetup(settings);
+const tr = translator(lang);
+const t = tr.t;
+// Day names in this language, Monday first (1 January 2024 was a Monday).
+const dayName = (i: number) => new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + i));
+const options: Record<WishMenu, Array<{ id: string; label: string }>> | null = setup
+  ? {
+      type: setup.types.map((id) => ({ id, label: t(`wish.types.${id}`) })),
+      day: setup.days.map((id, i) => ({ id, label: dayName(i) })),
+      time: setup.times.map((id) => ({ id, label: t(`filters.time_of_day.${id}`) })),
+      cause: setup.causes.map((id) => ({ id, label: tr.causeName(id) })),
+      location: setup.sections.map((s) => ({ id: s.id, label: tr.setting(s.name) })),
+    }
+  : null;
+const menus = options ? WISH_MENUS.filter((m) => options[m.menu].length > 0) : [];
+const max = tr.formatNumber(IDEA_MAX);
+const example = wishExample(settings, lang) || t("wish.example_default");
+---
+
+{
+  setup && options && (
+    <section
+      class="wish"
+      aria-labelledby="wish-heading"
+      data-wish
+      data-endpoint={setup.endpoint}
+      data-key={setup.apiKey}
+      data-sitekey={setup.siteKey}
+      data-lang={lang}
+      data-sending={t("wish.sending")}
+      data-bot-failed={t("wish.bot_check_failed")}
+      data-reply-received={t("wish.reply.received")}
+      data-reply-bot_check={t("wish.reply.bot_check")}
+      data-reply-empty={t("wish.reply.empty")}
+      data-reply-failed={t("wish.reply.failed")}
+    >
+      <h2 id="wish-heading" class="wish__heading" tabindex="-1">{t("wish.heading")}</h2>
+      <p class="wish__answered" data-wish-answered hidden>{t("wish.answered")}</p>
+      <form class="wish__form" data-wish-form novalidate>
+        <div class="field wish__idea">
+          <label for="wish-idea">{t("wish.idea_label")}</label>
+          <p id="wish-idea-example" class="field__hint">{t("wish.example", { example })}</p>
+          <p id="wish-idea-hint" class="field__hint">{t("wish.idea_hint", { max })}</p>
+          <textarea id="wish-idea" name="idea" rows="3" aria-describedby="wish-idea-example wish-idea-hint wish-idea-error"></textarea>
+          {/* Right under the idea box, so the "too long" message sits by the box it is about. */}
+          <p id="wish-idea-error" class="field__error" data-wish-idea-error hidden>{t("wish.reply.idea_long", { max })}</p>
+        </div>
+        <p class="wish__line">{t("wish.menus_intro")}</p>
+        {menus.map((m) => (
+          <div class="field">
+            <label for={`wish-${m.menu}`}>{t(`wish.${m.menu}_label`)}</label>
+            <select id={`wish-${m.menu}`} name={m.menu} data-wish-menu={m.menu}>
+              <option value="">{t("wish.no_choice")}</option>
+              {options[m.menu].map((o) => <option value={o.id}>{o.label}</option>)}
+            </select>
+          </div>
+        ))}
+        <p class="wish__line">{t("wish.kept")}</p>
+        <p class="wish__line">{t("wish.safety")}</p>
+        <p class="wish__line">{t("wish.bot_check_note")}</p>
+        <div class="wish__bot" data-wish-bot></div>
+        {/* The form's own message line, tied to Send, so a problem is read out where focus stays. */}
+        <p id="wish-problem" class="field__error wish__problem" data-wish-problem role="alert"></p>
+        <Button type="submit" aria-describedby="wish-problem" data-wish-send>{t("wish.send")}</Button>
+      </form>
+      {/* Outside the form, so the thanks is still read out after the form is hidden. */}
+      <p class="wish__status" data-wish-status role="status"></p>
+    </section>
+  )
+}
+
+{
+  setup && (
+    <script>
+      import "../scripts/wish-form.ts";
+    </script>
+  )
+}
+
+<style>
+  .wish {
+    margin-block: var(--space-4);
+    text-align: start;
+  }
+  .wish__heading {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-lead);
+  }
+  .wish__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .wish__line,
+  .wish__answered,
+  .wish__status,
+  .wish__problem {
+    margin: 0;
+  }
+  .wish__status:empty,
+  .wish__problem:empty,
+  .wish__bot:empty {
+    display: none;
+  }
+</style>

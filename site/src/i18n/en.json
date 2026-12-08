@@ -848,5 +848,42 @@
     "summary": "See tips from previous volunteers:",
     "about": "Volunteers who went to this shift wrote these tips, and a moderator checked each one. A tip is practical advice, such as what to bring, where to park or how to find the way in. It is not a review, and it does not come from the host. For the official details, check the host's page.",
     "label": "A volunteer's tip:"
+  },
+  "plans": {
+    "add": "I plan to go",
+    "for": "({title})"
+  },
+  "wish": {
+    "heading": "What shifts do you want more of or wish existed?",
+    "idea_label": "Describe the shift you want",
+    "example": "For example: {example}",
+    "example_default": "weekend morning park cleanup",
+    "idea_hint": "Up to {max} characters. Please leave out your name and anyone else's.",
+    "menus_intro": "You can also choose from these menus. Each one is optional.",
+    "no_choice": "No preference",
+    "type_label": "Type",
+    "day_label": "Day",
+    "time_label": "Time",
+    "cause_label": "Cause",
+    "location_label": "Location",
+    "types": {
+      "flexible": "Flexible shifts (any time)",
+      "dated": "Shifts on a set date",
+      "team": "Team shifts (for a group)"
+    },
+    "kept": "We keep totals only, never your answers or who you are. A typed idea is read only by our team and is never shown publicly.",
+    "safety": "To report a safety concern, use Report on the listing.",
+    "bot_check_note": "First we check that you are a person and not a computer program.",
+    "send": "Send",
+    "sending": "Sending…",
+    "answered": "Thanks for answering this month. You can answer again next month.",
+    "bot_check_failed": "The bot check did not load, so the form cannot be sent. Please try again later.",
+    "reply": {
+      "received": "Thanks. We added your answers to the totals. You can answer again next month.",
+      "bot_check": "The bot check did not finish. Please wait for it, or try again.",
+      "idea_long": "Your idea is longer than {max} characters. Please shorten it.",
+      "empty": "Describe a shift, or choose from at least one menu.",
+      "failed": "Something went wrong, and your answers were not sent. Please try again later."
+    }
   }
 }

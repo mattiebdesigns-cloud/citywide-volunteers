@@ -92,8 +92,19 @@ All of this is off unless the city's settings have `accounts.url` (for us `https
 - **Listing pages**: "Log this shift" (`<accounts.url>/log/#listing=<id>`, `/es/log/` from Spanish pages), on a sensitive listing an icon and a one-line note about what is kept after 30 days, and "Report a safety concern" (`/report/#listing=<id>`). The id goes after `#`, which browsers never send to a server.
 - **Flexible Shift cards**: "Log this shift", each link named with its card's title for screen readers.
 - **☆ links** on cards, listing pages and beside a host's name: to Your Recommended Shifts (`<accounts.url>/recommended/#add=series:<series_id>`, `#offer=host:<org_id>`, `#add=host:<org_id>` or `#add=flexible:<id>`; decision 0064, which replaces the old `/favorites/` page). Only the id, after `#`.
+- **"I plan to go"** (decision 0066 item 4) next to the ☆ on every dated listing's page and on every Flexible Shift card (a flexible opportunity's only page of ours): `<accounts.url>/recommended/#plan=<id>` (`/es/recommended/` from Spanish pages). The same link for one-time, recurring, flexible and sensitive listings; the account page decides what it does (all dates of a series, a date for a flexible one, device-only for a sensitive one). Only the id, after `#`, no referrer.
 - **Footer**: "Weekly email" (`<accounts.url>/weekly/`).
 - **Every page**: `<meta name="referrer" content="no-referrer">`.
+
+### The wish form on "No shifts match" (Phase 2, decision 0066 item 6)
+
+"What shifts do you want more of or wish existed?" sits, always open, under the "No shifts match" message on the home, Flexible, Teams and MLK Day pages. It shows only when all four settings are set: `accounts.url`, `accounts.public_api_url`, `accounts.public_api_key` and `accounts.bot_check_site_key` (the Cloudflare Turnstile site key, public by design). With any one empty there is no form and no outside script, and the message works as before.
+
+- **Choices**, all from the settings: day (Monday to Sunday), time of day (`time_of_day` keys), area (the `sections` of live areas), cause (every cause, civic action included), kind of shift (dated, flexible, team; never host types) and what the work is like (`activities`). Every question can be left blank. An optional typed idea, up to 300 characters counted as characters, read only by our team and never shown publicly.
+- **The layout** (owner, 2026-11-18) matches the account site's form: the typed idea first, with the city's example above it (`wish_list.idea_example.<lang>`; empty shows a plain default), then five optional drop-down menus, one choice each: type, day, time, cause and location (sections of live areas). Activities are not asked. Sending needs the idea or at least one menu.
+- **The bot check** (Turnstile) loads only when the person first focuses something in the form: no outside script before that. `src/scripts/wish-form.ts` adds it.
+- **Sending**: `POST <accounts.public_api_url>/functions/v1/account-wish` with JSON `{captchaToken, days, times, sections, causes, types, activities, idea, language}` (each chosen menu as a one-item list; `activities` always empty), the public key as `apikey` and `Bearer`, no cookies and no referrer (`src/lib/wish.ts`). Replies: 202 received; 403 bot check; 400 idea too long, nothing chosen, or refused.
+- **Kept in the browser**: only the month of the last answer (`pv-wish-answered`, such as `2026-11`), so the form can say "You can answer again next month." Nothing else.
 
 ### About page
 

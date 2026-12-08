@@ -154,6 +154,20 @@ export interface SiteSettings extends I18nSettings {
      */
     public_api_url?: string;
     public_api_key?: string;
+    /**
+     * The bot check's (Cloudflare Turnstile) public site key, for the wish form on the
+     * "No shifts match" message (decision 0066 item 6). Empty or missing: no form.
+     */
+    bot_check_site_key?: string;
+    [key: string]: unknown;
+  };
+  /**
+   * The wish form (decision 0066 item 6). idea_example: the example above the idea box, per
+   * language (owner's layout, 2026-11-18). Empty or missing: the plain default from the
+   * translation files.
+   */
+  wish_list?: {
+    idea_example?: Record<string, string | null> | null;
     [key: string]: unknown;
   };
 }

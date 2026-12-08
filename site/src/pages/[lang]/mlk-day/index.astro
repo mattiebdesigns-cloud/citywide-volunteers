@@ -19,6 +19,7 @@ import Base from "../../../layouts/Base.astro";
 import FlexibleFilterPanel from "../../../components/FlexibleFilterPanel.astro";
 import ListingCard from "../../../components/ui/ListingCard.astro";
 import CardFavorite from "../../../components/CardFavorite.astro";
+import WishForm from "../../../components/WishForm.astro";
 import { MLK_FILTERS_KEY } from "../../../scripts/device.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
 import { cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, requirementFacts, spotsLabel, typeLabel, whenText } from "../../../lib/words.ts";
@@ -112,6 +113,7 @@ const showWhere = Boolean(where.signup || where.walkUp || where.organizers.lengt
           >
             <p data-none-main>{t("mlk.none_match")}</p>
             <p class="muted" data-none-hint>{t("flexible.none_match_hint")}</p>
+            <WishForm lang={lang} />
           </div>
           <ul id="listing-list" class="stack listing-list">
             {items.map((e) => (

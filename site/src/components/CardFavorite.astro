@@ -6,21 +6,54 @@
  * page offers its host instead. A flexible opportunity (pass `flexible`): saved
  * by its own id ("Flexible and team shifts", owner 2026-11-16). Nothing while
  * accounts are off, or when the item has no usable id (lib/accounts.ts).
+ *
+ * With `plan`, "I plan to go" sits next to the ☆ (decision 0066 item 4): on a
+ * dated listing's page, and on a flexible opportunity's card, which is the
+ * only page of ours a flexible opportunity has. It needs only the listing's
+ * id, so it shows even when the listing has no ☆ of its own.
  */
 import FavoriteLink from "./FavoriteLink.astro";
+import PlanLink from "./PlanLink.astro";
 import { siteData } from "../lib/site.ts";
-import { accountsUrl, eventFavorite, flexibleFavoriteUrl } from "../lib/accounts.ts";
+import { accountsUrl, eventFavorite, flexibleFavoriteUrl, planUrl } from "../lib/accounts.ts";
 import { shownListing } from "../i18n/listing-text.ts";
 import type { Opportunity, PreparedListing } from "../lib/types.ts";
 
-type Props = { lang: string; item: PreparedListing; flexible?: false } | { lang: string; item: Opportunity; flexible: true };
+type Props = ({ lang: string; item: PreparedListing; flexible?: false } | { lang: string; item: Opportunity; flexible: true }) & {
+  plan?: boolean;
+};
 
-const { lang, item, flexible } = Astro.props;
+const { lang, item, flexible, plan = false } = Astro.props;
 const base = accountsUrl(siteData().settings);
 const fav = flexible
   ? { href: flexibleFavoriteUrl(base, lang, item.id), kind: "flexible" as const }
   : eventFavorite(base, lang, item as PreparedListing);
+const planHref = plan ? planUrl(base, lang, item.id) : "";
 const title = shownListing(item, lang).title;
+const star = fav && fav.href ? fav : null;
 ---
 
-{fav && fav.href && <FavoriteLink lang={lang} href={fav.href} kind={fav.kind} name={title.text} nameLang={title.lang} />}
+{
+  planHref ? (
+    <div class="card-actions" data-card-actions>
+      {star && <FavoriteLink lang={lang} href={star.href} kind={star.kind} name={title.text} nameLang={title.lang} />}
+      <PlanLink lang={lang} href={planHref} name={title.text} nameLang={title.lang} />
+    </div>
+  ) : (
+    star && <FavoriteLink lang={lang} href={star.href} kind={star.kind} name={title.text} nameLang={title.lang} />
+  )
+}
+
+<style>
+  /* The ☆ and "I plan to go" side by side, wrapping onto two lines on a narrow phone. */
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+  .card-actions :global(.favorite-link),
+  .card-actions :global(.plan-link) {
+    margin-block: var(--space-2) 0;
+  }
+</style>

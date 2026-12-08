@@ -21,6 +21,7 @@ import {
   flexibleFavoriteUrl,
   hostFavoriteUrl,
   listingsFile,
+  planUrl,
   sortingFacts,
   logUrl,
   reportUrl,
@@ -119,6 +120,13 @@ test("favorites links (decision 0060): ids only, after #; series on recurring, h
   // Accounts off (plan task 1.3): no links at all.
   assert.equal(eventFavorite("", "en", { recurring: true, series_id: series, org_id: org }), null);
   assert.equal(hostFavoriteUrl("", "en", { org_id: org }), "");
+});
+
+test("I plan to go (decision 0066 item 4): Your Recommended Shifts, #plan=<listing id>; Spanish at /es/; nothing when accounts are off or the id cannot be used", () => {
+  assert.equal(planUrl(MY, "en", "s-0007"), `${MY}/recommended/#plan=s-0007`);
+  assert.equal(planUrl(MY, "es", "b2c4e6f8a0b1c3d5"), `${MY}/es/recommended/#plan=b2c4e6f8a0b1c3d5`);
+  assert.equal(planUrl("", "en", "s-0007"), "");
+  for (const bad of ["Has_Caps", "-lead", "a b", "x#y", ""]) assert.equal(planUrl(MY, "en", bad), "", bad);
 });
 
 test("listings.json: org_id and series_id pass through; null when missing, misshapen, or (series) not recurring; never a series on a flexible entry", () => {
@@ -262,7 +270,7 @@ function htmlFiles(out: string): string[] {
   return found;
 }
 
-test("accounts off (today): no /listings.json, no account links, no sensitive note, no weekly link, no favorites links, no sign-up QR", () => {
+test("accounts off (today): no /listings.json, no account links, no sensitive note, no weekly link, no favorites or plan links, no wish form, no sign-up QR", () => {
   const dir = buildFolder();
   try {
     const out = astroBuild(dir, inputs(dir, ""));
@@ -271,7 +279,7 @@ test("accounts off (today): no /listings.json, no account links, no sensitive no
       const html = readFileSync(p, "utf8");
       assert.doesNotMatch(
         html,
-        /data-account-links|data-sensitive-note|data-card-log|data-weekly|data-favorite|data-signup-qr|favorites\/|recommended\/|#add=|#offer=|my\.phillyvolunteers|#listing=/,
+        /data-account-links|data-sensitive-note|data-card-log|data-weekly|data-favorite|data-signup-qr|data-plan|data-wish|favorites\/|recommended\/|#add=|#offer=|my\.phillyvolunteers|#listing=|#plan=/,
         p.slice(out.length),
       );
     }
@@ -323,12 +331,33 @@ test("accounts on: listings.json, log and report links, card log links, weekly l
           assert.match(link, /class="sr-only"[^>]*> \S/, `${lang} ${l.id}: named link`);
           assert.ok(link.includes(l.org_name) || link.includes(l.title) || lang === "es", `${lang} ${l.id}: the link names its item`);
         }
+        // "I plan to go" (decision 0066 item 4): the same link for every dated listing, one-time, recurring
+        // and sensitive alike, right after the listing's ☆, named for screen readers, no referrer.
+        const planHref = `href="${MY}${prefix}/recommended/#plan=${l.id}"`;
+        assert.equal(html.split(planHref).length, 2, `${lang} ${l.id}: one plan link`);
+        const actionsAt = html.indexOf("data-card-actions");
+        const actions = html.slice(actionsAt, html.indexOf("</div>", actionsAt));
+        assert.ok(actions.includes(eventHref) && actions.includes(planHref), `${lang} ${l.id}: plan link next to the listing's ☆`);
+        assert.ok(actions.indexOf(eventHref) < actions.indexOf(planHref), `${lang} ${l.id}: ☆ first`);
+        const planAt = html.indexOf(planHref);
+        const planLink = html.slice(html.lastIndexOf("<a", planAt), html.indexOf("</a>", planAt));
+        assert.match(planLink, /rel="noopener noreferrer"/, `${lang} ${l.id}: plan link, no referrer`);
+        assert.ok(planLink.includes(tr[lang].t("plans.add")), `${lang} ${l.id}: plan link words`);
+        assert.match(planLink, /class="sr-only"[^>]*> \S/, `${lang} ${l.id}: plan link named`);
         // The host's id is the only thing after # in every favorites link: never a name.
-        for (const m of html.matchAll(/recommended\/#([^"]*)"/g)) assert.match(m[1], /^(add=series:s|add=host:o|offer=host:o)-[0-9a-f]{16}$/);
+        for (const m of html.matchAll(/recommended\/#([^"]*)"/g)) {
+          assert.match(m[1], /^((add=series:s|add=host:o|offer=host:o)-[0-9a-f]{16}|plan=[a-z0-9][a-z0-9-]{0,79})$/);
+        }
         favorites += 1;
       }
       // Calendar cards: the same ☆ for every dated listing, recurring ones saving the series.
+      // "I plan to go" is on the listing's page, not on its dated card.
       const homeCards = readFileSync(join(out, lang, "index.html"), "utf8");
+      for (const l of file.listings.filter((x: { flexible: boolean }) => !x.flexible)) {
+        assert.ok(!homeCards.includes(`#plan=${l.id}"`), `${lang} home card ${l.id}: no plan link on a dated card`);
+      }
+      // accounts.url alone (no public API, no bot check key): no wish form, no outside script.
+      assert.ok(!homeCards.includes("data-wish") && !homeCards.includes("challenges.cloudflare.com"), `${lang}: no wish form`);
       for (const l of file.listings.filter((x: { flexible: boolean }) => !x.flexible)) {
         const href = l.series_id ? `${MY}${prefix}/recommended/#add=series:${l.series_id}` : `${MY}${prefix}/recommended/#offer=host:${l.org_id}`;
         assert.ok(homeCards.includes(`href="${href}"`), `${lang} home card ${l.id}: favorite link`);
@@ -336,7 +365,10 @@ test("accounts on: listings.json, log and report links, card log links, weekly l
       // A sensitive recurring listing keeps its ☆ (decision 0060: device-only on the account pages).
       const sr = file.listings.find((x: { id: string }) => x.id === "sensitive-recurring");
       assert.ok(sr && sr.sensitive && sr.series_id, "the sensitive recurring test listing is in the file with its series id");
-      assert.ok(readFileSync(join(out, lang, "listing", sr.id, "index.html"), "utf8").includes(`#add=series:${sr.series_id}"`));
+      const srPage = readFileSync(join(out, lang, "listing", sr.id, "index.html"), "utf8");
+      assert.ok(srPage.includes(`#add=series:${sr.series_id}"`));
+      // ... and its "I plan to go": the account page keeps that plan on the device only.
+      assert.ok(srPage.includes(`#plan=${sr.id}"`), `${lang}: sensitive listing keeps "I plan to go"`);
       // Flexible Shift cards: "Log this shift", with a name of its own, and the same note as the file
       // says, on every page that shows the card (Flexible, Teams, home).
       for (const page of ["flexible/index.html", "teams/index.html", "index.html"]) {
@@ -355,6 +387,9 @@ test("accounts on: listings.json, log and report links, card log links, weekly l
           const link = html.slice(fav, html.indexOf("</a>", fav));
           assert.match(link, /aria-hidden="true"[^>]*>☆<\/span>/, `${lang} ${page} ${l.id}: decorative star`);
           assert.match(link, /class="sr-only"[^>]*> \S/, `${lang} ${page} ${l.id}: named link`);
+          // "I plan to go" on the card, after its ☆: a flexible opportunity's only page of ours (decision 0066 item 4).
+          const plan = html.indexOf(`href="${MY}${prefix}/recommended/#plan=${l.id}"`, at);
+          assert.ok(plan > fav && plan < html.indexOf("</li>", at), `${lang} ${page} ${l.id}: plan link on the card, after the ☆`);
           cards += 1;
         }
       }

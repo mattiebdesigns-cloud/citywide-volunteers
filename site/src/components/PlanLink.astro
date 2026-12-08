@@ -1,0 +1,53 @@
+---
+/**
+ * "I plan to go" (decision 0066 item 4, amendment 2026-11-18; PROJECT.md 2, 6,
+ * 8.1). Built exactly like the ☆ link (decision 0060 "Design accepted"): a
+ * plain link to Your Recommended Shifts on the account pages,
+ * #plan=<listing id>, no referrer. The calendar keeps no plans and sends
+ * nothing; the account page asks "Add all dates in this series?" for a
+ * recurring shift, a date for a flexible one, and keeps a sensitive one on the
+ * device. The caller passes an href only when accounts are on (lib/accounts.ts
+ * planUrl); with none, nothing is drawn.
+ *
+ * The link names its shift for screen readers, in the title's own language.
+ * 44 px tall target.
+ */
+import { translator } from "../lib/site.ts";
+import { templateParts } from "../lib/map.ts";
+
+interface Props {
+  lang: string;
+  href: string | null | undefined;
+  /** The listing's title as the page shows it, and its language. */
+  name: string;
+  nameLang: string;
+}
+
+const { lang, href, name, nameLang } = Astro.props;
+const t = translator(lang).t;
+const parts = templateParts(t("plans.for"), { title: { text: name, lang: nameLang } });
+---
+
+{
+  href && (
+    <p class="plan-link" data-plan>
+      <a href={href} rel="noopener noreferrer">
+        <span>{t("plans.add")}</span>
+        <span class="sr-only"> {parts.map((p) => (p.lang ? <span lang={p.lang}>{p.text}</span> : p.text))}</span>
+      </a>
+    </p>
+  )
+}
+
+<style>
+  .plan-link {
+    margin: var(--space-2) 0 0;
+  }
+  .plan-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    font-weight: var(--weight-strong);
+  }
+</style>

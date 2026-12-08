@@ -848,5 +848,42 @@
     "summary": "Vea consejos de personas que ya hicieron este voluntariado:",
     "about": "Estos consejos los escribieron personas voluntarias que asistieron a este turno, y una persona moderadora revisó cada uno. Un consejo es una recomendación práctica, como qué llevar, dónde estacionar o cómo encontrar la entrada. No es una reseña y no viene de la organización anfitriona. Para ver los datos oficiales, consulte la página de la organización anfitriona.",
     "label": "Consejo de una persona voluntaria:"
+  },
+  "plans": {
+    "add": "Pienso ir",
+    "for": "({title})"
+  },
+  "wish": {
+    "heading": "¿Qué turnos quiere ver más, o cuáles le gustaría que existieran?",
+    "idea_label": "Describa el turno que quiere",
+    "example": "Por ejemplo: {example}",
+    "example_default": "limpieza de un parque el fin de semana por la mañana",
+    "idea_hint": "Hasta {max} caracteres. Por favor, no escriba su nombre ni el de otras personas.",
+    "menus_intro": "También puede elegir en estos menús. Todos son opcionales.",
+    "no_choice": "Sin preferencia",
+    "type_label": "Tipo",
+    "day_label": "Día",
+    "time_label": "Hora",
+    "cause_label": "Causa",
+    "location_label": "Zona",
+    "types": {
+      "flexible": "Turnos flexibles (a cualquier hora)",
+      "dated": "Turnos en una fecha fija",
+      "team": "Turnos en equipo (para un grupo)"
+    },
+    "kept": "Solo guardamos los totales, nunca sus respuestas ni quién es usted. Solo nuestro equipo lee las ideas escritas, y nunca se muestran en público.",
+    "safety": "Para reportar un problema de seguridad, use Reportar en el anuncio.",
+    "bot_check_note": "Primero comprobamos que usted es una persona y no un programa de computadora.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "answered": "Gracias por responder este mes. Puede volver a responder el mes que viene.",
+    "bot_check_failed": "La comprobación de que usted es una persona no cargó, así que no se puede enviar el formulario. Inténtelo de nuevo más tarde.",
+    "reply": {
+      "received": "Gracias. Sumamos sus respuestas a los totales. Puede volver a responder el mes que viene.",
+      "bot_check": "La comprobación de que usted es una persona no terminó. Espere a que termine, o inténtelo de nuevo.",
+      "idea_long": "Su idea tiene más de {max} caracteres. Por favor, acórtela.",
+      "empty": "Describa un turno, o elija una opción en al menos un menú.",
+      "failed": "Algo salió mal y sus respuestas no se enviaron. Inténtelo de nuevo más tarde."
+    }
   }
 }

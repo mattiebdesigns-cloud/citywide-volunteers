@@ -32,9 +32,14 @@
   "activities": ["outdoors", "indoors", "physical", "seated", "with-animals", "with-children", "kitchen", "remote"],
   "features": { "campaigns": true },
   "accounts": {
-    "_about": "Leave all three empty to build without accounts. url: the account pages' address. public_api_url and public_api_key: the account database's public address and its public (anon or publishable) key, read at build time for published tips and volunteer time notes. Only a public key ever goes here, never a service key; the build refuses one.",
+    "_about": "Leave all four empty to build without accounts. url: the account pages' address. public_api_url and public_api_key: the account database's public address and its public (anon or publishable) key, read at build time for published tips and volunteer time notes. Only a public key ever goes here, never a service key; the build refuses one. bot_check_site_key: the bot check's (Cloudflare Turnstile) public site key, for the wish form on the No shifts match message (decision 0066); the form shows only when all four are set.",
     "url": "",
     "public_api_url": "",
-    "public_api_key": ""
+    "public_api_key": "",
+    "bot_check_site_key": ""
+  },
+  "wish_list": {
+    "_about": "idea_example: the example shown above the wish form's idea box, per language, such as a kind of shift people in your city might want (decision 0066). Leave a language empty to show the plain default from the translation files.",
+    "idea_example": { "en": "", "es": "" }
   }
 }

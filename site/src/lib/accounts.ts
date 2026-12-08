@@ -121,6 +121,19 @@ export function flexibleFavoriteUrl(base: string, lang: string, id: string): str
   return linkable(base, id) ? `${base}${langPart(lang)}${RECOMMENDED}#add=flexible:${id}` : "";
 }
 
+/**
+ * "I plan to go" (decision 0066 item 4 and its 2026-11-18 amendment): a plain
+ * link to Your Recommended Shifts, built like the ☆ (decision 0060 "Design
+ * accepted"): #plan=<listing id>, the id after #, which browsers never send to
+ * a server. The same link for dated, recurring and flexible listings, sensitive
+ * ones included: the account page decides what happens (all dates of a
+ * series, a date for a flexible one, device-only for a sensitive one).
+ * "" when accounts are off or the id does not fit the account pages' pattern.
+ */
+export function planUrl(base: string, lang: string, id: string): string {
+  return linkable(base, id) ? `${base}${langPart(lang)}${RECOMMENDED}#plan=${id}` : "";
+}
+
 /** The ☆ beside a host's name, or "" when accounts are off or the listing has no host id. */
 export function hostFavoriteUrl(base: string, lang: string, e: FavoriteFields): string {
   const { org_id } = favoriteIds(e);

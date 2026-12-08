@@ -18,6 +18,7 @@ import PageTabs from "../../../components/PageTabs.astro";
 import MapSwitch from "../../../components/MapSwitch.astro";
 import CardLogLink from "../../../components/CardLogLink.astro";
 import CardFavorite from "../../../components/CardFavorite.astro";
+import WishForm from "../../../components/WishForm.astro";
 import MapView from "../../../components/MapView.astro";
 import { mapAttrs } from "../../../lib/map-build.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
@@ -87,6 +88,7 @@ function facts(o: (typeof opportunities)[number]) {
           >
             <p data-none-main>{t("flexible.none_match")}</p>
             <p class="muted" data-none-hint>{t("flexible.none_match_hint")}</p>
+            <WishForm lang={lang} />
           </div>
           <ul id="listing-list" class="stack listing-list">
             {opportunities.map((o) => (
@@ -122,7 +124,7 @@ function facts(o: (typeof opportunities)[number]) {
                 />
                 <OriginalText lang={lang} item={o} />
                 <CardLogLink lang={lang} item={o} id={o.id} title={shownListing(o, lang).title.text} titleLang={shownListing(o, lang).title.lang} />
-                <CardFavorite lang={lang} item={o} flexible />
+                <CardFavorite lang={lang} item={o} flexible plan />
                 <MapCardLines lang={lang} item={o} />
               </li>
             ))}
