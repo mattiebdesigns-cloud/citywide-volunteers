@@ -23,6 +23,7 @@ import {
   listingsFile,
   planUrl,
   sortingFacts,
+  minAge,
   logUrl,
   reportUrl,
   signUpUrl,
@@ -50,6 +51,7 @@ const FIELDS = [
   "flexible",
   "id",
   "listing_language",
+  "min_age",
   "org_id",
   "org_name",
   "place_id",
@@ -203,7 +205,7 @@ test("listings.json: exactly the contract's fields; dated and flexible; sensitiv
   // An id the account pages cannot use is left out.
   const bad = { ...structuredClone(sample.events[0]), id: "Bad_Id" };
   assert.ok(!listingsFile(sample, prepareListings({ ...sample, events: [bad] }, settings, { now }), [], TZ).listings.some((x) => x.id === "Bad_Id"));
-  // The file names no person: only the sixteen listing facts.
+  // The file names no person: only the seventeen listing facts.
   assert.doesNotMatch(JSON.stringify(file), /email|attend|going|signed|account|contact/i);
 });
 
@@ -232,6 +234,27 @@ test("listings.json: cause, activities and team_required (decision 0064, Q247 (a
     team_required: false,
   });
   assert.deepEqual(sortingFacts({ cause: "food", activity: null, team_required: true }), { cause: "food", activities: [], team_required: true });
+});
+
+test("listings.json: min_age (decision 0065 point D, Q59) is the listing's own, the age its page shows; null when none is stated", () => {
+  const now = new Date("2026-10-01T00:00:00Z");
+  const listings = prepareListings(sample, settings, { now });
+  const opps = prepareOpportunities(opp, settings);
+  const file = listingsFile(sample, listings, opps, TZ);
+  for (const e of [...listings, ...opps]) {
+    const x = file.listings.find((y) => y.id === e.id)!;
+    assert.ok("min_age" in x, `${e.id}: the key is always written`);
+    assert.equal(x.min_age, e.min_age ?? null, e.id);
+  }
+  // The sample really exercises it, dated and flexible.
+  assert.ok(file.listings.some((x) => !x.flexible && x.min_age !== null) && file.listings.some((x) => !x.flexible && x.min_age === null), "dated: an age and no age");
+  assert.ok(file.listings.some((x) => x.flexible && x.min_age !== null) && file.listings.some((x) => x.flexible && x.min_age === null), "flexible: an age and no age");
+  // Left out, or an odd value: null, never anything else. 0 stays 0.
+  assert.equal(minAge({}), null);
+  assert.equal(minAge({ min_age: null }), null);
+  assert.equal(minAge({ min_age: 0 }), 0);
+  assert.equal(minAge({ min_age: 16 }), 16);
+  for (const bad of [-1, 12.5, Number.NaN, "14", true]) assert.equal(minAge({ min_age: bad as unknown as number }), null, String(bad));
 });
 
 // ---- Built pages, both ways (decision 0033: "A test builds the calendar both ways") ----

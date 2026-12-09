@@ -161,14 +161,25 @@ export function sortingFacts(e: { cause?: string | null; activity?: string[] | n
 }
 
 /**
- * One entry of /listings.json: exactly these sixteen fields, nothing about any
+ * The listing's minimum age, as its page shows it ("Ages {age} and up"): the
+ * event format's whole number of years, 0 or more, or null when the
+ * organization states none (or the value is not a whole number). For teen
+ * profiles on the account pages (decision 0065 point D, owner Q59).
+ */
+export function minAge(e: { min_age?: number | null }): number | null {
+  return typeof e.min_age === "number" && Number.isInteger(e.min_age) && e.min_age >= 0 ? e.min_age : null;
+}
+
+/**
+ * One entry of /listings.json: exactly these seventeen fields, nothing about any
  * person. org_id and series_id are null when the listing has none; series_id
  * is always null on a flexible entry (decision 0060). place_id (decision 0063)
  * is null when the listing has no org_id or no address. start_time is the
  * start's local time of day, "HH:MM" in the settings' time zone, for the
  * volunteer time notes (decision 0062); null on a flexible entry. cause,
  * activities and team_required (decision 0064) are for Your Recommended
- * Shifts' sorting: see sortingFacts().
+ * Shifts' sorting: see sortingFacts(). min_age (decision 0065 point D) is the
+ * listing's own minimum age, null when none is stated: see minAge().
  */
 export interface ListingsFileEntry {
   id: string;
@@ -187,6 +198,7 @@ export interface ListingsFileEntry {
   cause: string | null;
   activities: string[];
   team_required: boolean;
+  min_age: number | null;
 }
 
 export interface ListingsFile {
@@ -239,6 +251,7 @@ export function listingsFile(
       flexible,
       listing_language: e.listing_language,
       ...sortingFacts(e),
+      min_age: minAge(e),
     });
   };
   for (const e of listings) add(e, false);
