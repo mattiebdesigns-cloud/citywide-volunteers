@@ -44,7 +44,7 @@ A city keeps its settings in its own private place. If they are in YAML, convert
 - `noindex, nofollow` on every page;
 - a `robots.txt` that lets in only Facebook's link-preview bot (`facebookexternalhit`) and asks every other crawler to stay out (decision 0014).
 
-A normal build's `robots.txt` lets every crawler in, and asks them to leave the listings data file (`/listings.json`) alone.
+A normal build's `robots.txt` is the open one described under "Being found" below.
 
 ### Being found by search engines and AI readers (decision 0079)
 
@@ -52,12 +52,14 @@ A normal build is open to search. A test build is hidden, unless it also has `PV
 
 An open build:
 
-- has a `robots.txt` that lets every crawler in (search engines, AI answer tools and the crawlers AI companies use to collect text) and, when `PV_SITE_URL` is set, names the site map; the one thing it keeps from crawlers is `/listings.json`, the data file for the account pages, because it holds every listing, sensitive ones included;
+- has a `robots.txt` that lets in search engines and the readers AI tools use to answer a question, and, when `PV_SITE_URL` is set, names the site map. It keeps two things back:
+  - crawlers that only collect text to train AI models are asked to stay out, each by name (`TRAINING_CRAWLERS` in `src/lib/og.ts`), and a `Content-Signal` line says the same (`search=yes, ai-input=yes, ai-train=no`). Some organizations whose listings a city shows ask this on their own sites, so the calendar passes the request on. Review the names with the quarterly re-check;
+  - `/listings.json`, the data file for the account pages, because it holds every listing, sensitive ones included;
 - has `/sitemap.xml` when `PV_SITE_URL` is set: every page in every language, and every listing page except sensitive ones;
 - gives each page its one true address (`rel="canonical"`) and names the same page in every language (`hreflang`, with `x-default` for the default language), when `PV_SITE_URL` is set;
 - says what the site is on the home page, and what each shift is on its listing page (name, time, address, organization), in the form search engines read (schema.org `WebSite` and `Event`, as JSON-LD). A listing with no street address gets none.
 
-Pages that stay out of search results even then (`noindex`): **a sensitive listing's own page** (PROJECT.md 8.1), which is also left out of the site map and gets no `Event` block; "page not found"; the contact form's thank-you page. Sensitive listings still appear in the lists on the home page, as they do for every visitor.
+Pages that stay out of search results even then (`noindex`): **a sensitive listing's own page** (PROJECT.md 8.1), which is also left out of the site map and gets no `Event` block; "page not found"; the contact form's thank-you page. Sensitive listings still appear in the lists on the home, Teams, Flexible and special-day pages, as they do for every visitor. `noindex` asks search engines not to list a page; it does not stop a crawler that is let in from reading it.
 
 The link preview is unchanged (owner, Q38): no listing's title, date or organization is in any `<meta>` tag, and the `Event` block sits in the page body, not the head. Page titles are "page name - site name" (`site.page_title`); the home page's is `site.home_title`. The code is in `src/lib/findable.ts`.
 

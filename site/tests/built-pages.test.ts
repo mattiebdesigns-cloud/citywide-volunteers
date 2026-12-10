@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createI18n } from "../src/i18n/index.ts";
-import { cityName, previewTags, robotsTxt, type MetaTag } from "../src/lib/og.ts";
+import { cityName, previewTags, robotsTxt, TRAINING_CRAWLERS, type MetaTag } from "../src/lib/og.ts";
 import { eventData, jsonLdText, openToSearch, sitemapXml } from "../src/lib/findable.ts";
 import { mlkWhere } from "../src/lib/mlk.ts";
 import type { EventsFile, OpportunitiesFile, SiteSettings } from "../src/lib/types.ts";
@@ -76,8 +76,15 @@ test("no site address: og:url and og:image are left out, the rest stays", () => 
   }
 });
 
-test("robots.txt: a test build lets in only Facebook's preview bot; a normal build lets everyone in", () => {
-  assert.equal(robotsTxt(false), "User-agent: *\nAllow: /\nDisallow: /listings.json\n");
+// What an open build's robots.txt says before any site map line (decision 0079).
+const OPEN_ROBOTS =
+  "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nDisallow: /listings.json\nAllow: /\n" +
+  ["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Google-Extended", "GPTBot", "meta-externalagent"]
+    .map((name) => `\nUser-agent: ${name}\nDisallow: /\n`)
+    .join("");
+
+test("robots.txt: a test build lets in only Facebook's preview bot; a normal build is open", () => {
+  assert.equal(robotsTxt(false), OPEN_ROBOTS);
   const test = robotsTxt(true);
   assert.equal(test, "User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n");
   // Exactly one Allow, and it is in Facebook's group.
@@ -97,12 +104,25 @@ test("which builds are open to search: normal builds, and test builds with the f
 });
 
 test("robots.txt: an open build lets every crawler in and names the site map when it knows its address", () => {
-  assert.equal(robotsTxt(true, { findable: true }), "User-agent: *\nAllow: /\nDisallow: /listings.json\n");
-  const open = `User-agent: *\nAllow: /\nDisallow: /listings.json\n\nSitemap: ${URL_}/sitemap.xml\n`;
+  assert.equal(robotsTxt(true, { findable: true }), OPEN_ROBOTS);
+  const open = `${OPEN_ROBOTS}\nSitemap: ${URL_}/sitemap.xml\n`;
   assert.equal(robotsTxt(true, { findable: true, siteUrl: URL_ }), open);
   assert.equal(robotsTxt(false, { siteUrl: URL_ }), open);
-  // The only thing kept from crawlers is the listings data file.
-  assert.deepEqual(open.match(/Disallow: .*/g), ["Disallow: /listings.json"]);
+  // Everyone's group: nothing is kept from them but the listings data file, and that
+  // rule comes before "Allow: /" for crawlers that stop at the first match.
+  const [everyone, ...named] = open.split("\n\n").filter((g) => g.startsWith("User-agent:"));
+  assert.deepEqual(everyone.split("\n"), [
+    "User-agent: *",
+    "Content-Signal: search=yes, ai-input=yes, ai-train=no",
+    "Disallow: /listings.json",
+    "Allow: /",
+  ]);
+  // Crawlers that only collect text to train AI models are asked to stay out, each by name.
+  assert.deepEqual(named, TRAINING_CRAWLERS.map((name) => `User-agent: ${name}\nDisallow: /`));
+  // Search engines and the readers AI tools use to answer a question are never on that list.
+  for (const reader of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot"]) {
+    assert.ok(!(TRAINING_CRAWLERS as readonly string[]).includes(reader), reader);
+  }
 });
 
 test("sitemap.xml: one entry per page and language, each naming every language; odd characters are escaped", () => {
@@ -269,11 +289,19 @@ test("test build with a site address: home, listing, sensitive listing, root, 40
 });
 
 test("test build open to search (decision 0079): every crawler in, site map, true addresses; sensitive listings stay out", () => {
-  const b = build({ PV_TEST_BUILD: "1", PV_FINDABLE: "1", PV_SITE_URL: URL_ });
+  // Two kinds of sensitive listing, both with an address, so that only "sensitive" can be
+  // what keeps their facts out: the sample's own (a protest), and an ordinary shift that
+  // someone flagged (PROJECT.md 8.1).
+  const flagged = sample.events.find((e) => e !== plain && e.sensitive !== true && e.type !== "protest_action" && e.address);
+  const b = build({ PV_TEST_BUILD: "1", PV_FINDABLE: "1", PV_SITE_URL: URL_ }, (file) => {
+    file.events.find((e) => e.id === sensitive!.id)!.address = "100 Example St";
+    file.events.find((e) => e.id === flagged!.id)!.sensitive = true;
+  });
   try {
     assert.ok(plain, "the sample has a plain listing with an address");
     assert.ok(sensitive, "the sample has a sensitive listing");
-    assert.equal(b.read("robots.txt"), `User-agent: *\nAllow: /\nDisallow: /listings.json\n\nSitemap: ${URL_}/sitemap.xml\n`);
+    assert.ok(flagged, "the sample has a second plain listing with an address");
+    assert.equal(b.read("robots.txt"), `${OPEN_ROBOTS}\nSitemap: ${URL_}/sitemap.xml\n`);
 
     for (const lang of ["en", "es"]) {
       const tr = i18n.translator(lang);
@@ -320,9 +348,11 @@ test("test build open to search (decision 0079): every crawler in, site map, tru
       );
 
       // A sensitive listing's own page: out of search, no true address, no search facts (PROJECT.md 8.1).
-      const quiet = b.read(`${lang}/listing/${sensitive.id}/index.html`);
-      assert.match(quiet, /<meta name="robots" content="noindex"\s*\/?>/, `${lang} sensitive listing`);
-      assert.doesNotMatch(quiet, /rel="canonical"|application\/ld\+json/, `${lang} sensitive listing`);
+      for (const hidden of [sensitive, flagged]) {
+        const quiet = b.read(`${lang}/listing/${hidden.id}/index.html`);
+        assert.match(quiet, /<meta name="robots" content="noindex"\s*\/?>/, `${lang} sensitive listing ${hidden.id}`);
+        assert.doesNotMatch(quiet, /rel="canonical"|application\/ld\+json/, `${lang} sensitive listing ${hidden.id}`);
+      }
 
       // The thank-you page is no use in search results.
       assert.match(b.read(`${lang}/contact/thanks/index.html`), /<meta name="robots" content="noindex"\s*\/?>/);
@@ -347,6 +377,7 @@ test("test build open to search (decision 0079): every crawler in, site map, tru
       }
     }
     assert.ok(!map.includes(sensitive.id), "no sensitive listing in the site map");
+    assert.ok(!map.includes(flagged.id), "no flagged listing in the site map");
     assert.ok(!map.includes("/thanks/"), "no thank-you page in the site map");
     // Every address in it is a page this build made.
     for (const [, loc] of map.matchAll(/<loc>([^<]+)<\/loc>/g)) {
@@ -374,7 +405,7 @@ test("normal build with no site address: no og:url or og:image anywhere; robots.
     assert.ok(!existsSync(join(b.out, "sitemap.xml")), "no sitemap.xml without a site address");
     assert.doesNotMatch(b.read(`en/listing/${sensitive!.id}/index.html`), /noindex, nofollow/);
     assert.match(b.read(`en/listing/${sensitive!.id}/index.html`), /<meta name="robots" content="noindex"\s*\/?>/);
-    assert.equal(b.read("robots.txt"), "User-agent: *\nAllow: /\nDisallow: /listings.json\n");
+    assert.equal(b.read("robots.txt"), OPEN_ROBOTS);
   } finally {
     b.done();
   }
