@@ -23,6 +23,7 @@ import CardFavorite from "../../components/CardFavorite.astro";
 import WishForm from "../../components/WishForm.astro";
 import MapView from "../../components/MapView.astro";
 import { mapAttrs } from "../../lib/map-build.ts";
+import { jsonLdText, websiteData } from "../../lib/findable.ts";
 import { languagePaths, paths, siteData, translator } from "../../lib/site.ts";
 import { cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, requirementFacts, spotsLabel, timeText, typeLabel, whenText } from "../../lib/words.ts";
 import { listingText, shownListing } from "../../i18n/listing-text.ts";
@@ -30,7 +31,7 @@ import { listingText, shownListing } from "../../i18n/listing-text.ts";
 export const getStaticPaths = languagePaths;
 
 const { lang } = Astro.params as { lang: string };
-const { i18n, listings, opportunities, builtAt, settings } = siteData();
+const { i18n, listings, opportunities, builtAt, settings, siteUrl, openToSearch } = siteData();
 const tr = translator(lang);
 const t = tr.t;
 // Any flexible card shown in this language as a machine translation (decision 0036).
@@ -50,6 +51,14 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
 ---
 
 <Base lang={lang} alternates={alternates} path={paths.home(lang)} mapCredits>
+  {/* What the site is, in the form search engines read (decision 0079). Only in a build that is open to search. */}
+  {openToSearch && siteUrl && (
+    <script
+      slot="head"
+      type="application/ld+json"
+      set:html={jsonLdText(websiteData({ siteUrl, lang, name: tr.setting(settings.site.name), description: t("site.description") }))}
+    />
+  )}
   <div class="page results">
     <ResultsHeading lang={lang} text={t("filters.heading")} filters />
     <PageTabs lang={lang} current="dated" />

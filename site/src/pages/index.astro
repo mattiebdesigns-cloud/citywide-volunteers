@@ -12,9 +12,10 @@ import PreviewTags from "../components/PreviewTags.astro";
 import { paths, siteData } from "../lib/site.ts";
 import { STORAGE_KEY } from "../i18n/index.ts";
 
-const { i18n, settings, testBuild } = siteData();
+const { i18n, settings, testBuild, openToSearch, siteUrl } = siteData();
 const tr = i18n.translator(i18n.defaultLanguage);
 const homes = Object.fromEntries(i18n.languages.map((code) => [code, paths.home(code)]));
+const absolute = (path: string) => (siteUrl ? siteUrl + path : path);
 const config = { available: i18n.languages, fallback: i18n.defaultLanguage, homes, key: STORAGE_KEY };
 ---
 
@@ -24,11 +25,14 @@ const config = { available: i18n.languages, fallback: i18n.defaultLanguage, home
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{tr.setting(settings.site.name)}</title>
+    <title>{tr.t("site.home_title")}</title>
     <meta name="description" content={tr.t("site.description")} />
-    {testBuild && <meta name="robots" content="noindex, nofollow" />}
+    {!openToSearch && <meta name="robots" content="noindex, nofollow" />}
+    {/* This page only sends people on, so search engines list the default language's home page in its place (decision 0079). */}
+    {siteUrl && openToSearch && <link rel="canonical" href={siteUrl + homes[i18n.defaultLanguage]} />}
     <PreviewTags lang={i18n.defaultLanguage} path="/" />
-    {i18n.languages.map((code) => <link rel="alternate" hreflang={code} href={homes[code]} />)}
+    {i18n.languages.map((code) => <link rel="alternate" hreflang={code} href={absolute(homes[code])} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(homes[i18n.defaultLanguage])} />
     <script is:inline define:vars={{ config }}>
       (function () {
         var stored = null;

@@ -20,6 +20,8 @@ import FavoriteLink from "../../../components/FavoriteLink.astro";
 import { accountsUrl, hostFavoriteUrl } from "../../../lib/accounts.ts";
 import ListingTips from "../../../components/ListingTips.astro";
 import { publicNotes, timeNoteFor, tipsFor } from "../../../lib/public-notes.ts";
+import { eventData, jsonLdText } from "../../../lib/findable.ts";
+import { isSensitive } from "../../../lib/prepare.ts";
 import { paths, siteData, translator } from "../../../lib/site.ts";
 import type { PreparedListing } from "../../../lib/types.ts";
 import { joinLabel, placeText, splitAround, spotsLabel, timeText, typeLabel, whenText, whereLines } from "../../../lib/words.ts";
@@ -32,7 +34,7 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params as { lang: string };
 const { e } = Astro.props as { e: PreparedListing };
-const { i18n, settings, builtAt, siteUrl } = siteData();
+const { i18n, settings, builtAt, siteUrl, openToSearch } = siteData();
 const tr = translator(lang);
 const t = tr.t;
 const alternates = Object.fromEntries(i18n.languages.map((code) => [code, paths.listing(code, e.id)]));
@@ -75,6 +77,14 @@ if (e.spanish_spoken === true) facts.push(t("listing.spanish_spoken"));
 if (e.recurring) facts.push(t("listing.recurring"));
 
 const pageUrl = (siteUrl || "") + paths.listing(lang, e.id);
+// Search (decision 0079). A sensitive listing's own page stays out of search
+// results and tells search engines nothing more (PROJECT.md 8.1). Any other
+// listing, in a build that is open to search, says its facts in the form
+// search engines read for events: only what this page already shows.
+const sensitive = isSensitive(e);
+// The title there is the organization's own, never a machine translation (decision 0036).
+const eventFacts =
+  openToSearch && siteUrl && !sensitive ? eventData(e, { name: shown.title.original, lang: shown.title.originalLang, url: pageUrl }) : null;
 const ics = buildIcs(e, {
   // The title this page shows: the Spanish one on /es/ when the pipeline made one (decision 0036).
   summary: shown.title.text,
@@ -97,7 +107,7 @@ const reportHref =
   `&body=${encodeURIComponent(t("report.mail_body", { url: pageUrl }))}`;
 ---
 
-<Base lang={lang} title={shown.title.text} titleLang={shown.title.lang} alternates={alternates} path={paths.listing(lang, e.id)}>
+<Base lang={lang} title={shown.title.text} titleLang={shown.title.lang} alternates={alternates} path={paths.listing(lang, e.id)} noindex={sensitive}>
   <div class="page listing-page">
     <p class="listing-page__back"><a class="tap-link" href={paths.home(lang)}>{t("listing.back")}</a></p>
 
@@ -322,6 +332,8 @@ const reportHref =
       {/* Published tips (decision 0063): closed by default, only when there is one. */}
       <ListingTips lang={lang} tips={tips} />
     </article>
+    {/* In the page body, not the head: no listing detail ever sits with the link-preview tags (owner, Q38). */}
+    {eventFacts && <script type="application/ld+json" set:html={jsonLdText(eventFacts)} />}
   </div>
   <SharePanel lang={lang} />
 </Base>

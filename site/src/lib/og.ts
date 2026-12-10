@@ -72,9 +72,36 @@ export function previewTags(p: PreviewInput): MetaTag[] {
 /**
  * robots.txt. A test build lets in only Facebook's link-preview bot, so shared
  * links show a picture; every other crawler stays out (decision 0014). A
- * normal build lets everyone in.
+ * normal build lets everyone in, and so does a test build that is open to
+ * search (PV_FINDABLE=1, decision 0079). An open build with a site address
+ * also says where the site map is.
  */
-export function robotsTxt(testBuild: boolean): string {
-  if (!testBuild) return "User-agent: *\nAllow: /\n";
-  return "User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n";
+/**
+ * Crawlers that only collect text to train AI models. An open build asks them to
+ * stay out, because some organizations whose listings we show ask the same on
+ * their own sites (decision 0079). Search engines and the readers AI tools use to
+ * answer a question are not on this list. The names are the ones Cloudflare's
+ * managed robots.txt used on 2026-12-10; review them with the quarterly re-check.
+ */
+export const TRAINING_CRAWLERS = [
+  "Amazonbot",
+  "Applebot-Extended",
+  "Bytespider",
+  "CCBot",
+  "ClaudeBot",
+  "Google-Extended",
+  "GPTBot",
+  "meta-externalagent",
+] as const;
+
+export function robotsTxt(testBuild: boolean, open: { findable?: boolean; siteUrl?: string } = {}): string {
+  if (testBuild && !open.findable) return "User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n";
+  // Everyone else is welcome. Content-Signal says the same in words crawlers read:
+  // search and AI answers yes, AI training no. The listings data file is for the
+  // account pages, not for search: it holds every listing, sensitive ones included,
+  // so crawlers are asked to leave it alone. Disallow comes before Allow for
+  // crawlers that stop at the first rule that matches.
+  const everyone = "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nDisallow: /listings.json\nAllow: /\n";
+  const training = TRAINING_CRAWLERS.map((name) => `\nUser-agent: ${name}\nDisallow: /\n`).join("");
+  return everyone + training + (open.siteUrl ? `\nSitemap: ${open.siteUrl}/sitemap.xml\n` : "");
 }
