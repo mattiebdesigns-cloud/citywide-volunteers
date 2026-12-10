@@ -76,8 +76,8 @@ test("no site address: og:url and og:image are left out, the rest stays", () => 
   }
 });
 
-test("robots.txt: a test build lets in only Facebook's preview bot; production is unchanged", () => {
-  assert.equal(robotsTxt(false), "User-agent: *\nAllow: /\n");
+test("robots.txt: a test build lets in only Facebook's preview bot; a normal build lets everyone in", () => {
+  assert.equal(robotsTxt(false), "User-agent: *\nAllow: /\nDisallow: /listings.json\n");
   const test = robotsTxt(true);
   assert.equal(test, "User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n");
   // Exactly one Allow, and it is in Facebook's group.
@@ -97,11 +97,12 @@ test("which builds are open to search: normal builds, and test builds with the f
 });
 
 test("robots.txt: an open build lets every crawler in and names the site map when it knows its address", () => {
-  assert.equal(robotsTxt(true, { findable: true }), "User-agent: *\nAllow: /\n");
-  const open = `User-agent: *\nAllow: /\n\nSitemap: ${URL_}/sitemap.xml\n`;
+  assert.equal(robotsTxt(true, { findable: true }), "User-agent: *\nAllow: /\nDisallow: /listings.json\n");
+  const open = `User-agent: *\nAllow: /\nDisallow: /listings.json\n\nSitemap: ${URL_}/sitemap.xml\n`;
   assert.equal(robotsTxt(true, { findable: true, siteUrl: URL_ }), open);
   assert.equal(robotsTxt(false, { siteUrl: URL_ }), open);
-  assert.doesNotMatch(open, /Disallow/);
+  // The only thing kept from crawlers is the listings data file.
+  assert.deepEqual(open.match(/Disallow: .*/g), ["Disallow: /listings.json"]);
 });
 
 test("sitemap.xml: one entry per page and language, each naming every language; odd characters are escaped", () => {
@@ -272,7 +273,7 @@ test("test build open to search (decision 0079): every crawler in, site map, tru
   try {
     assert.ok(plain, "the sample has a plain listing with an address");
     assert.ok(sensitive, "the sample has a sensitive listing");
-    assert.equal(b.read("robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${URL_}/sitemap.xml\n`);
+    assert.equal(b.read("robots.txt"), `User-agent: *\nAllow: /\nDisallow: /listings.json\n\nSitemap: ${URL_}/sitemap.xml\n`);
 
     for (const lang of ["en", "es"]) {
       const tr = i18n.translator(lang);
@@ -373,7 +374,7 @@ test("normal build with no site address: no og:url or og:image anywhere; robots.
     assert.ok(!existsSync(join(b.out, "sitemap.xml")), "no sitemap.xml without a site address");
     assert.doesNotMatch(b.read(`en/listing/${sensitive!.id}/index.html`), /noindex, nofollow/);
     assert.match(b.read(`en/listing/${sensitive!.id}/index.html`), /<meta name="robots" content="noindex"\s*\/?>/);
-    assert.equal(b.read("robots.txt"), "User-agent: *\nAllow: /\n");
+    assert.equal(b.read("robots.txt"), "User-agent: *\nAllow: /\nDisallow: /listings.json\n");
   } finally {
     b.done();
   }

@@ -44,7 +44,7 @@ A city keeps its settings in its own private place. If they are in YAML, convert
 - `noindex, nofollow` on every page;
 - a `robots.txt` that lets in only Facebook's link-preview bot (`facebookexternalhit`) and asks every other crawler to stay out (decision 0014).
 
-A normal build's `robots.txt` lets every crawler in.
+A normal build's `robots.txt` lets every crawler in, and asks them to leave the listings data file (`/listings.json`) alone.
 
 ### Being found by search engines and AI readers (decision 0079)
 
@@ -52,7 +52,7 @@ A normal build is open to search. A test build is hidden, unless it also has `PV
 
 An open build:
 
-- has a `robots.txt` that lets every crawler in (search engines, AI answer tools and the crawlers AI companies use to collect text) and, when `PV_SITE_URL` is set, names the site map;
+- has a `robots.txt` that lets every crawler in (search engines, AI answer tools and the crawlers AI companies use to collect text) and, when `PV_SITE_URL` is set, names the site map; the one thing it keeps from crawlers is `/listings.json`, the data file for the account pages, because it holds every listing, sensitive ones included;
 - has `/sitemap.xml` when `PV_SITE_URL` is set: every page in every language, and every listing page except sensitive ones;
 - gives each page its one true address (`rel="canonical"`) and names the same page in every language (`hreflang`, with `x-default` for the default language), when `PV_SITE_URL` is set;
 - says what the site is on the home page, and what each shift is on its listing page (name, time, address, organization), in the form search engines read (schema.org `WebSite` and `Event`, as JSON-LD). A listing with no street address gets none.

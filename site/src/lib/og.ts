@@ -78,6 +78,8 @@ export function previewTags(p: PreviewInput): MetaTag[] {
  */
 export function robotsTxt(testBuild: boolean, open: { findable?: boolean; siteUrl?: string } = {}): string {
   if (testBuild && !open.findable) return "User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n";
-  const everyone = "User-agent: *\nAllow: /\n";
+  // The listings data file is for the account pages, not for search: it holds every
+  // listing, sensitive ones included, so crawlers are asked to leave it alone.
+  const everyone = "User-agent: *\nAllow: /\nDisallow: /listings.json\n";
   return open.siteUrl ? `${everyone}\nSitemap: ${open.siteUrl}/sitemap.xml\n` : everyone;
 }
