@@ -7,6 +7,7 @@ import { checkEventsFile, checkOpportunitiesFile, checkSettings, prepareListings
 import type { EventsFile, OpportunitiesFile, Opportunity, PreparedListing, SiteSettings } from "./types.ts";
 import { checkManifest, type BasemapManifest } from "./map.ts";
 import { readTotals, type AboutTotals } from "./about.ts";
+import { openToSearch } from "./findable.ts";
 
 export interface SiteData {
   settings: SiteSettings;
@@ -17,6 +18,10 @@ export interface SiteData {
   generatedAt: string;
   builtAt: Date;
   testBuild: boolean;
+  /** A test build that search engines and AI readers may still read (PV_FINDABLE=1, decision 0079). */
+  findable: boolean;
+  /** True when search engines may list this build: a normal build, or a findable test build. */
+  openToSearch: boolean;
   /** The site's public address with no trailing slash, or "" when not set. */
   siteUrl: string;
   /** The About page's running totals (owner, 2026-11-10), or null when PV_STATS is not set. */
@@ -74,6 +79,9 @@ export function siteData(): SiteData {
   const totals = statsPath ? readTotals(readJson<unknown>(statsPath, "totals file"), statsPath) : null;
 
   const builtAt = new Date();
+  const on = (value: string | undefined) => value === "1" || value === "true";
+  const testBuild = on(process.env.PV_TEST_BUILD);
+  const findable = on(process.env.PV_FINDABLE);
   cached = {
     totals,
     basemap,
@@ -83,7 +91,9 @@ export function siteData(): SiteData {
     opportunities,
     generatedAt: file.generated_at,
     builtAt,
-    testBuild: process.env.PV_TEST_BUILD === "1" || process.env.PV_TEST_BUILD === "true",
+    testBuild,
+    findable,
+    openToSearch: openToSearch(testBuild, findable),
     siteUrl: (process.env.PV_SITE_URL ?? "").replace(/\/+$/, ""),
   };
   return cached;

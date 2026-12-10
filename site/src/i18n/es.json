@@ -9,6 +9,8 @@
   "site": {
     "tagline": "Turnos de voluntariado en {region}, de día o de noche.",
     "description": "Encuentre un turno de voluntariado en {region} esta semana. Cada anuncio lleva a la página de inscripción de la organización.",
+    "page_title": "{title} - {site_name}",
+    "home_title": "{site_name} - Turnos de voluntariado en {region}",
     "skip_to_content": "Saltar al contenido principal",
     "nav_label": "Menú principal",
     "nav_calendar": "Calendario",

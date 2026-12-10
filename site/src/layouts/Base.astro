@@ -1,7 +1,8 @@
 ---
 /**
- * The frame of every page (PROJECT.md 2, 5; decision 0009).
- * Language, title, the test-build line and noindex, skip link, header,
+ * The frame of every page (PROJECT.md 2, 5; decisions 0009 and 0079).
+ * Language, title, the test-build line, what search engines are told
+ * (noindex, or the page's one true address), skip link, header,
  * rewards line, main content and footer. Styles come from pv-design
  * (src/styles/, src/components/ui/).
  */
@@ -32,17 +33,36 @@ interface Props {
   noStorage?: boolean;
   /** The page has a map: its credits go in the footer (decision 0035; owner, 2026-11-10). */
   mapCredits?: boolean;
+  /**
+   * The page's own one-line description for search results. The site's
+   * description is used when left out. Never a listing's details (owner, Q38).
+   */
+  description?: string;
+  /**
+   * Keep this page out of search results even in a build that is open to
+   * search (decision 0079): a sensitive listing (PROJECT.md 8.1), "page not
+   * found", the contact form's thank-you page.
+   */
+  noindex?: boolean;
 }
 
-const { lang, title, alternates, path, noStorage = false, mapCredits = false } = Astro.props;
-const { testBuild, siteUrl, settings, listings } = siteData();
+const { lang, title, alternates, path, noStorage = false, mapCredits = false, description, noindex = false } = Astro.props;
+const { testBuild, openToSearch, siteUrl, settings, listings, i18n } = siteData();
 // Every listing in this build and when it is over, so the browser can clear
 // saved shifts that have ended (owner, Q32). Ids are letters, digits, - and _.
 const live = JSON.stringify(listings.map((e) => [e.id, e.overAt]));
 const tr = translator(lang);
 const siteName = tr.setting(settings.site.name);
-const pageTitle = title ?? siteName;
+// Search results show the title: the page's name first, then the site's. The
+// home page says what the site is for (decision 0079).
+// A title that already names the site ("About …") is left as it is.
+const pageTitle = !title ? tr.t("site.home_title") : title.includes(siteName) ? title : tr.t("site.page_title", { title });
 const absolute = (path: string) => (siteUrl ? siteUrl + path : path);
+// A build that is hidden from search says so on every page; an open build
+// says so only on the pages that asked to stay out.
+const hidden = !openToSearch;
+// Readers whose language the site does not offer get the default language.
+const fallback = alternates[i18n.defaultLanguage];
 ---
 
 <!doctype html>
@@ -67,8 +87,10 @@ const absolute = (path: string) => (siteUrl ? siteUrl + path : path);
       )
     }
     <title>{pageTitle}</title>
-    <meta name="description" content={tr.t("site.description")} />
-    {testBuild && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="description" content={description ?? tr.t("site.description")} />
+    {hidden ? <meta name="robots" content="noindex, nofollow" /> : noindex && <meta name="robots" content="noindex" />}
+    {/* The page's one true address, so copies with extra words in the address count as this page. */}
+    {siteUrl && !hidden && !noindex && <link rel="canonical" href={siteUrl + path} />}
     {/* Decision 0033: with the account pages on, both sites send no referrer. */}
     <meta name="referrer" content={accountsUrl(settings) ? "no-referrer" : "strict-origin-when-cross-origin"} />
     <PreviewTags lang={lang} path={path} />
@@ -77,6 +99,7 @@ const absolute = (path: string) => (siteUrl ? siteUrl + path : path);
         <link rel="alternate" hreflang={code} href={absolute(href)} />
       ))
     }
+    {fallback && <link rel="alternate" hreflang="x-default" href={absolute(fallback)} />}
     <slot name="head" />
   </head>
   <body>

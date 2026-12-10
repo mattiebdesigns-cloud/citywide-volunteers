@@ -1,16 +1,18 @@
 // Built pages: link-preview tags and robots.txt (decision 0014; decision 0009;
-// PROJECT.md 8.1), and the card place line for screen readers (decision 0013).
+// PROJECT.md 8.1), what search engines are told (decision 0079), and the card
+// place line for screen readers (decision 0013).
 // Run from site/: npm test. The build tests build the site into a temporary
 // folder from the sample listings, moved into the future so they never expire.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { astroBuild, buildFolder, removeFolder } from "./build-helper.ts";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createI18n } from "../src/i18n/index.ts";
 import { cityName, previewTags, robotsTxt, type MetaTag } from "../src/lib/og.ts";
+import { eventData, jsonLdText, openToSearch, sitemapXml } from "../src/lib/findable.ts";
 import { mlkWhere } from "../src/lib/mlk.ts";
 import type { EventsFile, OpportunitiesFile, SiteSettings } from "../src/lib/types.ts";
 
@@ -81,6 +83,56 @@ test("robots.txt: a test build lets in only Facebook's preview bot; production i
   // Exactly one Allow, and it is in Facebook's group.
   assert.equal(test.match(/Allow: \//g)?.length, 1);
   assert.match(test, /User-agent: \*\nDisallow: \/\n$/);
+  // A site address changes nothing while the test build is hidden.
+  assert.equal(robotsTxt(true, { siteUrl: URL_ }), test);
+});
+
+// ---- Open to search (decision 0079) ----
+
+test("which builds are open to search: normal builds, and test builds with the findable switch", () => {
+  assert.equal(openToSearch(false, false), true);
+  assert.equal(openToSearch(false, true), true);
+  assert.equal(openToSearch(true, false), false);
+  assert.equal(openToSearch(true, true), true);
+});
+
+test("robots.txt: an open build lets every crawler in and names the site map when it knows its address", () => {
+  assert.equal(robotsTxt(true, { findable: true }), "User-agent: *\nAllow: /\n");
+  const open = `User-agent: *\nAllow: /\n\nSitemap: ${URL_}/sitemap.xml\n`;
+  assert.equal(robotsTxt(true, { findable: true, siteUrl: URL_ }), open);
+  assert.equal(robotsTxt(false, { siteUrl: URL_ }), open);
+  assert.doesNotMatch(open, /Disallow/);
+});
+
+test("sitemap.xml: one entry per page and language, each naming every language; odd characters are escaped", () => {
+  const text = sitemapXml({
+    siteUrl: URL_,
+    languages: ["en", "es"],
+    pages: [(lang) => `/${lang}/`],
+    listingIds: ["a-1", "b&2"],
+    listingPath: (lang, id) => `/${lang}/listing/${id}/`,
+  });
+  assert.match(text, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset /);
+  assert.equal(text.match(/<url>/g)?.length, 6);
+  for (const loc of [`${URL_}/en/`, `${URL_}/es/`, `${URL_}/en/listing/a-1/`, `${URL_}/es/listing/b&amp;2/`]) {
+    assert.ok(text.includes(`<loc>${loc}</loc>`), loc);
+  }
+  assert.ok(text.includes(`<xhtml:link rel="alternate" hreflang="es" href="${URL_}/es/listing/a-1/"/>`));
+  assert.ok(!text.includes("b&2"));
+});
+
+test("search facts: text that could end the script block is escaped; a listing with no address gets none", () => {
+  const text = jsonLdText({ name: "</script><script>alert(1)</script> & more" });
+  assert.ok(!text.includes("<") && !text.includes(">") && !text.includes("&"));
+  assert.deepEqual(JSON.parse(text), { name: "</script><script>alert(1)</script> & more" });
+  const e = { start: "2126-01-05T18:00:00-05:00", end: null, address: " 100 Example Street ", org_name: "Example Org" };
+  const facts = eventData(e, { name: "Shift", lang: "en", url: `${URL_}/en/listing/x/` }) as Record<string, unknown>;
+  assert.equal(facts["@type"], "Event");
+  assert.equal(facts.startDate, e.start);
+  assert.ok(!("endDate" in facts));
+  assert.deepEqual(facts.location, { "@type": "Place", address: "100 Example Street" });
+  assert.equal(eventData({ ...e, address: null }, { name: "Shift", lang: "en", url: "u" }), null);
+  assert.equal(eventData({ ...e, address: "  " }, { name: "Shift", lang: "en", url: "u" }), null);
 });
 
 // ---- Real builds ----
@@ -127,7 +179,26 @@ const one = (tags: [string, string][], key: string) => {
 };
 
 const sensitive = sample.events.find((e) => e.sensitive === true || e.type === "protest_action");
-const plain = sample.events.find((e) => e.sensitive !== true && e.type !== "protest_action");
+const plain = sample.events.find((e) => e.sensitive !== true && e.type !== "protest_action" && e.address);
+
+/** The part of a page before </head>, with entities turned back into characters. */
+const headOf = (html: string) => decode(html.slice(0, html.indexOf("</head>")));
+/** Every structured-data block (JSON-LD) in a page, read back as objects. */
+const factsIn = (html: string): Record<string, unknown>[] =>
+  [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+/** What a listing's page says about it: none of these may sit in a meta tag (owner, Q38). */
+function detailsOf(listing: (typeof sample.events)[number], tr: ReturnType<typeof i18n.translator>): string[] {
+  return [
+    listing.title,
+    listing.org_name,
+    listing.start,
+    shift(listing.start),
+    tr.formatDate(shift(listing.start)),
+    listing.address,
+    listing.neighborhood_or_town,
+    listing.signup_url,
+  ].filter((d): d is string => typeof d === "string" && d.length > 0);
+}
 
 test("test build with a site address: home, listing, sensitive listing, root, 404 and robots.txt", () => {
   const b = build({ PV_TEST_BUILD: "1", PV_SITE_URL: URL_ });
@@ -166,17 +237,10 @@ test("test build with a site address: home, listing, sensitive listing, root, 40
         assert.equal(one(tags, "og:title"), tr.setting(settings.site.name));
         assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
 
-        const details = [
-          listing.title,
-          listing.org_name,
-          listing.start,
-          shift(listing.start),
-          tr.formatDate(shift(listing.start)),
-          listing.address,
-          listing.neighborhood_or_town,
-          listing.signup_url,
-        ].filter((d): d is string => typeof d === "string" && d.length > 0);
-        const head = decode(html.slice(0, html.indexOf("</head>")));
+        const details = detailsOf(listing, tr);
+        const head = headOf(html);
+        // A hidden build tells search engines nothing else (decision 0079).
+        assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json/);
         const metas = [...head.matchAll(/<meta [^>]*>/g)].map((m) => m[0]).filter((m) => !m.includes('property="og:url"'));
         for (const meta of metas) {
           for (const d of details) assert.ok(!meta.includes(d), `${lang} ${listing.id}: "${d}" is not in ${meta}`);
@@ -195,6 +259,98 @@ test("test build with a site address: home, listing, sensitive listing, root, 40
     }
 
     assert.equal(b.read("robots.txt"), robotsTxt(true));
+    // Hidden from search: no site map, and nothing on the home page for search engines.
+    assert.ok(!existsSync(join(b.out, "sitemap.xml")), "no sitemap.xml in a hidden test build");
+    assert.doesNotMatch(b.read("en/index.html"), /rel="canonical"|application\/ld\+json/);
+  } finally {
+    b.done();
+  }
+});
+
+test("test build open to search (decision 0079): every crawler in, site map, true addresses; sensitive listings stay out", () => {
+  const b = build({ PV_TEST_BUILD: "1", PV_FINDABLE: "1", PV_SITE_URL: URL_ });
+  try {
+    assert.ok(plain, "the sample has a plain listing with an address");
+    assert.ok(sensitive, "the sample has a sensitive listing");
+    assert.equal(b.read("robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${URL_}/sitemap.xml\n`);
+
+    for (const lang of ["en", "es"]) {
+      const tr = i18n.translator(lang);
+      const name = tr.setting(settings.site.name);
+
+      // Home: listed, with its true address, every language, and what the site is.
+      const home = b.read(`${lang}/index.html`);
+      assert.doesNotMatch(home, /noindex/, `${lang} home`);
+      assert.ok(home.includes(`<link rel="canonical" href="${URL_}/${lang}/"`), `${lang} home canonical`);
+      assert.ok(home.includes(`<link rel="alternate" hreflang="x-default" href="${URL_}/en/"`), `${lang} home x-default`);
+      assert.ok(headOf(home).includes(`<title>${tr.t("site.home_title")}</title>`), `${lang} home title`);
+      const site = factsIn(home);
+      assert.equal(site.length, 1, `${lang} home: one block of search facts`);
+      assert.equal(site[0]["@type"], "WebSite");
+      assert.equal(site[0].name, name);
+      assert.equal(site[0].url, `${URL_}/${lang}/`);
+      // Still a test version: the line at the top stays (the owner asked to be found, not to drop it).
+      assert.ok(decode(home).includes(tr.t("site.test_version")), `${lang} home keeps the test line`);
+
+      // A plain listing: listed, with the facts search engines read for events.
+      const page = b.read(`${lang}/listing/${plain.id}/index.html`);
+      assert.doesNotMatch(page, /noindex/, `${lang} plain listing`);
+      assert.ok(page.includes(`<link rel="canonical" href="${URL_}/${lang}/listing/${plain.id}/"`));
+      assert.ok(headOf(page).includes(`<title>${tr.t("site.page_title", { title: plain.title })}</title>`), `${lang} listing title`);
+      const facts = factsIn(page);
+      assert.equal(facts.length, 1);
+      assert.equal(facts[0]["@type"], "Event");
+      // The organization's own title, in both languages (decision 0036).
+      assert.equal(facts[0].name, plain.title);
+      assert.equal(facts[0].startDate, shift(plain.start));
+      assert.deepEqual(facts[0].location, { "@type": "Place", address: plain.address });
+      assert.deepEqual(facts[0].organizer, { "@type": "Organization", name: plain.org_name });
+      assert.equal(facts[0].url, `${URL_}/${lang}/listing/${plain.id}/`);
+      // The facts sit in the page body. The head, where link previews are read, still holds no listing detail (owner, Q38).
+      assert.ok(page.indexOf("application/ld+json") > page.indexOf("</head>"), "search facts are after the head");
+      const metas = [...headOf(page).matchAll(/<meta [^>]*>/g)].map((m) => m[0]).filter((m) => !m.includes('property="og:url"'));
+      for (const meta of metas) {
+        for (const d of detailsOf(plain, tr)) assert.ok(!meta.includes(d), `${lang} ${plain.id}: "${d}" is not in ${meta}`);
+      }
+      assert.deepEqual(
+        tagsIn(page).filter(([k]) => k !== "og:url"),
+        tagsIn(home).filter(([k]) => k !== "og:url"),
+        `${lang}: the listing's link preview is still the home page's`,
+      );
+
+      // A sensitive listing's own page: out of search, no true address, no search facts (PROJECT.md 8.1).
+      const quiet = b.read(`${lang}/listing/${sensitive.id}/index.html`);
+      assert.match(quiet, /<meta name="robots" content="noindex"\s*\/?>/, `${lang} sensitive listing`);
+      assert.doesNotMatch(quiet, /rel="canonical"|application\/ld\+json/, `${lang} sensitive listing`);
+
+      // The thank-you page is no use in search results.
+      assert.match(b.read(`${lang}/contact/thanks/index.html`), /<meta name="robots" content="noindex"\s*\/?>/);
+      // Teams and Flexible describe themselves.
+      assert.ok(headOf(b.read(`${lang}/teams/index.html`)).includes(`<meta name="description" content="${tr.t("teams.intro")}"`));
+      assert.ok(headOf(b.read(`${lang}/flexible/index.html`)).includes(`<meta name="description" content="${tr.t("flexible.intro")}"`));
+    }
+
+    // The front door sends people on, so it names the default language's home page as the page to list.
+    const root = b.read("index.html");
+    assert.doesNotMatch(root, /noindex/);
+    assert.ok(root.includes(`<link rel="canonical" href="${URL_}/en/"`));
+    assert.ok(root.includes(`<link rel="alternate" hreflang="es" href="${URL_}/es/"`));
+    assert.match(b.read("404.html"), /<meta name="robots" content="noindex"\s*\/?>/);
+    assert.doesNotMatch(b.read("404.html"), /rel="canonical"/);
+
+    // The site map: every language's pages and plain listings; never a sensitive listing, 404 or thank-you page.
+    const map = b.read("sitemap.xml");
+    for (const lang of ["en", "es"]) {
+      for (const path of [`/${lang}/`, `/${lang}/teams/`, `/${lang}/flexible/`, `/${lang}/about/`, `/${lang}/listing/${plain.id}/`]) {
+        assert.ok(map.includes(`<loc>${URL_}${path}</loc>`), path);
+      }
+    }
+    assert.ok(!map.includes(sensitive.id), "no sensitive listing in the site map");
+    assert.ok(!map.includes("/thanks/"), "no thank-you page in the site map");
+    // Every address in it is a page this build made.
+    for (const [, loc] of map.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      assert.ok(existsSync(join(b.out, loc.slice(URL_.length + 1), "index.html")), loc);
+    }
   } finally {
     b.done();
   }
@@ -208,8 +364,15 @@ test("normal build with no site address: no og:url or og:image anywhere; robots.
       const keys = tags.map(([k]) => k);
       assert.ok(keys.includes("og:title"), page);
       assert.ok(!keys.some((k) => k === "og:url" || k.startsWith("og:image")), page);
-      assert.doesNotMatch(b.read(page), /noindex/, page);
+      // "Page not found" is the one page here that never belongs in search results (decision 0079).
+      if (page === "404.html") assert.match(b.read(page), /<meta name="robots" content="noindex"\s*\/?>/, page);
+      else assert.doesNotMatch(b.read(page), /noindex/, page);
+      // Without a site address there is no full address to give, so no true address, search facts or site map.
+      assert.doesNotMatch(b.read(page), /rel="canonical"|application\/ld\+json/, page);
     }
+    assert.ok(!existsSync(join(b.out, "sitemap.xml")), "no sitemap.xml without a site address");
+    assert.doesNotMatch(b.read(`en/listing/${sensitive!.id}/index.html`), /noindex, nofollow/);
+    assert.match(b.read(`en/listing/${sensitive!.id}/index.html`), /<meta name="robots" content="noindex"\s*\/?>/);
     assert.equal(b.read("robots.txt"), "User-agent: *\nAllow: /\n");
   } finally {
     b.done();

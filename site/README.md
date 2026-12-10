@@ -25,6 +25,7 @@ All optional. Relative paths are read from the folder you run the command in.
 | `PV_OPPORTUNITIES` | The flexible opportunities file (`docs/opportunities-file.schema.json`, decision 0018). Optional: a file named here must exist; with none, the default sample is used if present, otherwise the Flexible page says there are none yet | `../docs/examples/opportunities.sample.json` |
 | `PV_SITE_URL` | The site's public address, for full links and link previews (below) | none |
 | `PV_TEST_BUILD` | `1` makes a test build (below) | off |
+| `PV_FINDABLE` | `1` lets search engines and AI readers read and list a test build (below). A normal build is always open | off |
 | `PV_BASEMAP` | `basemap.json` made by `scripts/cut-basemap.mjs`: the street map under the map pins (decision 0035). Kept outside this repo (OpenStreetMap data, ODbL) | none: pins on a plain background |
 
 Example, with a city's own files:
@@ -44,6 +45,21 @@ A city keeps its settings in its own private place. If they are in YAML, convert
 - a `robots.txt` that lets in only Facebook's link-preview bot (`facebookexternalhit`) and asks every other crawler to stay out (decision 0014).
 
 A normal build's `robots.txt` lets every crawler in.
+
+### Being found by search engines and AI readers (decision 0079)
+
+A normal build is open to search. A test build is hidden, unless it also has `PV_FINDABLE=1`: then it keeps the "Test version" line and is open to search like a normal build. Use that when a city wants to be found before every feature is live.
+
+An open build:
+
+- has a `robots.txt` that lets every crawler in (search engines, AI answer tools and the crawlers AI companies use to collect text) and, when `PV_SITE_URL` is set, names the site map;
+- has `/sitemap.xml` when `PV_SITE_URL` is set: every page in every language, and every listing page except sensitive ones;
+- gives each page its one true address (`rel="canonical"`) and names the same page in every language (`hreflang`, with `x-default` for the default language), when `PV_SITE_URL` is set;
+- says what the site is on the home page, and what each shift is on its listing page (name, time, address, organization), in the form search engines read (schema.org `WebSite` and `Event`, as JSON-LD). A listing with no street address gets none.
+
+Pages that stay out of search results even then (`noindex`): **a sensitive listing's own page** (PROJECT.md 8.1), which is also left out of the site map and gets no `Event` block; "page not found"; the contact form's thank-you page. Sensitive listings still appear in the lists on the home page, as they do for every visitor.
+
+The link preview is unchanged (owner, Q38): no listing's title, date or organization is in any `<meta>` tag, and the `Event` block sits in the page body, not the head. Page titles are "page name - site name" (`site.page_title`); the home page's is `site.home_title`. The code is in `src/lib/findable.ts`.
 
 ### Home page filters
 
@@ -123,7 +139,7 @@ When someone shares a link on Facebook or a similar site, the post shows a pictu
 ## Checks
 
 ```sh
-npm test               # logic (time of day, filters, campaign switch, open spots, calendar file) and built pages (link previews, robots.txt, place line)
+npm test               # logic (time of day, filters, campaign switch, open spots, calendar file) and built pages (link previews, robots.txt, what search engines are told, place line)
 npm run check          # TypeScript and Astro type check
 npm run check:licences # every npm package has an allowed licence (MIT, Apache-2.0, BSD, ISC, PSF-2.0, Python-2.0, BlueOak-1.0.0, CC0-1.0)
 npm run check:strings  # after a build: any interface text missing from src/i18n/
@@ -133,7 +149,7 @@ npm run check:strings  # after a build: any interface text missing from src/i18n
 
 | Folder | What is in it | Who looks after it |
 |---|---|---|
-| `src/pages/` | Root page (sends people to their language), home page, listing pages, 404, robots.txt | calendar site |
+| `src/pages/` | Root page (sends people to their language), home page, listing pages, 404, robots.txt, sitemap.xml | calendar site |
 | `src/layouts/`, `src/components/*.astro` | Page frame, header, language switch, filter panel | calendar site |
 | `src/lib/` | Reading the inputs, time zones, filters, the calendar file, listing words | calendar site |
 | `src/scripts/` | Browser code: filters, heart, share, add to calendar | calendar site |

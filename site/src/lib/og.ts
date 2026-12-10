@@ -72,9 +72,12 @@ export function previewTags(p: PreviewInput): MetaTag[] {
 /**
  * robots.txt. A test build lets in only Facebook's link-preview bot, so shared
  * links show a picture; every other crawler stays out (decision 0014). A
- * normal build lets everyone in.
+ * normal build lets everyone in, and so does a test build that is open to
+ * search (PV_FINDABLE=1, decision 0079). An open build with a site address
+ * also says where the site map is.
  */
-export function robotsTxt(testBuild: boolean): string {
-  if (!testBuild) return "User-agent: *\nAllow: /\n";
-  return "User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n";
+export function robotsTxt(testBuild: boolean, open: { findable?: boolean; siteUrl?: string } = {}): string {
+  if (testBuild && !open.findable) return "User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n";
+  const everyone = "User-agent: *\nAllow: /\n";
+  return open.siteUrl ? `${everyone}\nSitemap: ${open.siteUrl}/sitemap.xml\n` : everyone;
 }
