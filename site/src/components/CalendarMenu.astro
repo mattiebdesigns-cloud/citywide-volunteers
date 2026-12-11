@@ -1,0 +1,134 @@
+---
+/**
+ * "Add to my calendar" (PROJECT.md 2; decision 0066 item 1, owner 2026-11-18).
+ * One button opens a short list under it: the calendar file (Apple Calendar,
+ * Outlook or another app), Google Calendar, Outlook.com, and a lock-screen tip.
+ *
+ * - The file is made at build time; the browser saves it (scripts/actions.ts)
+ *   and first leaves out any reminder whose time has passed. No request.
+ * - Google Calendar and Outlook.com are plain links, made at build time. They
+ *   go from the person's browser to that calendar only when tapped, with no
+ *   referrer, and never to us. No outside script loads. On a sensitive
+ *   listing they carry only "Volunteer shift", the times and the address;
+ *   the full details go only in the file (owner Q288, 2026-12-11; lib/ics.ts linkText).
+ * - Without JavaScript the list is simply shown (the two links work; the file
+ *   choice needs the browser and stays hidden). With it, the button opens and
+ *   closes the list (aria-expanded), and Escape closes it.
+ * - Dated listings only: flexible opportunities have no date and no button.
+ * - Placed twice in the row of actions: part="button" first, part="list" after
+ *   Save and Share, so the keyboard reaches the list where it shows on screen.
+ */
+import Button from "./ui/Button.astro";
+import Icon from "./ui/Icon.astro";
+import { translator } from "../lib/site.ts";
+
+interface Props {
+  /** "button": the "Add to my calendar" button. "list": the choices, placed after the other actions. */
+  part: "button" | "list";
+  lang: string;
+  /** The calendar file's text (lib/ics.ts buildIcs). */
+  ics: string;
+  /** The saved file's name: the listing id, never the title. */
+  icsName: string;
+  googleUrl: string;
+  outlookUrl: string;
+}
+
+const { part, lang, ics, icsName, googleUrl, outlookUrl } = Astro.props;
+const t = translator(lang).t;
+const id = "calendar-choices";
+---
+
+{
+  part === "button" && (
+    <Button variant="secondary" icon="calendar" aria-expanded="false" aria-controls={id} data-calendar-toggle hidden>
+      {t("listing.add_to_calendar")}
+    </Button>
+  )
+}
+{
+  part === "list" && (
+      <div id={id} class="cal__choices" data-calendar-choices>
+        <ul class="cal__list">
+          <li>
+            <button type="button" class="cal__item" data-ics={ics} data-ics-name={icsName} aria-describedby="ics-hint" hidden>
+              <Icon name="calendar" />
+              <span>{t("listing.calendar_file")}</span>
+            </button>
+            <p id="ics-hint" class="sr-only">{t("listing.add_to_calendar_hint")}</p>
+          </li>
+          <li>
+            <a class="cal__item" href={googleUrl} target="_blank" rel="noopener noreferrer" aria-describedby="cal-link-reminder">
+              <Icon name="external" />
+              <span>{t("listing.calendar_google")}</span>
+              <span class="sr-only">{t("share.new_tab")}</span>
+            </a>
+          </li>
+          <li>
+            <a class="cal__item" href={outlookUrl} target="_blank" rel="noopener noreferrer" aria-describedby="cal-link-reminder">
+              <Icon name="external" />
+              <span>{t("listing.calendar_outlook_web")}</span>
+              <span class="sr-only">{t("share.new_tab")}</span>
+            </a>
+          </li>
+        </ul>
+        <p id="cal-link-reminder" class="cal__note muted">{t("listing.calendar_link_reminder")}</p>
+        <p class="cal__note muted">{t("listing.calendar_lock_screen_tip")}</p>
+      </div>
+  )
+}
+
+<style>
+  /* The list comes last in the row of actions and takes its own full row below them. */
+  .cal__choices {
+    flex: 1 1 100%;
+    padding: var(--space-3);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  .cal__choices[hidden] {
+    display: none;
+  }
+  .cal__list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cal__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-primary);
+    font: inherit;
+    font-weight: var(--weight-strong);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .cal__item[hidden] {
+    display: none;
+  }
+  .cal__item:hover {
+    border-color: var(--color-primary);
+  }
+  .cal__item span {
+    overflow-wrap: anywhere;
+  }
+  .cal__note {
+    margin: var(--space-2) 0 0;
+  }
+  @media (forced-colors: active) {
+    .cal__item {
+      border-color: ButtonText;
+    }
+  }
+</style>

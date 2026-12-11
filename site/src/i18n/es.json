@@ -218,9 +218,22 @@
     "share_copied": "Enlace copiado.",
     "share_failed": "No se pudo copiar el enlace. Cópielo de la barra de direcciones.",
     "full": "Completo",
-    "spots_left": {"one": "Queda {count} lugar, según datos del {day}", "other": "Quedan {count} lugares, según datos del {day}"},
-    "spots_left_on": {"one": "Queda {count} lugar, según datos del {date}", "other": "Quedan {count} lugares, según datos del {date}"},
-    "time_note": "Una persona que ya hizo este voluntariado nos contó que este turno empieza a las {time}, pero el sitio web de la organización anfitriona indica la hora que aparece aquí."
+    "spots_left": {
+      "one": "Queda {count} lugar, según datos del {day}",
+      "other": "Quedan {count} lugares, según datos del {day}"
+    },
+    "spots_left_on": {
+      "one": "Queda {count} lugar, según datos del {date}",
+      "other": "Quedan {count} lugares, según datos del {date}"
+    },
+    "time_note": "Una persona que ya hizo este voluntariado nos contó que este turno empieza a las {time}, pero el sitio web de la organización anfitriona indica la hora que aparece aquí.",
+    "calendar_entry_title": "Turno de voluntariado",
+    "calendar_reminder": "Recordatorio: turno de voluntariado",
+    "calendar_file": "Apple Calendar, Outlook u otra aplicación de calendario",
+    "calendar_google": "Google Calendar",
+    "calendar_outlook_web": "Outlook.com",
+    "calendar_link_reminder": "Usa el recordatorio habitual de su calendario.",
+    "calendar_lock_screen_tip": "Para que los nombres de los turnos no aparezcan en su pantalla de bloqueo, desactive las vistas previas de las notificaciones en la configuración de su teléfono."
   },
   "report": {
     "button": "Reportar un problema con este anuncio",

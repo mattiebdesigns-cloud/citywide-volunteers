@@ -615,7 +615,9 @@ test("built pages: List | Map switch, the day map on home, maps with no day on F
       const ics = page.match(/data-ics="([^"]*)"/)![1];
       if (code === "es") {
         assert.match(page, new RegExp(`<p class="listing__original-text"[^>]*>Título: <span lang="en"[^>]*>${exact.title}</span>`));
-        assert.ok(ics.includes("SUMMARY:Turno de prueba en español"));
+        // Every entry has the same plain title; the page's (translated) title leads the notes (decision 0066).
+        assert.ok(ics.includes(`SUMMARY:${tr.listing.calendar_entry_title}\r`));
+        assert.ok(ics.replace(/\r\n /g, "").includes("DESCRIPTION:Turno de prueba en español\\n"));
         assert.ok(ics.includes("Traducido automáticamente"), "the calendar file says the title is a machine translation");
         assert.ok(ics.replace(/\r\n /g, "").replace(/\\,/g, ",").includes(`Texto original: Título: ${exact.title}`), "and gives the organization's title");
       } else {

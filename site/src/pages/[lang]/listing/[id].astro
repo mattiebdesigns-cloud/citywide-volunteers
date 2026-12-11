@@ -13,7 +13,9 @@ import CauseArt from "../../../components/ui/CauseArt.astro";
 import IconButton from "../../../components/ui/IconButton.astro";
 import Pill from "../../../components/ui/Pill.astro";
 import SpotsBadge from "../../../components/ui/SpotsBadge.astro";
-import { buildIcs } from "../../../lib/ics.ts";
+import { buildIcs, googleCalendarUrl, linkText, outlookWebUrl } from "../../../lib/ics.ts";
+import { isSensitive } from "../../../lib/prepare.ts";
+import CalendarMenu from "../../../components/CalendarMenu.astro";
 import AccountLinks from "../../../components/AccountLinks.astro";
 import CardFavorite from "../../../components/CardFavorite.astro";
 import FavoriteLink from "../../../components/FavoriteLink.astro";
@@ -75,11 +77,17 @@ if (e.spanish_spoken === true) facts.push(t("listing.spanish_spoken"));
 if (e.recurring) facts.push(t("listing.recurring"));
 
 const pageUrl = (siteUrl || "") + paths.listing(lang, e.id);
-const ics = buildIcs(e, {
-  // The title this page shows: the Spanish one on /es/ when the pipeline made one (decision 0036).
-  summary: shown.title.text,
+// Calendar entries: the same plain title and reminder words on every listing,
+// sensitive or not, so a lock screen never shows a listing's name (decision 0066).
+// The real title goes first in the notes.
+const calendarText = {
+  summary: t("listing.calendar_entry_title"),
+  reminder: t("listing.calendar_reminder"),
+  timeZone: settings.site.timezone,
   location: where.join("\n"),
   description: [
+    // The title this page shows: the Spanish one on /es/ when the pipeline made one (decision 0036).
+    shown.title.text,
     // A machine-translated title says so, with the organization's own title (decision 0036; accessibility gate fix 2).
     ...(shown.title.translated
       ? [t("listing.translated_automatically"), `${t("listing.original_text")} ${t("listing.original_title", { title: shown.title.original })}`]
@@ -88,7 +96,14 @@ const ics = buildIcs(e, {
     `${joinLabel(tr, e)}. ${t(`listing.join_hint.${e.join_method}`)}`,
     `${t(`listing.go_button.${e.join_method}`)}: ${e.signup_url}`,
   ].join("\n"),
-});
+};
+const ics = buildIcs(e, calendarText);
+// On a sensitive listing the Google Calendar and Outlook.com links carry only
+// the plain title, the times and the address; the full details stay in the
+// file above (PROJECT.md 8.1; owner Q288, 2026-12-11).
+const linkWords = linkText(calendarText, isSensitive(e));
+const googleUrl = googleCalendarUrl(e, linkWords);
+const outlookUrl = outlookWebUrl(e, linkWords);
 // The subject names the listing id only, never its title: a sensitive event's
 // name never goes in an email subject line (PROJECT.md 8.1 rule 7).
 const reportHref =
@@ -257,17 +272,7 @@ const reportHref =
       </div>
 
       <div class="listing__actions">
-        <Button
-          variant="secondary"
-          icon="calendar"
-          data-ics={ics}
-          data-ics-name={`${e.id}.ics`}
-          aria-describedby="ics-hint"
-          hidden
-        >
-          {t("listing.add_to_calendar")}
-        </Button>
-        <p id="ics-hint" class="sr-only">{t("listing.add_to_calendar_hint")}</p>
+        <CalendarMenu part="button" lang={lang} ics={ics} icsName={`${e.id}.ics`} googleUrl={googleUrl} outlookUrl={outlookUrl} />
         <IconButton
           icon="heart"
           tone="plain"
@@ -293,6 +298,8 @@ const reportHref =
           data-share-place={placeText(tr, e, settings)}
           data-share-host={t("listing.hosted_by", { org: e.org_name })}
         />
+        {/* After Save and Share, so Tab order matches the screen (accessibility gate, 2026-11-18). */}
+        <CalendarMenu part="list" lang={lang} ics={ics} icsName={`${e.id}.ics`} googleUrl={googleUrl} outlookUrl={outlookUrl} />
       </div>
       <p
         id="action-status"

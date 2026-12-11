@@ -220,7 +220,14 @@
     "full": "Full",
     "spots_left": {"one": "{count} spot left as of {day}", "other": "{count} spots left as of {day}"},
     "spots_left_on": {"one": "{count} spot left as of {date}", "other": "{count} spots left as of {date}"},
-    "time_note": "A previous volunteer shared that this shift starts at {time}, but the host's website lists the time shown."
+    "time_note": "A previous volunteer shared that this shift starts at {time}, but the host's website lists the time shown.",
+    "calendar_entry_title": "Volunteer shift",
+    "calendar_reminder": "Reminder: volunteer shift",
+    "calendar_file": "Apple Calendar, Outlook or another calendar app",
+    "calendar_google": "Google Calendar",
+    "calendar_outlook_web": "Outlook.com",
+    "calendar_link_reminder": "Uses your calendar's usual reminder.",
+    "calendar_lock_screen_tip": "To keep shift names off your lock screen, turn off notification previews in your phone's settings."
   },
   "report": {
     "button": "Report a problem with this listing",
