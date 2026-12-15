@@ -1,4 +1,4 @@
-// sitemap.xml (decision 0079): the list of pages search engines may show.
+// sitemap.xml (decision 0081): the list of pages search engines may show.
 // Made only when the build is open to search and knows its public address
 // (PV_SITE_URL); otherwise there is no such file. A sensitive listing's own
 // page is never in it (PROJECT.md 8.1), nor "page not found" or the contact

@@ -46,7 +46,7 @@ A city keeps its settings in its own private place. If they are in YAML, convert
 
 A normal build's `robots.txt` is the open one described under "Being found" below.
 
-### Being found by search engines and AI readers (decision 0079)
+### Being found by search engines and AI readers (decision 0081)
 
 A normal build is open to search. A test build is hidden, unless it also has `PV_FINDABLE=1`: then it keeps the "Test version" line and is open to search like a normal build. Use that when a city wants to be found before every feature is live.
 

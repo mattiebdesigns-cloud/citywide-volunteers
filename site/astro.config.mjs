@@ -7,7 +7,7 @@
 //                  default: ../docs/examples/opportunities.sample.json; none there: an empty page)
 //   PV_SITE_URL    the site's public address, e.g. https://example.org (full links; link-preview picture)
 //   PV_TEST_BUILD  1 for a test build: "Test version" line, noindex, robots.txt lets in only Facebook's preview bot
-//   PV_FINDABLE    1 to let search engines and AI readers read and list a test build (decision 0079):
+//   PV_FINDABLE    1 to let search engines and AI readers read and list a test build (decision 0081):
 //                  robots.txt lets every crawler in, no noindex (sensitive listing pages keep it), sitemap.xml.
 //                  A normal build is always open. The "Test version" line stays.
 //   PV_STATS       path to the running totals file (the private repo's metrics/listings-ledger.json):

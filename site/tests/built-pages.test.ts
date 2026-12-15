@@ -1,5 +1,5 @@
 // Built pages: link-preview tags and robots.txt (decision 0014; decision 0009;
-// PROJECT.md 8.1), what search engines are told (decision 0079), and the card
+// PROJECT.md 8.1), what search engines are told (decision 0081), and the card
 // place line for screen readers (decision 0013).
 // Run from site/: npm test. The build tests build the site into a temporary
 // folder from the sample listings, moved into the future so they never expire.
@@ -76,7 +76,7 @@ test("no site address: og:url and og:image are left out, the rest stays", () => 
   }
 });
 
-// What an open build's robots.txt says before any site map line (decision 0079).
+// What an open build's robots.txt says before any site map line (decision 0081).
 const OPEN_ROBOTS =
   "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nDisallow: /listings.json\nAllow: /\n" +
   ["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Google-Extended", "GPTBot", "meta-externalagent"]
@@ -94,7 +94,7 @@ test("robots.txt: a test build lets in only Facebook's preview bot; a normal bui
   assert.equal(robotsTxt(true, { siteUrl: URL_ }), test);
 });
 
-// ---- Open to search (decision 0079) ----
+// ---- Open to search (decision 0081) ----
 
 test("which builds are open to search: normal builds, and test builds with the findable switch", () => {
   assert.equal(openToSearch(false, false), true);
@@ -260,7 +260,7 @@ test("test build with a site address: home, listing, sensitive listing, root, 40
 
         const details = detailsOf(listing, tr);
         const head = headOf(html);
-        // A hidden build tells search engines nothing else (decision 0079).
+        // A hidden build tells search engines nothing else (decision 0081).
         assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json/);
         const metas = [...head.matchAll(/<meta [^>]*>/g)].map((m) => m[0]).filter((m) => !m.includes('property="og:url"'));
         for (const meta of metas) {
@@ -288,7 +288,7 @@ test("test build with a site address: home, listing, sensitive listing, root, 40
   }
 });
 
-test("test build open to search (decision 0079): every crawler in, site map, true addresses; sensitive listings stay out", () => {
+test("test build open to search (decision 0081): every crawler in, site map, true addresses; sensitive listings stay out", () => {
   // Two kinds of sensitive listing, both with an address, so that only "sensitive" can be
   // what keeps their facts out: the sample's own (a protest), and an ordinary shift that
   // someone flagged (PROJECT.md 8.1).
@@ -396,7 +396,7 @@ test("normal build with no site address: no og:url or og:image anywhere; robots.
       const keys = tags.map(([k]) => k);
       assert.ok(keys.includes("og:title"), page);
       assert.ok(!keys.some((k) => k === "og:url" || k.startsWith("og:image")), page);
-      // "Page not found" is the one page here that never belongs in search results (decision 0079).
+      // "Page not found" is the one page here that never belongs in search results (decision 0081).
       if (page === "404.html") assert.match(b.read(page), /<meta name="robots" content="noindex"\s*\/?>/, page);
       else assert.doesNotMatch(b.read(page), /noindex/, page);
       // Without a site address there is no full address to give, so no true address, search facts or site map.

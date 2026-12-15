@@ -18,7 +18,7 @@ export interface SiteData {
   generatedAt: string;
   builtAt: Date;
   testBuild: boolean;
-  /** A test build that search engines and AI readers may still read (PV_FINDABLE=1, decision 0079). */
+  /** A test build that search engines and AI readers may still read (PV_FINDABLE=1, decision 0081). */
   findable: boolean;
   /** True when search engines may list this build: a normal build, or a findable test build. */
   openToSearch: boolean;

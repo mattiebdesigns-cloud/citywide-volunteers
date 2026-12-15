@@ -28,7 +28,7 @@ const config = { available: i18n.languages, fallback: i18n.defaultLanguage, home
     <title>{tr.t("site.home_title")}</title>
     <meta name="description" content={tr.t("site.description")} />
     {!openToSearch && <meta name="robots" content="noindex, nofollow" />}
-    {/* This page only sends people on, so search engines list the default language's home page in its place (decision 0079). */}
+    {/* This page only sends people on, so search engines list the default language's home page in its place (decision 0081). */}
     {siteUrl && openToSearch && <link rel="canonical" href={siteUrl + homes[i18n.defaultLanguage]} />}
     <PreviewTags lang={i18n.defaultLanguage} path="/" />
     {i18n.languages.map((code) => <link rel="alternate" hreflang={code} href={absolute(homes[code])} />)}

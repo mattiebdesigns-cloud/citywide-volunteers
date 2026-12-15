@@ -1,4 +1,4 @@
-// Being found by search engines and AI readers (decision 0079; PROJECT.md 2, 8.1).
+// Being found by search engines and AI readers (decision 0081; PROJECT.md 2, 8.1).
 // Plain functions so tests can check them without a build.
 //
 // Which builds are open: every normal build, and a test build that also has
