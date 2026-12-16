@@ -27,6 +27,7 @@ import { seriesByListing, seriesCardWords, seriesRows } from "../../lib/series.t
 import { mapAttrs } from "../../lib/map-build.ts";
 import { languagePaths, paths, siteData, translator } from "../../lib/site.ts";
 import { cardNotes, cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, spotsLabel, timeText, typeLabel, whenText } from "../../lib/words.ts";
+import { kidAttr, kidValue, seriesKid } from "../../lib/kid.ts";
 import { listingText, shownListing } from "../../i18n/listing-text.ts";
 
 export const getStaticPaths = languagePaths;
@@ -112,6 +113,8 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
         listings.map((e) => {
           const group = series.get(e.id);
           const words = group ? seriesCardWords(tr, e, group.members, settings) : null;
+          // A series card is tagged only when all its dates agree (decision 0082, settled by the builder).
+          const kid = group ? seriesKid(group.members) : kidValue(e);
           return (
           <li
             data-id={e.id}
@@ -124,6 +127,7 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
             data-cause={e.cause ?? ""}
             data-type={e.type}
             data-join={e.join_method}
+            data-kid={kidAttr(kid)}
             data-training={e.training_required === null ? "" : String(e.training_required)}
             data-spanish={String(e.spanish_spoken)}
             data-host={e.host_type ?? ""}
@@ -149,7 +153,7 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
               place={words?.place ?? placeText(tr, e, settings)}
               placeSpoken={words ? words.placeSpoken : placeSpoken(tr, e, settings)}
               seriesLine={words?.seriesLine}
-              notes={cardNotes(tr, e)}
+              notes={cardNotes(tr, { ...e, kid_friendly: kid })}
               cause={e.cause}
               joinMethod={e.join_method}
               joinLabel={joinLabel(tr, e)}
@@ -189,6 +193,7 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
             data-cause={o.cause ?? ""}
             data-type={o.type}
             data-join={o.join_method}
+            data-kid={kidAttr(kidValue(o))}
             data-training={o.training_required === null ? "" : String(o.training_required)}
             data-spanish={String(o.spanish_spoken)}
             data-host={o.host_type ?? ""}

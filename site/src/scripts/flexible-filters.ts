@@ -24,9 +24,11 @@ if (panel && toggle && list && countEl) {
   const items = [...list.querySelectorAll<HTMLElement>("li[data-id]")];
   const cards = items.map((li): [HTMLElement, FlexibleFacts] => [
     li,
-    { section: li.dataset.section ?? "", cause: li.dataset.cause ?? "", join: li.dataset.join ?? "", date: li.dataset.date ?? "", group: li.dataset.group ?? "" },
+    { section: li.dataset.section ?? "", cause: li.dataset.cause ?? "", join: li.dataset.join ?? "", date: li.dataset.date ?? "", group: li.dataset.group ?? "", kid: li.dataset.kid ?? "" },
   ]);
   const selects = [...panel.querySelectorAll<HTMLSelectElement>("select[data-filter]")];
+  // On/off choices (Kid friendly, decision 0082): "only" when on, "" when off.
+  const chips = [...panel.querySelectorAll<HTMLButtonElement>("[data-filter-toggle]")];
   const countBadge = toggle.querySelector<HTMLElement>("[data-filters-count]");
   const lang = document.documentElement.lang;
   const pluralRules = new Intl.PluralRules(lang);
@@ -47,6 +49,12 @@ if (panel && toggle && list && countEl) {
         state[key] = "";
       }
     }
+    for (const chip of chips) {
+      const key = chip.dataset.filterToggle as keyof FlexibleFilterState;
+      chip.setAttribute("aria-pressed", String(state[key] === "only"));
+    }
+    // A remembered Kid friendly choice with no such items on this page (the chip is not offered) turns off.
+    if (state.kid && !chips.some((chip) => chip.dataset.filterToggle === "kid")) state.kid = "";
   }
 
   function plural(el: HTMLElement, count: number): string {
@@ -100,6 +108,14 @@ if (panel && toggle && list && countEl) {
   for (const field of selects) {
     field.addEventListener("change", () => {
       state[field.dataset.filter as keyof FlexibleFilterState] = field.value;
+      apply();
+    });
+  }
+  for (const chip of chips) {
+    chip.addEventListener("click", () => {
+      const key = chip.dataset.filterToggle as keyof FlexibleFilterState;
+      state[key] = state[key] === "only" ? "" : "only";
+      showState();
       apply();
     });
   }

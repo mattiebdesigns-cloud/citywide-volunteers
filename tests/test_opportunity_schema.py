@@ -92,7 +92,11 @@ FAVORITE_FIELDS = ["org_id"]
 def test_fields_are_the_ones_decisions_0018_0020_0035_0036_and_0060_name():
     schema = _load(OPPORTUNITY)
     assert sorted(schema["properties"]) == sorted(
-        DECISION_0018_FIELDS + TEAM_FIELDS + MAP_FIELDS + FAVORITE_FIELDS + ["machine_translations"]
+        DECISION_0018_FIELDS
+        + TEAM_FIELDS
+        + MAP_FIELDS
+        + FAVORITE_FIELDS
+        + ["machine_translations", "kid_friendly"]
     )
     assert "series_id" not in schema["properties"]
     assert sorted(schema["required"]) == sorted(DECISION_0018_FIELDS)

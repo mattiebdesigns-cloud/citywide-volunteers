@@ -1,6 +1,7 @@
 // Which listings match the visitor's filters (PROJECT.md 2). Runs in the
 // browser only. Pure, so it can be tested without a page.
 import { addDays } from "./time.ts";
+import { kidMatches } from "./kid.ts";
 
 /** What the page knows about one card, from its data attributes. */
 export interface CardFacts {
@@ -24,6 +25,8 @@ export interface CardFacts {
   team: string;
   /** "dated" for a calendar listing, "flexible" for a flexible opportunity (decision 0018). */
   kind: string;
+  /** Kid friendly tag (decision 0082): "org", "assumed", "teen" or "" (not tagged). Optional for older pages. */
+  kid?: string;
 }
 
 export interface FilterState {
@@ -48,6 +51,8 @@ export interface FilterState {
   no_training: boolean;
   spanish: boolean;
   saved: boolean;
+  /** Kid friendly only (decision 0082): org, assumed and teen all match. */
+  kid: boolean;
 }
 
 export const EMPTY_FILTERS: FilterState = {
@@ -65,6 +70,7 @@ export const EMPTY_FILTERS: FilterState = {
   no_training: false,
   spanish: false,
   saved: false,
+  kid: false,
 };
 
 /**
@@ -139,6 +145,7 @@ export function matches(card: CardFacts, state: FilterState, today: string, save
     tagMatches(state.activity, card.activities) &&
     (!state.no_training || card.training === "false") &&
     (!state.spanish || card.spanish === "true") &&
+    (!state.kid || kidMatches(card.kid ?? "")) &&
     (!state.saved || saved.has(card.id))
   );
 }
@@ -153,6 +160,8 @@ export interface FlexibleFacts {
   date?: string;
   /** "true" when the listing is good for groups (group_friendly, or it needs a team). */
   group?: string;
+  /** Kid friendly tag (decision 0082): "org", "assumed", "teen" or "". */
+  kid?: string;
 }
 
 export interface FlexibleFilterState {
@@ -163,13 +172,15 @@ export interface FlexibleFilterState {
   day?: string;
   /** Only on the Martin Luther King Jr. Day page: "only" = good for groups only. */
   group?: string;
+  /** "only" = Kid friendly only (decision 0082): org, assumed and teen all match. */
+  kid?: string;
 }
 
-export const EMPTY_FLEXIBLE_FILTERS: FlexibleFilterState = { section: "", cause: "", join: "", day: "", group: "" };
+export const EMPTY_FLEXIBLE_FILTERS: FlexibleFilterState = { section: "", cause: "", join: "", day: "", group: "", kid: "" };
 
 /** How many of the filters are on. */
 export function flexibleActiveCount(state: FlexibleFilterState): number {
-  return (["section", "cause", "join", "day", "group"] as const).filter((key) => Boolean(state[key])).length;
+  return (["section", "cause", "join", "day", "group", "kid"] as const).filter((key) => Boolean(state[key])).length;
 }
 
 /** True when the card passes every filter that is on. */
@@ -179,7 +190,8 @@ export function flexibleMatches(card: FlexibleFacts, state: FlexibleFilterState)
     (!state.cause || card.cause === state.cause) &&
     (!state.join || card.join === state.join) &&
     (!state.day || card.date === state.day) &&
-    (state.group !== "only" || card.group === "true")
+    (state.group !== "only" || card.group === "true") &&
+    (state.kid !== "only" || kidMatches(card.kid ?? ""))
   );
 }
 

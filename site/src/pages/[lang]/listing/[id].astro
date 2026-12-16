@@ -250,7 +250,7 @@ const reportHref =
         groups.who.length > 0 && (
           <NoteGroup group="who" heading={t("notes.who.heading")}>
             {groups.who.map((n) => (
-              <NoteItem icon={n.icon} label={n.label} />
+              <NoteItem icon={n.icon} label={n.label} hint={n.hint} />
             ))}
           </NoteGroup>
         )

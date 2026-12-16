@@ -66,6 +66,12 @@ export interface Listing {
    * (decision 0036). Optional; shown through site/src/i18n/listing-text.ts.
    */
   machine_translations?: MachineTranslations | null;
+  /**
+   * Kid friendly tag (decision 0082): "org" the organization says children are
+   * welcome, "assumed" our guess from the kind of work, "teen" minimum age 13
+   * to 17, null not tagged. Optional: older files leave it out, read as null.
+   */
+  kid_friendly?: "org" | "assumed" | "teen" | null;
 }
 
 /**
@@ -109,6 +115,7 @@ export interface Opportunity
     | "lon"
     | "approximate"
     | "machine_translations"
+    | "kid_friendly"
   > {
   /** The time asked, in the organization's own words, or null. */
   commitment: string | null;

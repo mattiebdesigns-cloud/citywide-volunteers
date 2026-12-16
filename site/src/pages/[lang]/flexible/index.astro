@@ -23,6 +23,7 @@ import MapView from "../../../components/MapView.astro";
 import { mapAttrs } from "../../../lib/map-build.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
 import { cardNotes, cardSearchText, placeSpoken, placeText, type CardFact } from "../../../lib/words.ts";
+import { kidAttr, kidValue } from "../../../lib/kid.ts";
 import { listingText, shownListing } from "../../../i18n/listing-text.ts";
 
 export const getStaticPaths = languagePaths;
@@ -96,6 +97,7 @@ function facts(o: (typeof opportunities)[number]) {
                 data-section={o.section ?? ""}
                 data-cause={o.cause ?? ""}
                 data-join={o.join_method}
+                data-kid={kidAttr(kidValue(o))}
                 {...mapAttrs(tr, o, settings, { href: o.signup_url })}
               >
                 <ListingCard

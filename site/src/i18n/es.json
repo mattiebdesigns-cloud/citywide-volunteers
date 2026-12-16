@@ -917,5 +917,13 @@
     "see_all_spoken": "Ver las {count} fechas y lugares de {title}",
     "heading": "Este turno tiene {dates} en {places}",
     "this_date": "(esta fecha)"
+  },
+  "kid": {
+    "filter": "Apto para niños",
+    "filter_hint": "Incluye turnos para adolescentes y los que creemos aptos",
+    "tag_org": "Apto para niños",
+    "tag_assumed": "Apto para niños (según creemos)",
+    "tag_teen": "Para adolescentes",
+    "assumed_note": "Lo creemos por el tipo de trabajo. Consulte con la organización antes de ir con niños."
   }
 }

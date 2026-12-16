@@ -23,6 +23,7 @@ import WishForm from "../../../components/WishForm.astro";
 import { MLK_FILTERS_KEY } from "../../../scripts/device.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
 import { cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, cardNotes, spotsLabel, typeLabel, whenText } from "../../../lib/words.ts";
+import { kidAttr, kidValue } from "../../../lib/kid.ts";
 import { shownListing } from "../../../i18n/listing-text.ts";
 import { goodForGroups, inWeekend, localInstant, mlkDays, mlkWhere, weekendDays } from "../../../lib/mlk.ts";
 
@@ -123,6 +124,7 @@ const showWhere = Boolean(where.signup || where.walkUp || where.organizers.lengt
                 data-section={e.section ?? ""}
                 data-cause={e.cause ?? ""}
                 data-join={e.join_method}
+                data-kid={kidAttr(kidValue(e))}
                 data-date={e.localDate}
                 data-group={String(goodForGroups(e))}
                 data-over-at={e.overAt}

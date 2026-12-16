@@ -36,6 +36,7 @@ if (panel && toggle && list && countEl) {
         activities: (d.activity ?? "").split(" ").filter(Boolean),
         team: d.team ?? "",
         kind: d.kind ?? "dated",
+        kid: d.kid ?? "",
       },
     ];
   });
@@ -83,6 +84,8 @@ if (panel && toggle && list && countEl) {
       const key = chip.dataset.filterToggle as keyof FilterState;
       chip.setAttribute("aria-pressed", String(Boolean(state[key])));
     }
+    // A remembered Kid friendly choice with no such listings left (the chip is not offered) turns off.
+    if (state.kid && !chips.some((chip) => chip.dataset.filterToggle === "kid")) state.kid = false;
     // Flexible opportunities have no day or time: hide those fields and say why.
     const flexible = state.kind === "flexible";
     const onMap = mapDay() !== "";
@@ -182,7 +185,7 @@ if (panel && toggle && list && countEl) {
   }
   for (const chip of chips) {
     chip.addEventListener("click", () => {
-      const key = chip.dataset.filterToggle as "no_training" | "spanish" | "saved";
+      const key = chip.dataset.filterToggle as "no_training" | "spanish" | "saved" | "kid";
       state[key] = !state[key];
       showState();
       apply();

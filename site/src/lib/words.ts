@@ -5,6 +5,7 @@ import type { Translator } from "../i18n/index.ts";
 import { spotsStatus } from "./prepare.ts";
 import type { PreparedListing, SiteSettings } from "./types.ts";
 import type { IconName } from "../components/ui/icons.ts";
+import { kidLabel, kidValue } from "./kid.ts";
 
 export function timeText(tr: Translator, e: PreparedListing): string {
   const start = tr.formatTime(e.start);
@@ -144,24 +145,32 @@ export function cardSearchText(
 type NoteFields = Pick<
   PreparedListing,
   "join_method" | "min_age" | "training_required" | "clearances_required" | "group_friendly" | "spanish_spoken" | "team_required"
->;
+> &
+  Partial<Pick<PreparedListing, "kid_friendly">>;
 
 /** One note pill on a card: "before" (Before you go) or "who" (the minimum age). Icon names are pv-design's (icons.ts). */
-export type CardNote = { kind: "before" | "who"; icon: "training" | "idcheck" | "age"; label: string };
+export type CardNote = { kind: "before" | "who"; icon: "training" | "idcheck" | "age" | "welcome"; label: string };
 
 /**
  * The note pills on a card (owner Q275.2 (a)): the "Before you go" notes and
  * the minimum age, the facts that can stop someone from going. Shown after
  * How to join on dated, Flexible and Team cards alike. Only what the
- * organization's page says: unknown (null) shows nothing.
+ * organization's page says: unknown (null) shows nothing. Last, the Kid
+ * friendly tag (decision 0082), also in the "who" group; a series card passes
+ * its series' value in `kid_friendly` (lib/kid.ts seriesKid).
  */
-export function cardNotes(tr: Translator, e: Pick<NoteFields, "min_age" | "training_required" | "clearances_required">): CardNote[] {
+export function cardNotes(
+  tr: Translator,
+  e: Pick<NoteFields, "min_age" | "training_required" | "clearances_required" | "kid_friendly">,
+): CardNote[] {
   const out: CardNote[] = [];
   if (e.training_required === true) out.push({ kind: "before", icon: "training", label: tr.t("listing.training_required") });
   if (e.clearances_required === true) out.push({ kind: "before", icon: "idcheck", label: tr.t("listing.clearances_required") });
   if (e.min_age !== null && e.min_age !== undefined) {
     out.push({ kind: "who", icon: "age", label: tr.t("listing.min_age", { age: tr.formatNumber(e.min_age) }) });
   }
+  const kid = kidValue(e);
+  if (kid) out.push({ kind: "who", icon: "welcome", label: kidLabel(tr, kid) });
   return out;
 }
 
@@ -190,6 +199,9 @@ export function pageNotes(tr: Translator, e: NoteFields): { before: PageNote[]; 
     if (e.clearances_required === true) before.push({ key: "clearances", icon: "idcheck", label: tr.t("listing.clearances_required") });
     if (age) who.push({ key: "age", icon: "age", label: age });
   }
+  // Kid friendly (decision 0082): our guess carries a line saying to check with the organization.
+  const kid = kidValue(e);
+  if (kid) who.push({ key: "kid", icon: "welcome", label: kidLabel(tr, kid), hint: kid === "assumed" ? tr.t("kid.assumed_note") : undefined });
   // A listing that needs a Volunteer Team never also says "Good for groups" (owner, 2026-11-08).
   if (e.group_friendly === true && !e.team_required) who.push({ key: "groups", icon: "team", label: tr.t("listing.group_friendly") });
   if (e.spanish_spoken === true) who.push({ key: "spanish", icon: "globe", label: tr.t("listing.spanish_spoken") });

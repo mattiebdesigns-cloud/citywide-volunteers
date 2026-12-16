@@ -28,6 +28,7 @@ import { mapAttrs } from "../../../lib/map-build.ts";
 import { TEAMS_FILTERS_KEY } from "../../../scripts/device.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
 import { cardNotes, cardSearchText, joinLabel, placeSpoken, placeText, whenText } from "../../../lib/words.ts";
+import { kidAttr, kidValue, seriesKid } from "../../../lib/kid.ts";
 import { listingText, shownListing } from "../../../i18n/listing-text.ts";
 import type { Opportunity, PreparedListing } from "../../../lib/types.ts";
 
@@ -114,6 +115,8 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
             {dated.map((e) => {
               const group = series.get(e.id);
               const words = group ? seriesCardWords(tr, e, group.members, settings) : null;
+              // A series card is tagged only when all its dates agree (decision 0082, settled by the builder).
+              const kid = group ? seriesKid(group.members) : kidValue(e);
               return (
               <li
                 data-id={e.id}
@@ -123,6 +126,7 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
                 data-section={e.section ?? ""}
                 data-cause={e.cause ?? ""}
                 data-join={e.join_method}
+                data-kid={kidAttr(kid)}
                 data-over-at={e.overAt}
                 {...mapAttrs(tr, e, settings, { href: paths.listing(lang, e.id), time: whenText(tr, e), when: whenText(tr, e) })}
               >
@@ -142,7 +146,7 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
                   place={words?.place ?? placeText(tr, e, settings)}
                   placeSpoken={words ? words.placeSpoken : placeSpoken(tr, e, settings)}
                   seriesLine={words?.seriesLine}
-                  notes={cardNotes(tr, e)}
+                  notes={cardNotes(tr, { ...e, kid_friendly: kid })}
                   teamLabel={t("teams.tag")}
                   facts={teamFacts(e)}
                   cause={e.cause}
@@ -172,6 +176,7 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
                 data-section={o.section ?? ""}
                 data-cause={o.cause ?? ""}
                 data-join={o.join_method}
+                data-kid={kidAttr(kidValue(o))}
                 {...mapAttrs(tr, o, settings, { href: o.signup_url })}
               >
                 <ListingCard

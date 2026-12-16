@@ -23,7 +23,7 @@ No other top-level fields are allowed.
 
 ## One listing
 
-Every field in the first table must be present in every listing, even when its value is unknown. Some groups are optional, so older files still pass: `section` (marked optional in the table), and the tag, open-spots, team and favorites-id fields in the later tables. Two more groups are added by the pipeline only when it has something to put in them: the map point and machine translations. No other fields are allowed, so nothing extra (above all, nothing about people) can slip in.
+Every field in the first table must be present in every listing, even when its value is unknown. Some groups are optional, so older files still pass: `section` (marked optional in the table), and the tag, open-spots, team, kid-friendly and favorites-id fields in the later tables. Two more groups are added by the pipeline only when it has something to put in them: the map point and machine translations. No other fields are allowed, so nothing extra (above all, nothing about people) can slip in.
 
 | Field | Type | Notes |
 |---|---|---|
@@ -109,6 +109,24 @@ Some activities need a team, not one person: for example, a team of three or mor
 - All three are optional, so older files still pass. New output should write all three (`false`, `null`, `null` when the page says nothing about teams).
 - Flexible opportunities can carry the same three fields.
 
+### Kid friendly (optional)
+
+Parents can look for shifts they can bring children to (decision 0082). One field says whether children can come, and who says so.
+
+| Field | Type | Notes |
+|---|---|---|
+| kid_friendly | `org`, `assumed`, `teen`, or null | Shown as "Kid friendly", "Kid friendly (our guess)" or "Teen". null: not tagged |
+
+- `org`: the organization says children are welcome, for example "all ages", "families welcome" or "kids with an adult", or its `min_age` is under the city's child age (13 in the example city).
+- `teen`: `min_age` is from the child age up to just below the city's adult age (13 to 17 in the example city). The site still shows teen shifts under its Kid friendly filter.
+- `assumed`: our guess from the kind of work, such as tree planting, a community garden or a farm, when the organization says nothing either way. The site adds a note to check with the organization before bringing children.
+- null: adults only, a `min_age` at or above the adult age, or nothing known.
+- The organization's own words always win over our guess, either way: if it says adults only, the listing is null even for garden work. When the signs are unclear, write null.
+- Never `assumed` on a sensitive listing. The schema checks this. An organization's own statement on a sensitive listing may still show, like any other fact.
+- The ages and the words that count come from the city's settings file, so each city sets its own.
+- Optional, so older files still pass. New output should always write it (null when not tagged).
+- Flexible opportunities can carry the same field.
+
 ### Map point (optional)
 
 The site's maps (decision 0035) put each listing on a map. The pipeline, not the scraper, adds the point after it reads the address.
@@ -193,7 +211,7 @@ On a page in another language, the site shows the organization's own words machi
 If the source does not say, record that it does not say. Each field has exactly one way to do this:
 
 - `join_method` and `spanish_spoken` use the text `"unknown"`, because the site shows those two to visitors as "unknown" or "check with the organizer". They are never null.
-- Every other field that can be unknown uses `null`: `end`, `address`, `section`, `neighborhood_or_town`, `cause`, `host_type`, `faith_tradition`, `activity`, `min_age`, `training_required`, `clearances_required`, `group_friendly`, `team_size`, `team_task`, `recurrence_rule`.
+- Every other field that can be unknown uses `null`: `end`, `address`, `section`, `neighborhood_or_town`, `cause`, `host_type`, `faith_tradition`, `activity`, `min_age`, `training_required`, `clearances_required`, `group_friendly`, `team_size`, `team_task`, `kid_friendly`, `recurrence_rule`.
 - `photos_allowed` is the one field with a default: true, unless the listing says "no photos".
 - `sensitive` has no unknown: when unsure, write true.
 - `org_id` and `series_id` use `null` when there is none (see "Ids for favorites").
@@ -210,6 +228,7 @@ If the source does not say, record that it does not say. Each field has exactly 
 - Dates must include a UTC offset (`Z` or `-04:00`).
 - `area`, and `section`, `cause`, `host_type`, `faith_tradition` and each `activity` when not null, must look like an id: lowercase letters, digits and hyphens. Whether it is on the city's lists is checked against the city's settings file, not here.
 - `activity`, when not null, lists at least one id and no id twice.
+- A sensitive listing never has `kid_friendly: "assumed"`.
 
 ## Nothing city-specific
 
@@ -237,11 +256,11 @@ Some volunteer programs have no set dates or times: you contact the organization
 { "generated_at": "2026-11-05T06:00:00-05:00", "opportunities": [ ... ] }
 ```
 
-- **Same fields as a listing, without the dates.** An opportunity has these listing fields, with the same meaning and the same rules: `id, org_name, title, address, area, section, neighborhood_or_town, cause, type, sensitive, photos_allowed, signup_url, join_method, min_age, listing_language, spanish_spoken, training_required, clearances_required, group_friendly, source_url, source_id, last_seen_at, host_type, faith_tradition, activity`, and optionally `org_id`, `team_required, team_size, team_task` and the map point `lat, lon, approximate`. The opportunity schema points at the listing schema for each of them, so the two cannot drift apart.
+- **Same fields as a listing, without the dates.** An opportunity has these listing fields, with the same meaning and the same rules: `id, org_name, title, address, area, section, neighborhood_or_town, cause, type, sensitive, photos_allowed, signup_url, join_method, min_age, listing_language, spanish_spoken, training_required, clearances_required, group_friendly, source_url, source_id, last_seen_at, host_type, faith_tradition, activity`, and optionally `org_id`, `team_required, team_size, team_task`, `kid_friendly` and the map point `lat, lon, approximate`. The opportunity schema points at the listing schema for each of them, so the two cannot drift apart.
 - **No `start`, `end`, `recurring` or `recurrence_rule`.** A schedule is never guessed from opening hours. If an organization publishes real dates, those dates are listings in `events.json` instead.
 - **No open-spots fields** (`spots_left`, `spots_total`, `full`).
 - **One extra field, `commitment`:** the time the organization asks for, in its own words, for example "2 hours a week for 6 months". `null` when the organization does not say. Never worked out by us.
-- **Every field is required**, except the team fields, the map point, `org_id` and `machine_translations`. This is a new file with no older copies, so `section`, `host_type`, `faith_tradition` and `activity` are always written (`null` when not known).
+- **Every field is required**, except the team fields, `kid_friendly`, the map point, `org_id` and `machine_translations`. This is a new file with no older copies, so `section`, `host_type`, `faith_tradition` and `activity` are always written (`null` when not known).
 - **`machine_translations`** has the same shape as in a listing, and may also translate `commitment`.
 - **Same unknown rules:** `join_method` and `spanish_spoken` use `"unknown"`; every other unknown is `null`. A `protest_action` program must have `sensitive: true`.
 - `section` and `neighborhood_or_town` come from the address in the same way as for listings.

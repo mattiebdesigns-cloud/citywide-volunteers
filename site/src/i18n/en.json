@@ -911,5 +911,13 @@
     "see_all_spoken": "See all {count} dates and places for {title}",
     "heading": "This shift has {dates} at {places}",
     "this_date": "(this date)"
+  },
+  "kid": {
+    "filter": "Kid friendly",
+    "filter_hint": "Includes teen shifts and our guesses",
+    "tag_org": "Kid friendly",
+    "tag_assumed": "Kid friendly (our guess)",
+    "tag_teen": "Teen",
+    "assumed_note": "This is our guess from the kind of work. Check with the organization before you bring children."
   }
 }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:citywide-volunteers:schema:opportunity",
   "title": "Flexible opportunity",
-  "description": "One volunteer program with no set dates or times: the volunteer schedules with the organization. Plain-language guide: docs/EVENT-FORMAT.md, section \"Flexible opportunities\". Every shared field has the same meaning and the same rules as in a listing (docs/event.schema.json), and points at that definition, so the two cannot drift apart. There is no start, end, recurring or recurrence_rule: a schedule is never guessed from open hours. Unknown values: join_method and spanish_spoken use the string \"unknown\"; every other field that may be unknown uses null. The team fields (team_required, team_size, team_task; decision 0020) are optional, as in a listing.",
+  "description": "One volunteer program with no set dates or times: the volunteer schedules with the organization. Plain-language guide: docs/EVENT-FORMAT.md, section \"Flexible opportunities\". Every shared field has the same meaning and the same rules as in a listing (docs/event.schema.json), and points at that definition, so the two cannot drift apart. There is no start, end, recurring or recurrence_rule: a schedule is never guessed from open hours. Unknown values: join_method and spanish_spoken use the string \"unknown\"; every other field that may be unknown uses null. The team fields (team_required, team_size, team_task; decision 0020) are optional, as in a listing. kid_friendly (decision 0082) is optional too, so files written before it still validate; new output should always write it (null when not tagged).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -111,6 +111,9 @@
     "team_task": {
       "$ref": "urn:citywide-volunteers:schema:event#/properties/team_task"
     },
+    "kid_friendly": {
+      "$ref": "urn:citywide-volunteers:schema:event#/properties/kid_friendly"
+    },
     "source_url": {
       "$ref": "urn:citywide-volunteers:schema:event#/properties/source_url"
     },
@@ -193,6 +196,28 @@
         "properties": {
           "sensitive": {
             "const": true
+          }
+        }
+      }
+    },
+    {
+      "description": "Never our guess on a sensitive program (decision 0082 rule 2): an organization's own statement may still show.",
+      "if": {
+        "properties": {
+          "sensitive": {
+            "const": true
+          }
+        },
+        "required": [
+          "sensitive"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kid_friendly": {
+            "not": {
+              "const": "assumed"
+            }
           }
         }
       }

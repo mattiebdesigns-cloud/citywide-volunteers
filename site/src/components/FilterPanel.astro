@@ -21,6 +21,7 @@ import Button from "./ui/Button.astro";
 import Chip from "./ui/Chip.astro";
 import IconButton from "./ui/IconButton.astro";
 import { liveAreas, usedIds } from "../lib/prepare.ts";
+import { kidValue } from "../lib/kid.ts";
 import { siteData, translator } from "../lib/site.ts";
 
 interface Props {
@@ -45,6 +46,8 @@ const activities = usedIds(settings.activities, listings.flatMap((e) => e.activi
 const days = ["today", "tomorrow", "this_week", "this_weekend", "pick_date"];
 const times = ["morning", "afternoon", "evening", "overnight"];
 const joins = ["drop_in", "signup", "application", "unknown"];
+// Kid friendly (decision 0082): offered once some listing carries the tag, like every other choice.
+const anyKid = listings.some((e) => kidValue(e) !== null);
 ---
 
 <section
@@ -190,9 +193,11 @@ const joins = ["drop_in", "signup", "application", "unknown"];
     <div class="filter-panel__chips">
       <Chip label={t("filters.no_training")} data-filter-toggle="no_training" />
       <Chip label={t("filters.spanish_spoken")} data-filter-toggle="spanish" />
+      {anyKid && <Chip label={t("kid.filter")} data-filter-toggle="kid" aria-describedby="kid-filter-note" />}
       <Chip label={t("filters.saved_only")} icon="heart" data-filter-toggle="saved" aria-describedby="saved-note" />
     </div>
     <p id="saved-note" class="muted">{t("listing.saved_note")}</p>
+    {anyKid && <p id="kid-filter-note" class="muted filter-panel__note">{t("kid.filter_hint")}</p>}
   </div>
 
   <div class="filter-panel__actions">
@@ -242,7 +247,8 @@ const joins = ["drop_in", "signup", "application", "unknown"];
     flex-wrap: wrap;
     gap: var(--space-2);
   }
-  .filter-panel__chips + p {
+  .filter-panel__chips + p,
+  .filter-panel__note {
     margin: 0;
   }
   .filter-panel__actions {
