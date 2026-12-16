@@ -22,7 +22,7 @@ import CardFavorite from "../../../components/CardFavorite.astro";
 import WishForm from "../../../components/WishForm.astro";
 import { MLK_FILTERS_KEY } from "../../../scripts/device.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
-import { cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, requirementFacts, spotsLabel, typeLabel, whenText } from "../../../lib/words.ts";
+import { cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, cardNotes, spotsLabel, typeLabel, whenText } from "../../../lib/words.ts";
 import { shownListing } from "../../../i18n/listing-text.ts";
 import { goodForGroups, inWeekend, localInstant, mlkDays, mlkWhere, weekendDays } from "../../../lib/mlk.ts";
 
@@ -147,7 +147,7 @@ const showWhere = Boolean(where.signup || where.walkUp || where.organizers.lengt
                   typeLabel={typeLabel(tr, e)}
                   businessLabel={businessLabel(tr, e)}
                   teamLabel={e.team_required ? t("teams.tag") : undefined}
-                  facts={requirementFacts(tr, e)}
+                  notes={cardNotes(tr, e)}
                   spots={spotsLabel(tr, e, builtAt)}
                   saveLabel={t("listing.save")}
                   shareLabel={t("listing.share")}

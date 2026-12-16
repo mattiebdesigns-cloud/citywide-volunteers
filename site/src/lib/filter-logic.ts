@@ -182,3 +182,24 @@ export function flexibleMatches(card: FlexibleFacts, state: FlexibleFilterState)
     (state.group !== "only" || card.group === "true")
   );
 }
+
+// ---- One card for a recurring series (decision 0066 item 3; owner Q275) ----
+
+/**
+ * Which cards stay showing once each series is folded into one card. `items`
+ * is the list in page order (soonest first), each with its series id ("" for
+ * none) and whether it passed the filters and search. Of each series only
+ * the first date that passed stays, so the series card sits at its next
+ * matching date (owner Q275.3 (a), design note 3A). Cards outside a series
+ * are unchanged. With `keepAll` (the day map is on) nothing is folded, so
+ * every place keeps its own pin.
+ */
+export function foldSeries(items: ReadonlyArray<{ series: string; visible: boolean }>, keepAll = false): boolean[] {
+  const seen = new Set<string>();
+  return items.map(({ series, visible }) => {
+    if (!visible || !series || keepAll) return visible;
+    if (seen.has(series)) return false;
+    seen.add(series);
+    return true;
+  });
+}

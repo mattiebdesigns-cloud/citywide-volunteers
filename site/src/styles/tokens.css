@@ -47,6 +47,23 @@
   --color-notice-bg: #fdece6;      /* business-led note, test banner. Ink on it 14.3:1 */
   --color-notice-border: #a8432b;  /* 5.2:1 on the notice background */
 
+  /* Listing notes in three groups (decision 0066 item 5; owner Q275 (a)).
+     Never colour alone: each group also has its own heading words, its own
+     icon on every note, and its own edge (Before you go: solid with a thick
+     start bar and square corners; Who can come: plain outline, round;
+     Please note: dashed with a thick start bar). "edge" also colours the
+     group's heading words and icons, so it must pass 4.5:1 on its own bg.
+     "on-band" is the pill edge and icon on a card's dark band. */
+  --note-before-bg: #fdf1d2;       /* amber. Ink on it 14.6:1 */
+  --note-before-edge: #8a5a00;     /* 5.3:1 on its bg, 5.7:1 on paper */
+  --note-before-on-band: #f2c14e;  /* 8.6:1 on the band */
+  --note-who-bg: #e4ecf7;          /* blue. Ink on it 13.8:1 */
+  --note-who-edge: #1f4e8c;        /* 7.0:1 on its bg, 7.9:1 on paper */
+  --note-who-on-band: #8ab4f0;     /* 6.8:1 on the band */
+  --note-check-bg: #fdece6;        /* pale coral (= notice). Ink on it 14.3:1 */
+  --note-check-edge: #a8432b;      /* rust (= notice border). 5.2:1 on its bg, 5.7:1 on paper */
+  --note-check-on-band: #f08a6c;   /* coral, 5.9:1 on the band */
+
   /* Focus ring: dark outline with a white inner ring, visible on every background */
   --color-focus: #17202e;
   --color-focus-inner: #ffffff;
@@ -178,6 +195,17 @@
     --color-spots-text: #eef2f8;
     --color-notice-bg: #3a2420;      /* dark rust. Text 12.9:1 */
     --color-notice-border: #f0937a;  /* 6.3:1 on the notice background */
+
+    /* Listing notes (see the light set) */
+    --note-before-bg: #3a2e10;       /* text 11.8:1 */
+    --note-before-edge: #e9b949;     /* 7.3:1 on its bg, 9.8:1 on paper */
+    --note-before-on-band: #f2c14e;  /* 7.2:1 on the band */
+    --note-who-bg: #1a2c49;          /* text 12.5:1 */
+    --note-who-edge: #8ab4f0;        /* 6.6:1 on its bg, 8.4:1 on paper */
+    --note-who-on-band: #a9c8f3;     /* 7.1:1 on the band */
+    --note-check-bg: #3a2420;        /* text 12.9:1 */
+    --note-check-edge: #f0937a;      /* 6.3:1 on its bg, 7.8:1 on paper */
+    --note-check-on-band: #f08a6c;   /* 4.9:1 on the band */
 
     /* Focus: a white ring with a dark inner ring */
     --color-focus: #ffffff;          /* 18.0:1 on paper, 15.7:1 on surface, 12.1:1 on band */

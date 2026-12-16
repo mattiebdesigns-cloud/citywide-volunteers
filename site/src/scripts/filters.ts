@@ -5,6 +5,7 @@ import { localParts } from "../lib/time.ts";
 import { readFilters, readSaved, writeFilters } from "./device.ts";
 import { searchMatches } from "../lib/search.ts";
 import { setupSearch } from "./search.ts";
+import { foldList } from "./series.ts";
 
 const panel = document.getElementById("filter-panel");
 const toggle = document.getElementById("filters-toggle") as HTMLButtonElement | null;
@@ -114,16 +115,18 @@ if (panel && toggle && list && countEl) {
     const query = search?.query() ?? "";
     const day = mapDay();
     const effective: FilterState = day ? { ...state, day: "pick_date", date: day } : state;
-    for (const [li, facts] of cards) {
+    const passed = cards.map(([li, facts]) => {
       const over = (overAt.get(li) ?? Infinity) < now; // built yesterday, already over today
-      const visible =
+      return (
         !over &&
         !(day && facts.kind === "flexible") &&
         matches(facts, effective, today, saved) &&
-        searchMatches(li.dataset.search ?? "", query);
-      li.hidden = !visible;
-      if (visible) shown += 1;
-    }
+        searchMatches(li.dataset.search ?? "", query)
+      );
+    });
+    // A series shows as one card, at its next date that passed (decision 0066 item 3).
+    // On the day map every date stays its own card, so each place keeps its pin.
+    for (const visible of foldList(items, passed, mapRoot?.dataset.mapOn === "true")) if (visible) shown += 1;
     // Count words for what is shown: "shifts", "opportunities" or "team activities".
     const prefix = state.kind === "flexible" ? "countFlexible" : state.kind === "teams" ? "countTeams" : "count";
     countEl!.textContent = plural(countEl!, shown, prefix);

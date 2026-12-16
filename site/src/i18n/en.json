@@ -198,6 +198,9 @@
     "business_led_note": "A business organized this volunteer day. The business may count your work and its results as its own.",
     "spanish_spoken": "Spanish spoken here",
     "recurring": "Repeats on a schedule",
+    "requires_application": "Requires application form",
+    "requires_clearances": "Requires background check",
+    "requires_training": "Requires training",
     "original_language": "Shown in the language the organization used.",
     "original_text": "Original text:",
     "original_title": "Title: {title}",
@@ -892,5 +895,21 @@
       "empty": "Describe a shift, or choose from at least one menu.",
       "failed": "Something went wrong, and your answers were not sent. Please try again later."
     }
+  },
+  "notes": {
+    "before": {"heading": "Before you go"},
+    "who": {"heading": "Who can come"},
+    "check": {"heading": "Please note"}
+  },
+  "series": {
+    "dates": {"one": "{count} date", "other": "{count} dates"},
+    "places": {"one": "{count} place", "other": "{count} places"},
+    "summary": "{dates}, {places}",
+    "next": "Next: {when}",
+    "next_place": "Next place: {place}",
+    "see_all": "See all {count} dates and places",
+    "see_all_spoken": "See all {count} dates and places for {title}",
+    "heading": "This shift has {dates} at {places}",
+    "this_date": "(this date)"
   }
 }

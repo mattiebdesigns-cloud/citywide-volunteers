@@ -8,6 +8,15 @@
  * <Pill kind="type" value={event.type} label={t(`filters.type.${event.type}`)} />
  * <Pill kind="business" label={tr.listName("host_types", "business-led")} />
  * <Pill icon="check" label={t("listing.no_training")} />
+ *
+ * Listing notes in groups (decision 0066 item 5; owner Q275). On cards, the
+ * "Before you go" notes and the minimum age show as pills after How to join:
+ * <Pill kind="before" icon="orientation" label={t("listing.orientation_first")} tone="on-band" />
+ * <Pill kind="before" icon="training" label={t("listing.training_required")} tone="on-band" />
+ * <Pill kind="before" icon="idcheck" label={t("listing.clearances_required")} tone="on-band" />
+ * <Pill kind="who" icon="age" label={t("listing.min_age", { age })} tone="on-band" />
+ * Shapes, so colour is never the only sign: "before" has square corners and
+ * a thick start edge; "who" is round with a plain edge; "check" is dashed.
  */
 import Icon from "./Icon.astro";
 import type { IconName } from "./icons";
@@ -15,7 +24,7 @@ import type { IconName } from "./icons";
 interface Props {
   label: string;
   /** What the pill describes. Picks the icon and the shape. */
-  kind?: "join" | "type" | "business" | "sensitive" | "tag";
+  kind?: "join" | "type" | "business" | "sensitive" | "tag" | "before" | "who" | "check";
   /** For kind "join": drop_in | signup | application | unknown. For kind "type": service | training | campaign | protest_action. */
   value?: string | null;
   /** Override the icon. */
@@ -46,6 +55,9 @@ if (!iconName) {
   else if (kind === "type") iconName = typeIcons[value ?? ""] ?? undefined;
   else if (kind === "business") iconName = "business";
   else if (kind === "sensitive") iconName = "sensitive";
+  else if (kind === "before") iconName = "steps";
+  else if (kind === "who") iconName = "welcome";
+  else if (kind === "check") iconName = "info";
 }
 ---
 
@@ -104,5 +116,37 @@ if (!iconName) {
     background: transparent;
     color: var(--color-on-band);
     border-color: var(--color-accent);
+  }
+
+  /* Listing-note groups (decision 0066 item 5). The words stay ink (page) or
+     white (band); the group colour is the fill (page only), edge and icon. */
+  .pill--before { --g-bg: var(--note-before-bg); --g-edge: var(--note-before-edge); }
+  .pill--who { --g-bg: var(--note-who-bg); --g-edge: var(--note-who-edge); }
+  .pill--check { --g-bg: var(--note-check-bg); --g-edge: var(--note-check-edge); }
+  .pill--before.pill--on-band { --g-edge: var(--note-before-on-band); }
+  .pill--who.pill--on-band { --g-edge: var(--note-who-on-band); }
+  .pill--check.pill--on-band { --g-edge: var(--note-check-on-band); }
+  .pill--before.pill--light,
+  .pill--who.pill--light,
+  .pill--check.pill--light {
+    background: var(--g-bg);
+  }
+  .pill--before,
+  .pill--who,
+  .pill--check {
+    border-color: var(--g-edge);
+  }
+  .pill--before :global(.icon),
+  .pill--who :global(.icon),
+  .pill--check :global(.icon) {
+    color: var(--g-edge);
+  }
+  /* Shape: "Before you go" is square with a thick start edge (like its box). */
+  .pill--before {
+    border-radius: var(--radius-sm);
+    border-inline-start-width: 5px;
+  }
+  .pill--check {
+    border-style: dashed;
   }
 </style>

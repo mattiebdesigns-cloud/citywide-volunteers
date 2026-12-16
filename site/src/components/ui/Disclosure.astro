@@ -1,0 +1,82 @@
+---
+/**
+ * A list that stays closed until tapped (decision 0066 item 3; owner Q275 (a):
+ * a series card's dates are closed at first). A native <details>, so it opens
+ * with a finger, a keyboard and a screen reader, and works without scripts.
+ * Not colour alone: the summary is underlined, and a chevron turns when open.
+ *
+ * Under a series card (outside the card's link, like the favourite star):
+ * <Disclosure attached>
+ *   <Fragment slot="summary">{t("series.see_all", ...)}</Fragment>
+ *   <ol class="date-rows">...</ol>
+ * </Disclosure>
+ * The summary slot can hold a <span class="sr-only"> with the shift's title.
+ */
+import Icon from "./Icon.astro";
+
+interface Props {
+  /** Sits under a card: no top corners, tucked under the card's bottom. */
+  attached?: boolean;
+  /** Open at first. Default closed. */
+  open?: boolean;
+  class?: string;
+}
+
+const { attached = false, open = false, class: className } = Astro.props;
+---
+
+<details class:list={["disclosure", { "disclosure--attached": attached }, className]} open={open}>
+  <summary class="disclosure__summary">
+    <Icon name="chevron" class="disclosure__chevron" />
+    <span class="disclosure__label"><slot name="summary" /></span>
+  </summary>
+  <div class="disclosure__body">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .disclosure {
+    margin-block: var(--space-2);
+  }
+  /* Tucked under the card above it; the card needs position: relative and
+     z-index: 1 so its rounded bottom sits over this panel's top. */
+  .disclosure--attached {
+    margin-top: calc(-1 * var(--radius));
+    padding: var(--radius) var(--space-4) var(--space-1);
+    background: var(--color-surface);
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .disclosure__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding-block: var(--space-2);
+    cursor: pointer;
+    list-style: none;
+    color: var(--color-primary);
+    font-weight: var(--weight-strong);
+  }
+  .disclosure__summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure__label {
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+  }
+  .disclosure__summary:hover {
+    color: var(--color-primary-hover);
+  }
+  .disclosure__summary :global(.disclosure__chevron) {
+    transition: transform var(--speed);
+  }
+  .disclosure[open] > .disclosure__summary :global(.disclosure__chevron) {
+    transform: rotate(180deg);
+  }
+  .disclosure__body {
+    padding-bottom: var(--space-2);
+  }
+</style>

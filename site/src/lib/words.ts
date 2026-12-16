@@ -4,6 +4,7 @@ import { searchText } from "./search.ts";
 import type { Translator } from "../i18n/index.ts";
 import { spotsStatus } from "./prepare.ts";
 import type { PreparedListing, SiteSettings } from "./types.ts";
+import type { IconName } from "../components/ui/icons.ts";
 
 export function timeText(tr: Translator, e: PreparedListing): string {
   const start = tr.formatTime(e.start);
@@ -106,21 +107,6 @@ export function spotsLabel(
 export type CardFact = { template: string; name: string; value: string; lang?: string };
 
 /**
- * Training and background-check lines for a card, shown only when the
- * organization's page says they are required (owner Q81, 2026-11-09). The
- * same facts the listing page shows, so a card never hides a requirement.
- */
-export function requirementFacts(
-  tr: Translator,
-  o: Pick<PreparedListing, "training_required" | "clearances_required">,
-): CardFact[] {
-  const out: CardFact[] = [];
-  if (o.training_required === true) out.push({ template: tr.t("listing.training_required"), name: "", value: "" });
-  if (o.clearances_required === true) out.push({ template: tr.t("listing.clearances_required"), name: "", value: "" });
-  return out;
-}
-
-/**
  * Splits a translated sentence around one placeholder, so the page can put
  * the value in its own element, e.g. an organization's name marked with its
  * own language: "Hosted by {org}" gives ["Hosted by ", ""]. If the
@@ -151,4 +137,62 @@ export function cardSearchText(
     tr.causeName(e.cause),
     tr.t(`filters.join.${e.join_method}`),
   ]);
+}
+
+// ---- Listing notes in colour groups (decision 0066 item 5; owner Q275 (a)) ----
+
+type NoteFields = Pick<
+  PreparedListing,
+  "join_method" | "min_age" | "training_required" | "clearances_required" | "group_friendly" | "spanish_spoken" | "team_required"
+>;
+
+/** One note pill on a card: "before" (Before you go) or "who" (the minimum age). Icon names are pv-design's (icons.ts). */
+export type CardNote = { kind: "before" | "who"; icon: "training" | "idcheck" | "age"; label: string };
+
+/**
+ * The note pills on a card (owner Q275.2 (a)): the "Before you go" notes and
+ * the minimum age, the facts that can stop someone from going. Shown after
+ * How to join on dated, Flexible and Team cards alike. Only what the
+ * organization's page says: unknown (null) shows nothing.
+ */
+export function cardNotes(tr: Translator, e: Pick<NoteFields, "min_age" | "training_required" | "clearances_required">): CardNote[] {
+  const out: CardNote[] = [];
+  if (e.training_required === true) out.push({ kind: "before", icon: "training", label: tr.t("listing.training_required") });
+  if (e.clearances_required === true) out.push({ kind: "before", icon: "idcheck", label: tr.t("listing.clearances_required") });
+  if (e.min_age !== null && e.min_age !== undefined) {
+    out.push({ kind: "who", icon: "age", label: tr.t("listing.min_age", { age: tr.formatNumber(e.min_age) }) });
+  }
+  return out;
+}
+
+/** One note on a listing page; `needs` is the asterisk list under "Apply on host's site". */
+export type PageNote = { key: string; icon: IconName; label: string; hint?: string; needs?: string[] };
+
+/**
+ * The listing page's "Before you go" and "Who can come" groups (design note
+ * 2026-11-17, Option A; owner Q275.1 (a)). "Please note" depends on the
+ * page's own facts (time note, address, business-led) and is put together there.
+ * An application lists what it involves under its first line (owner,
+ * 2026-11-18); the minimum age then moves there, so it is not said twice.
+ */
+export function pageNotes(tr: Translator, e: NoteFields): { before: PageNote[]; who: PageNote[] } {
+  const before: PageNote[] = [];
+  const who: PageNote[] = [];
+  const age = e.min_age !== null && e.min_age !== undefined ? tr.t("listing.min_age", { age: tr.formatNumber(e.min_age) }) : "";
+  if (e.join_method === "application") {
+    const needs = [tr.t("listing.requires_application")];
+    if (e.clearances_required === true) needs.push(tr.t("listing.requires_clearances"));
+    if (e.training_required === true) needs.push(tr.t("listing.requires_training"));
+    if (age) needs.push(age);
+    before.push({ key: "application", icon: "apply", label: tr.t("filters.join.application"), needs });
+  } else {
+    if (e.training_required === true) before.push({ key: "training", icon: "training", label: tr.t("listing.training_required") });
+    if (e.clearances_required === true) before.push({ key: "clearances", icon: "idcheck", label: tr.t("listing.clearances_required") });
+    if (age) who.push({ key: "age", icon: "age", label: age });
+  }
+  // A listing that needs a Volunteer Team never also says "Good for groups" (owner, 2026-11-08).
+  if (e.group_friendly === true && !e.team_required) who.push({ key: "groups", icon: "team", label: tr.t("listing.group_friendly") });
+  if (e.spanish_spoken === true) who.push({ key: "spanish", icon: "globe", label: tr.t("listing.spanish_spoken") });
+  if (e.training_required === false) who.push({ key: "no_training", icon: "check", label: tr.t("listing.no_training") });
+  return { before, who };
 }

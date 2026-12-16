@@ -22,7 +22,8 @@ Friendly, civic, fast. The site opens straight into this week's shifts: a header
 | `site/src/styles/tokens.css` | Every colour, size and space, as CSS variables, with a light set and a dark set. A city restyles its copy here. |
 | `site/src/styles/base.css` | Light reset, text, links, focus rings, reduced motion, `.sr-only`, `.skip-link`, `.page`, `.stack`, `.muted`. |
 | `site/src/styles/forms.css` | Form fields: `.field` (label above a 48 px select or input, our own drop-down arrow), `.field__hint`, `.check` (checkbox or radio row, the whole row is the tap target). |
-| `site/src/styles/global.css` | Imports the three above. Import it once, in the main layout. |
+| `site/src/styles/date-rows.css` | A repeating shift's list of dates (`.date-rows`, `.date-row*`) and the card's `.series-line`. |
+| `site/src/styles/global.css` | Imports the four above. Import it once, in the main layout. |
 | `site/src/components/ui/` | The reusable pieces (below). Each has its own styles inside. |
 
 ## Colours
@@ -148,6 +149,41 @@ The "Test version" strip at the top of every page of a test build (decision 0009
 
 ### `Icon`
 Small line icons drawn for this project, listed in `icons.ts` (needs `SvgSprite` on the page). Always next to words, so they are hidden from screen readers.
+
+### Listing notes in three groups (decision 0066 item 5; owner Q275 (a), 2026-12-11)
+
+Colour goes only on notes that change what a person must do or whether they can go. Every group also has its own heading words, heading icon, edge and per-note icon, so colour is never the only sign.
+
+| Group | Notes | Box on the listing page | Pill on a card |
+|---|---|---|---|
+| Before you go (amber) | Orientation first, Training required, Background checks required (and the application lines) | solid edge, thick start bar, `steps` icon | square corners, thick start edge |
+| Who can come (blue) | Ages N and up, Good for groups, Spanish spoken here, No training needed | plain solid edge, `welcome` icon | round, plain edge |
+| Please note (pale coral) | Volunteer time note, Organized by a business, address not listed | dashed edge, thick solid start bar, `info` icon | dashed (pages only) |
+
+The sensitive-listing note is not a group; it keeps its plain look with the shield icon.
+
+| Token | Light | Ratio | Dark | Ratio |
+|---|---|---|---|---|
+| `--note-before-bg` | `#fdf1d2` | ink 14.6:1, muted 6.7:1 | `#3a2e10` | text 11.8:1, muted 7.5:1 |
+| `--note-before-edge` | `#8a5a00` | 5.3:1 on its bg, 5.7:1 on paper | `#e9b949` | 7.3:1 / 9.8:1 |
+| `--note-before-on-band` | `#f2c14e` | 8.6:1 on band | `#f2c14e` | 7.2:1 |
+| `--note-who-bg` | `#e4ecf7` | ink 13.8:1, muted 6.3:1 | `#1a2c49` | 12.5:1, muted 7.9:1 |
+| `--note-who-edge` | `#1f4e8c` | 7.0:1 / 7.9:1 | `#8ab4f0` | 6.6:1 / 8.4:1 |
+| `--note-who-on-band` | `#8ab4f0` | 6.8:1 | `#a9c8f3` | 7.1:1 |
+| `--note-check-bg` | `#fdece6` | ink 14.3:1, muted 6.6:1 | `#3a2420` | 12.9:1, muted 8.1:1 |
+| `--note-check-edge` | `#a8432b` | 5.2:1 / 5.7:1 | `#f0937a` | 6.3:1 / 7.8:1 |
+| `--note-check-on-band` | `#f08a6c` | 5.9:1 | `#f08a6c` | 4.9:1 |
+
+The edge colour also colours each group's heading words, icons and the application asterisks, so it passes 4.5:1 as text. Pills on the card band keep white words (14.5:1 light, 12.1:1 dark); the group colour is the edge and icon.
+
+Components: `NoteGroup` (one box: `group`, `heading`, `level`), `NoteItem` (one note: `icon`, `label`, optional `hint`, `needs`, `lang`), `Pill kind="before" | "who" | "check"`. `ListingCard` takes `notes` (pills after how to join) and `seriesLine`.
+
+New icons: `steps`, `orientation`, `idcheck`, `age`, `welcome`, `repeat`, `pins`, `chevron`.
+
+### Series card and closed-until-tapped lists (decision 0066 item 3; owner Q275 (a))
+
+- `Disclosure`: a native `<details>`, closed at first. The summary is underlined link-coloured words with a chevron that turns when open; at least 48 px tall. `attached` tucks it under a card (the card needs `position: relative; z-index: 1`).
+- `styles/date-rows.css`: `.date-rows` (the `<ol>`), `.date-row`, `.date-row__link`, `.date-row__when` (underlined when a link), `.date-row__where` (pin icon), `.date-row__status`, `.date-row--current` (thick start bar plus "(this date)" in words), and `.series-line` ("9 dates, 8 places" with the `repeat` icon on the band).
 
 ## Header logo (owner's pick A4, 2026-11-10)
 

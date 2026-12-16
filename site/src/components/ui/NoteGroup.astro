@@ -1,0 +1,80 @@
+---
+/**
+ * One group of listing notes on a listing page (decision 0066 item 5;
+ * owner Q275 (a); PROJECT.md 4, 5). Three groups, in this order:
+ *   before  "Before you go"  amber, solid edge with a thick start bar
+ *   who     "Who can come"   blue, plain solid edge
+ *   check   "Please note"    pale coral, dashed edge with a thick start bar
+ * Colour is never the only sign: each group has its heading words, its own
+ * heading icon, its own edge, and each note its own icon (NoteItem).
+ * Show a group only when it has at least one note.
+ * The sensitive-listing note is NOT a group: it keeps its own plain look.
+ *
+ * <NoteGroup group="before" heading={t("notes.before.heading")}>
+ *   <NoteItem icon="orientation" label={t("listing.orientation_first")} hint={t("listing.orientation_hint")} />
+ * </NoteGroup>
+ */
+import Icon from "./Icon.astro";
+import type { IconName } from "./icons";
+
+interface Props {
+  group: "before" | "who" | "check";
+  heading: string;
+  /** Heading level on the page. Default 2. */
+  level?: 2 | 3 | 4;
+  /** Override the heading icon. */
+  icon?: IconName;
+  class?: string;
+}
+
+const { group, heading, level = 2, icon, class: className } = Astro.props;
+const headingIcons: Record<Props["group"], IconName> = { before: "steps", who: "welcome", check: "info" };
+const Heading = `h${level}` as "h2" | "h3" | "h4";
+---
+
+<section class:list={["note-group", `note-group--${group}`, className]} data-note-group={group}>
+  <Heading class="note-group__heading"><Icon name={icon ?? headingIcons[group]} size={1.375} />{heading}</Heading>
+  <ul class="note-group__list" role="list">
+    <slot />
+  </ul>
+</section>
+
+<style>
+  .note-group {
+    margin-block: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border) solid var(--g-edge);
+    border-radius: var(--radius-sm);
+    background: var(--g-bg);
+    color: var(--color-ink);
+  }
+  .note-group--before {
+    --g-bg: var(--note-before-bg);
+    --g-edge: var(--note-before-edge);
+    border-inline-start-width: 6px;
+  }
+  .note-group--who {
+    --g-bg: var(--note-who-bg);
+    --g-edge: var(--note-who-edge);
+  }
+  .note-group--check {
+    --g-bg: var(--note-check-bg);
+    --g-edge: var(--note-check-edge);
+    border-style: dashed;
+    border-inline-start: 6px solid var(--g-edge);
+  }
+  .note-group__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-body);
+    font-weight: var(--weight-heavy);
+    color: var(--g-edge);
+  }
+  .note-group__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

@@ -22,17 +22,19 @@ import CardLogLink from "../../../components/CardLogLink.astro";
 import CardFavorite from "../../../components/CardFavorite.astro";
 import WishForm from "../../../components/WishForm.astro";
 import MapView from "../../../components/MapView.astro";
+import SeriesDates from "../../../components/SeriesDates.astro";
+import { seriesByListing, seriesCardWords, seriesRows } from "../../../lib/series.ts";
 import { mapAttrs } from "../../../lib/map-build.ts";
 import { TEAMS_FILTERS_KEY } from "../../../scripts/device.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
-import { cardSearchText, joinLabel, placeSpoken, placeText, requirementFacts, whenText } from "../../../lib/words.ts";
+import { cardNotes, cardSearchText, joinLabel, placeSpoken, placeText, whenText } from "../../../lib/words.ts";
 import { listingText, shownListing } from "../../../i18n/listing-text.ts";
 import type { Opportunity, PreparedListing } from "../../../lib/types.ts";
 
 export const getStaticPaths = languagePaths;
 
 const { lang } = Astro.params as { lang: string };
-const { i18n, listings, opportunities, settings } = siteData();
+const { i18n, listings, opportunities, settings, builtAt } = siteData();
 const tr = translator(lang);
 const t = tr.t;
 const alternates = Object.fromEntries(i18n.languages.map((code) => [code, paths.teams(code)]));
@@ -42,6 +44,10 @@ const arranged = opportunities.filter((o) => o.team_required);
 // Any arranged card shown here as a machine translation, linking straight to the organization (decision 0036).
 const anyTranslatedOut = arranged.some((o) => shownListing(o, lang).translated);
 const items = [...dated, ...arranged];
+// One card per recurring series, as on the home page (decision 0066 item 3; owner Q275).
+const series = seriesByListing(dated);
+const firstOfSeries = (id: string) => series.get(id)?.members[0].id === id;
+const cardsAtFirst = items.filter((e) => !series.has(e.id) || firstOfSeries(e.id)).length;
 const any = items.length > 0;
 
 type Fact = { template: string; name: string; value: string; lang?: string };
@@ -49,8 +55,6 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
   const out: Fact[] = [];
   if (o.team_size) out.push({ template: t("teams.size"), name: "size", value: o.team_size, lang: o.listing_language });
   if (o.team_task) out.push({ template: t("teams.task"), name: "task", value: listingText(o, "team_task", lang)!.text, lang: listingText(o, "team_task", lang)!.lang });
-  if (o.min_age !== null) out.push({ template: t("listing.min_age"), name: "age", value: tr.formatNumber(o.min_age) });
-  out.push(...requirementFacts(tr, o));
   if ("commitment" in o && o.commitment) {
     out.push({ template: t("flexible.commitment"), name: "commitment", value: listingText(o, "commitment", lang)!.text, lang: listingText(o, "commitment", lang)!.lang });
   }
@@ -86,7 +90,7 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
               data-count-one={t("teams.count.one")}
               data-count-other={t("teams.count.other")}
             >
-              {tr.plural("teams.count", items.length)}
+              {tr.plural("teams.count", cardsAtFirst)}
             </p>
               <MapSwitch lang={lang} />
             </div>
@@ -107,9 +111,14 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
             <WishForm lang={lang} />
           </div>
           <ul id="listing-list" class="stack listing-list">
-            {dated.map((e) => (
+            {dated.map((e) => {
+              const group = series.get(e.id);
+              const words = group ? seriesCardWords(tr, e, group.members, settings) : null;
+              return (
               <li
                 data-id={e.id}
+                data-series={group?.series}
+                hidden={group ? !firstOfSeries(e.id) : undefined}
                 data-search={cardSearchText(tr, e, settings)}
                 data-section={e.section ?? ""}
                 data-cause={e.cause ?? ""}
@@ -128,10 +137,12 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
                   translatedLabel={shownListing(e, lang).translated ? t("listing.translated_automatically") : undefined}
                   org={e.org_name}
                   hostedBy={t("listing.hosted_by")}
-                  when={whenText(tr, e)}
+                  when={words?.when ?? whenText(tr, e)}
                   datetime={e.start}
-                  place={placeText(tr, e, settings)}
-                  placeSpoken={placeSpoken(tr, e, settings)}
+                  place={words?.place ?? placeText(tr, e, settings)}
+                  placeSpoken={words ? words.placeSpoken : placeSpoken(tr, e, settings)}
+                  seriesLine={words?.seriesLine}
+                  notes={cardNotes(tr, e)}
                   teamLabel={t("teams.tag")}
                   facts={teamFacts(e)}
                   cause={e.cause}
@@ -139,10 +150,21 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
                   joinLabel={joinLabel(tr, e)}
                   headingLevel={2}
                 />
+                {group && firstOfSeries(e.id) && (
+                  <SeriesDates
+                    lang={lang}
+                    series={group.series}
+                    rows={seriesRows(tr, group.members, settings, builtAt)}
+                    title={shownListing(e, lang).title.text}
+                    titleLang={shownListing(e, lang).title.lang}
+                    attached
+                  />
+                )}
                 <MapCardLines lang={lang} item={e} />
                 <CardFavorite lang={lang} item={e} />
               </li>
-            ))}
+              );
+            })}
             {arranged.map((o) => (
               <li
                 data-id={o.id}
@@ -170,6 +192,7 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
                   teamLabel={t("teams.tag")}
                   flexibleLabel={t("flexible.tag")}
                   facts={teamFacts(o)}
+                  notes={cardNotes(tr, o)}
                   cause={o.cause}
                   joinMethod={o.join_method}
                   joinLabel={t(`filters.join.${o.join_method}`)}

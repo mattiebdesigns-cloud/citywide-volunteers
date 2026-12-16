@@ -7,10 +7,14 @@
  */
 import SharePanel from "../../../components/SharePanel.astro";
 import Base from "../../../layouts/Base.astro";
-import BusinessLedNote from "../../../components/ui/BusinessLedNote.astro";
 import Button from "../../../components/ui/Button.astro";
 import CauseArt from "../../../components/ui/CauseArt.astro";
+import Icon from "../../../components/ui/Icon.astro";
 import IconButton from "../../../components/ui/IconButton.astro";
+import NoteGroup from "../../../components/ui/NoteGroup.astro";
+import NoteItem from "../../../components/ui/NoteItem.astro";
+import SeriesDates from "../../../components/SeriesDates.astro";
+import { seriesByListing, seriesCounts, seriesHeading, seriesRows } from "../../../lib/series.ts";
 import Pill from "../../../components/ui/Pill.astro";
 import SpotsBadge from "../../../components/ui/SpotsBadge.astro";
 import { buildIcs, googleCalendarUrl, linkText, outlookWebUrl } from "../../../lib/ics.ts";
@@ -24,7 +28,7 @@ import ListingTips from "../../../components/ListingTips.astro";
 import { publicNotes, timeNoteFor, tipsFor } from "../../../lib/public-notes.ts";
 import { paths, siteData, translator } from "../../../lib/site.ts";
 import type { PreparedListing } from "../../../lib/types.ts";
-import { joinLabel, placeText, splitAround, spotsLabel, timeText, typeLabel, whenText, whereLines } from "../../../lib/words.ts";
+import { joinLabel, pageNotes, placeText, splitAround, spotsLabel, timeText, typeLabel, whenText, whereLines } from "../../../lib/words.ts";
 import { shownListing } from "../../../i18n/listing-text.ts";
 
 export function getStaticPaths() {
@@ -34,7 +38,7 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params as { lang: string };
 const { e } = Astro.props as { e: PreparedListing };
-const { i18n, settings, builtAt, siteUrl } = siteData();
+const { i18n, settings, builtAt, siteUrl, listings } = siteData();
 const tr = translator(lang);
 const t = tr.t;
 const alternates = Object.fromEntries(i18n.languages.map((code) => [code, paths.listing(code, e.id)]));
@@ -65,16 +69,14 @@ const host = tr.listName("host_types", e.host_type);
 const faith = tr.listName("faith_traditions", e.faith_tradition);
 const activities = (e.activity ?? []).map((id) => tr.listName("activities", id)).filter(Boolean);
 
-// Short facts, shown only when the organization's page says them.
-const facts: string[] = [];
-if (e.min_age !== null) facts.push(t("listing.min_age", { age: tr.formatNumber(e.min_age) }));
-if (e.training_required === true) facts.push(t("listing.training_required"));
-if (e.training_required === false) facts.push(t("listing.no_training"));
-if (e.clearances_required === true) facts.push(t("listing.clearances_required"));
-// A listing that needs a Volunteer Team never also says "Good for groups" (owner, 2026-11-08).
-if (e.group_friendly === true && !e.team_required) facts.push(t("listing.group_friendly"));
-if (e.spanish_spoken === true) facts.push(t("listing.spanish_spoken"));
-if (e.recurring) facts.push(t("listing.recurring"));
+// Listing notes in three colour groups (decision 0066 item 5; owner Q275.1 (a)), shown only
+// when the organization's page says them: Before you go, Who can come, Please note.
+const groups = pageNotes(tr, e);
+const business = e.host_type === "business-led" ? tr.listName("host_types", "business-led") : "";
+// Every date of this listing's series (decision 0066 item 3): "This shift has 9 dates at 8 places".
+// It replaces the "Repeats on a schedule" tag; a repeating listing with one date left keeps the tag.
+const series = seriesByListing(listings).get(e.id);
+const showRecurringTag = e.recurring && !series;
 
 const pageUrl = (siteUrl || "") + paths.listing(lang, e.id);
 // Calendar entries: the same plain title and reminder words on every listing,
@@ -164,13 +166,6 @@ const reportHref =
             <time datetime={e.start}>{tr.formatDate(e.start)}</time>
             <br />
             {timeText(tr, e)}
-            {/* Volunteer time note (decision 0062): beside the host's time, never on a sensitive listing. */}
-            {timeNote && (
-              <>
-                <br />
-                <span class="listing__time-note" data-time-note>{t("listing.time_note", { time: tr.formatTime(timeNote) })}</span>
-              </>
-            )}
             {e.endsNextDay && (
               <>
                 <br />
@@ -183,12 +178,6 @@ const reportHref =
           <dt>{t("listing.where")}</dt>
           <dd>
             {where.map((line, i) => (i === 0 ? line : [<br />, line]))}
-            {!e.address && (
-              <>
-                {where.length > 0 && <br />}
-                <span class="muted">{t("listing.address_missing")}</span>
-              </>
-            )}
           </dd>
         </div>
         <div>
@@ -249,20 +238,60 @@ const reportHref =
       </dl>
 
       {
-        facts.length > 0 && (
-          <ul class="listing__tags">
-            {facts.map((f) => (
-              <li>
-                <Pill label={f} />
-              </li>
+        groups.before.length > 0 && (
+          <NoteGroup group="before" heading={t("notes.before.heading")}>
+            {groups.before.map((n) => (
+              <NoteItem icon={n.icon} label={n.label} needs={n.needs} />
             ))}
+          </NoteGroup>
+        )
+      }
+      {
+        groups.who.length > 0 && (
+          <NoteGroup group="who" heading={t("notes.who.heading")}>
+            {groups.who.map((n) => (
+              <NoteItem icon={n.icon} label={n.label} />
+            ))}
+          </NoteGroup>
+        )
+      }
+      {
+        (timeNote || !e.address || business) && (
+          <NoteGroup group="check" heading={t("notes.check.heading")}>
+            {/* Volunteer time note (decision 0062): never on a sensitive listing (timeNoteFor). */}
+            {timeNote && <NoteItem icon="clock" label={t("listing.time_note", { time: tr.formatTime(timeNote) })} class="listing__time-note" />}
+            {!e.address && <NoteItem icon="pin" label={t("listing.address_missing")} />}
+            {business && <NoteItem icon="business" label={business} hint={t("listing.business_led_note")} />}
+          </NoteGroup>
+        )
+      }
+
+      {
+        showRecurringTag && (
+          <ul class="listing__tags">
+            <li>
+              <Pill label={t("listing.recurring")} />
+            </li>
           </ul>
         )
       }
 
       {
-        e.host_type === "business-led" && (
-          <BusinessLedNote heading={tr.listName("host_types", "business-led")} text={t("listing.business_led_note")} />
+        series && (
+          <section class="listing__series" aria-labelledby="series-heading" data-series={series.series}>
+            <h2 id="series-heading" class="listing__series-heading">
+              <Icon name="repeat" />
+              <span>{seriesHeading(tr, seriesCounts(series.members))}</span>
+            </h2>
+            <SeriesDates
+              lang={lang}
+              series={series.series}
+              rows={seriesRows(tr, series.members, settings, builtAt)}
+              title={shown.title.text}
+              titleLang={shown.title.lang}
+              current={e.id}
+            />
+          </section>
         )
       }
 
@@ -361,6 +390,13 @@ const reportHref =
     gap: var(--space-2);
     padding: 0;
     list-style: none;
+  }
+  .listing__series-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-body);
   }
   .listing__pills {
     display: flex;

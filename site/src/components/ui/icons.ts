@@ -31,7 +31,15 @@ export type IconName =
   | "mail"
   | "link"
   | "camera"
-  | "menu";
+  | "menu"
+  | "steps"
+  | "orientation"
+  | "idcheck"
+  | "age"
+  | "welcome"
+  | "repeat"
+  | "pins"
+  | "chevron";
 
 // Stroked with currentColor, so an icon takes the colour of the text next to it.
 export const paths: Record<IconName, string> = {
@@ -71,4 +79,21 @@ export const paths: Record<IconName, string> = {
   camera: '<rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M8.5 7 10 4.5h4L15.5 7"/><circle cx="12" cy="13.2" r="3.4"/>',
   // Three lines: the header's Menu button (owner, 2026-11-29). Always next to the word "Menu".
   menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+  // Listing notes in groups (decision 0066 item 5). Each sits next to words.
+  // "Before you go" heading: a list with check marks.
+  steps: '<path d="m4 6.5 1.5 1.5L8.5 5"/><path d="M11 6.5h9"/><path d="m4 12.5 1.5 1.5 3-3"/><path d="M11 12.5h9"/><path d="M4.5 18.5h4"/><path d="M11 18.5h9"/>',
+  // "Orientation first": a signpost.
+  orientation: '<path d="M12 21V3"/><path d="M12 5h6.5l2 2.2-2 2.3H12"/><path d="M12 11.5H5.5l-2 2.2 2 2.3H12"/>',
+  // Background checks: an ID card with a check mark.
+  idcheck: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="8.5" cy="10.5" r="2"/><path d="M5.5 16c.6-1.4 1.7-2.1 3-2.1s2.4.7 3 2.1"/><path d="m14 12 1.8 1.8L19 10.5"/>',
+  // Minimum age: a person with a plus.
+  age: '<circle cx="9" cy="7.5" r="3"/><path d="M3.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5"/><path d="M18.5 8v6M15.5 11h6"/>',
+  // "Who can come" heading: an open door with a person.
+  welcome: '<path d="M4 20.5V4.5h9v16"/><path d="M2.5 20.5h19"/><circle cx="17" cy="8.5" r="1.8"/><path d="M14.5 20.5v-4.5l2.5-3 2.5 3v4.5"/>',
+  // A repeating shift (series card, decision 0066 item 3): two arrows going round.
+  repeat: '<path d="M4.5 10a7.5 7.5 0 0 1 13-4.2L19.5 8"/><path d="M19.5 3.5V8H15"/><path d="M19.5 14a7.5 7.5 0 0 1-13 4.2L4.5 16"/><path d="M4.5 20.5V16H9"/>',
+  // Several places: two pins.
+  pins: '<path d="M8 19s-4.5-4.2-4.5-7.7a4.5 4.5 0 0 1 9 0C12.5 14.8 8 19 8 19Z"/><circle cx="8" cy="11.3" r="1.5"/><path d="M14.5 6.3a4.5 4.5 0 0 1 6 4.2c0 3.5-4.5 7.7-4.5 7.7"/>',
+  // Open/close lists (Disclosure.astro): points down when closed, turns up when open.
+  chevron: '<path d="m6 9 6 6 6-6"/>',
 };

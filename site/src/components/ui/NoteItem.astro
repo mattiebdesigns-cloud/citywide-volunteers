@@ -1,0 +1,91 @@
+---
+/**
+ * One note inside a <NoteGroup> (decision 0066 item 5). Its icon takes the
+ * group's colour; the words stay in the body colour.
+ *
+ * <NoteItem icon="age" label={t("listing.min_age", { age })} />
+ * <NoteItem icon="clock" label={timeNote} hint={...} lang={noteLang} />
+ *
+ * An application listing lists what it involves under its first line
+ * (owner, 2026-11-18): a real list, each line starting with an asterisk
+ * drawn in the group colour and hidden from screen readers.
+ * <NoteItem icon="apply" label={t("filters.join.application")}
+ *   needs={[t("listing.requires_application"), t("listing.requires_clearances")]} />
+ */
+import Icon from "./Icon.astro";
+import type { IconName } from "./icons";
+
+interface Props {
+  icon: IconName;
+  label: string;
+  /** A second, quieter line under the label. */
+  hint?: string;
+  /** Lines listed under the label, each with an asterisk. */
+  needs?: string[];
+  /** Language of label and hint, when it differs from the page (organization's own words). */
+  lang?: string;
+  class?: string;
+}
+
+const { icon, label, hint, needs, lang, class: className } = Astro.props;
+---
+
+<li class:list={["note-item", className]}>
+  <Icon name={icon} />
+  <div class="note-item__text" lang={lang}>
+    <span class="note-item__label">{label}</span>
+    {hint && <span class="note-item__hint">{hint}</span>}
+    {
+      needs && needs.length > 0 && (
+        <ul class="note-item__needs" role="list">
+          {needs.map((need) => (
+            <li>
+              <span class="note-item__star" aria-hidden="true">*</span>
+              {need}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <slot />
+  </div>
+</li>
+
+<style>
+  .note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-block: var(--space-2);
+  }
+  .note-item > :global(.icon) {
+    margin-top: 0.15em;
+    color: var(--g-edge, currentColor);
+  }
+  .note-item__text {
+    min-width: 0;
+  }
+  .note-item__label {
+    font-weight: var(--weight-strong);
+  }
+  .note-item__hint {
+    display: block;
+    color: var(--color-ink-muted);
+    font-size: var(--text-min);
+  }
+  .note-item__needs {
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .note-item__needs li {
+    display: flex;
+    gap: var(--space-2);
+    margin-block: var(--space-1);
+  }
+  .note-item__star {
+    flex: none;
+    color: var(--g-edge, currentColor);
+    font-weight: var(--weight-heavy);
+  }
+</style>

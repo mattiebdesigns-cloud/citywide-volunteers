@@ -245,20 +245,21 @@ test("built pages: tips closed by default only where published, escaped; time no
       assert.ok(r.includes(`>${enc(t.t("tips.summary"))}</summary>`), `${lang}: summary words`);
       assert.ok(r.includes(enc(t.t("tips.about"))), `${lang}: what a tip is and is not`);
       assert.match(r, /<span lang="en"[^>]*>Bring gloves\.<\/span>/);
-      const when = r.slice(r.indexOf(`<time datetime="${rec.start}"`), r.indexOf("</dd>", r.indexOf(`<time datetime="${rec.start}"`)));
+      // The time note sits in the "Please note" group (decision 0066 item 5; owner Q275.1 (a)).
+      const box = r.slice(r.indexOf('data-note-group="check"'), r.indexOf("</section>", r.indexOf('data-note-group="check"')));
       const at = t.formatTime(new Date(Date.parse(rec.start) + 30 * 60_000));
-      assert.ok(when.includes("data-time-note"), `${lang}: time note beside the time`);
-      assert.ok(when.includes(enc(t.t("listing.time_note", { time: at }))), `${lang}: note says ${at}`);
+      assert.ok(box.includes("listing__time-note"), `${lang}: time note in the Please note group`);
+      assert.ok(box.includes(enc(t.t("listing.time_note", { time: at }))), `${lang}: note says ${at}`);
       // Sensitive: its place tip shows (a tip names no one); its time note never does.
       const s = page(lang, sens.id);
       assert.ok(s.includes("Look for the red door."), `${lang}: sensitive listing's tip`);
-      assert.ok(!s.includes("data-time-note"), `${lang}: no time note on a sensitive listing`);
+      assert.ok(!s.includes("listing__time-note"), `${lang}: no time note on a sensitive listing`);
       // A tip is text, never markup.
       const x = page(lang, xss.id);
       assert.ok(x.includes("&lt;script&gt;alert(1)&lt;/script&gt;") && !x.includes("<script>alert(1)"), `${lang}: escaped`);
       // A note equal to the host's time, and a listing with nothing published: neither part.
       const p = page(lang, same.id);
-      assert.ok(!p.includes("data-time-note") && !p.includes("data-tips"), `${lang}: nothing for ${same.id}`);
+      assert.ok(!p.includes("listing__time-note") && !p.includes("data-tips"), `${lang}: nothing for ${same.id}`);
       assert.ok(!page(lang, "8c21e5d94f0a7b33").includes("data-tips"));
     }
 
@@ -266,14 +267,14 @@ test("built pages: tips closed by default only where published, escaped; time no
     mode = "fail";
     removeFolder(join(dir, "dist"));
     const out2 = await astroBuildAsync(dir, write(MY));
-    for (const f of htmlFiles(out2)) assert.doesNotMatch(readFileSync(f, "utf8"), /data-tips|data-time-note/, f);
+    for (const f of htmlFiles(out2)) assert.doesNotMatch(readFileSync(f, "utf8"), /data-tips|listing__time-note/, f);
 
     // Accounts off: nothing is read at all.
     hits = 0;
     removeFolder(join(dir, "dist"));
     const out3 = await astroBuildAsync(dir, write(""));
     assert.equal(hits, 0, "no request with accounts off");
-    for (const f of htmlFiles(out3)) assert.doesNotMatch(readFileSync(f, "utf8"), /data-tips|data-time-note/, f);
+    for (const f of htmlFiles(out3)) assert.doesNotMatch(readFileSync(f, "utf8"), /data-tips|listing__time-note/, f);
   } finally {
     server.close();
     removeFolder(dir);

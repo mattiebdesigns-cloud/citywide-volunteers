@@ -22,9 +22,11 @@ import CardLogLink from "../../components/CardLogLink.astro";
 import CardFavorite from "../../components/CardFavorite.astro";
 import WishForm from "../../components/WishForm.astro";
 import MapView from "../../components/MapView.astro";
+import SeriesDates from "../../components/SeriesDates.astro";
+import { seriesByListing, seriesCardWords, seriesRows } from "../../lib/series.ts";
 import { mapAttrs } from "../../lib/map-build.ts";
 import { languagePaths, paths, siteData, translator } from "../../lib/site.ts";
-import { cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, requirementFacts, spotsLabel, timeText, typeLabel, whenText } from "../../lib/words.ts";
+import { cardNotes, cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, spotsLabel, timeText, typeLabel, whenText } from "../../lib/words.ts";
 import { listingText, shownListing } from "../../i18n/listing-text.ts";
 
 export const getStaticPaths = languagePaths;
@@ -37,13 +39,18 @@ const t = tr.t;
 const anyTranslatedOut = opportunities.some((o) => shownListing(o, lang).translated);
 const alternates = Object.fromEntries(i18n.languages.map((code) => [code, paths.home(code)]));
 
-/** The same fact lines as on the Flexible and Teams pages. */
+// One card per recurring series (decision 0066 item 3; owner Q275): every date keeps its own
+// list item, so the filters can show the series at its next matching date; at first (and
+// without JavaScript) only the soonest date shows. The list of dates is built once.
+const series = seriesByListing(listings);
+const firstOfSeries = (id: string) => series.get(id)?.members[0].id === id;
+const cardsAtFirst = listings.filter((e) => !series.has(e.id) || firstOfSeries(e.id)).length;
+
+/** The same fact lines as on the Flexible and Teams pages; the age and requirements are note pills (owner Q275.2). */
 function flexibleFacts(o: (typeof opportunities)[number]) {
   const out: Array<{ template: string; name: string; value: string; lang?: string }> = [];
   if (o.team_required && o.team_size) out.push({ template: t("teams.size"), name: "size", value: o.team_size, lang: o.listing_language });
   if (o.team_required && o.team_task) out.push({ template: t("teams.task"), name: "task", value: listingText(o, "team_task", lang)!.text, lang: listingText(o, "team_task", lang)!.lang });
-  if (o.min_age !== null) out.push({ template: t("listing.min_age"), name: "age", value: tr.formatNumber(o.min_age) });
-  out.push(...requirementFacts(tr, o));
   if (o.commitment) out.push({ template: t("flexible.commitment"), name: "commitment", value: listingText(o, "commitment", lang)!.text, lang: listingText(o, "commitment", lang)!.lang });
   return out;
 }
@@ -69,7 +76,7 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
         data-count-teams-one={t("teams.count.one")}
         data-count-teams-other={t("teams.count.other")}
       >
-        {tr.plural("results.count", listings.length)}
+        {tr.plural("results.count", cardsAtFirst)}
       </p>
       <MapSwitch lang={lang} />
       </div>
@@ -102,9 +109,14 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
 
     <ul id="listing-list" class="stack listing-list">
       {
-        listings.map((e) => (
+        listings.map((e) => {
+          const group = series.get(e.id);
+          const words = group ? seriesCardWords(tr, e, group.members, settings) : null;
+          return (
           <li
             data-id={e.id}
+            data-series={group?.series}
+            hidden={group ? !firstOfSeries(e.id) : undefined}
             data-date={e.localDate}
             data-weekday={e.weekday}
             data-time={e.timeOfDay}
@@ -132,10 +144,12 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
               translatedLabel={shownListing(e, lang).translated ? t("listing.translated_automatically") : undefined}
               org={e.org_name}
               hostedBy={t("listing.hosted_by")}
-              when={whenText(tr, e)}
+              when={words?.when ?? whenText(tr, e)}
               datetime={e.start}
-              place={placeText(tr, e, settings)}
-              placeSpoken={placeSpoken(tr, e, settings)}
+              place={words?.place ?? placeText(tr, e, settings)}
+              placeSpoken={words ? words.placeSpoken : placeSpoken(tr, e, settings)}
+              seriesLine={words?.seriesLine}
+              notes={cardNotes(tr, e)}
               cause={e.cause}
               joinMethod={e.join_method}
               joinLabel={joinLabel(tr, e)}
@@ -149,10 +163,21 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
               shareUrl={paths.listing(lang, e.id)}
               headingLevel={2}
             />
+            {group && firstOfSeries(e.id) && (
+              <SeriesDates
+                lang={lang}
+                series={group.series}
+                rows={seriesRows(tr, group.members, settings, builtAt)}
+                title={shownListing(e, lang).title.text}
+                titleLang={shownListing(e, lang).title.lang}
+                attached
+              />
+            )}
             <MapCardLines lang={lang} item={e} />
             <CardFavorite lang={lang} item={e} />
           </li>
-        ))
+          );
+        })
       }
       {
         opportunities.map((o) => (
@@ -190,6 +215,7 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
               flexibleLabel={t("flexible.tag")}
               teamLabel={o.team_required ? t("teams.tag") : undefined}
               facts={flexibleFacts(o)}
+              notes={cardNotes(tr, o)}
               cause={o.cause}
               joinMethod={o.join_method}
               joinLabel={t(`filters.join.${o.join_method}`)}

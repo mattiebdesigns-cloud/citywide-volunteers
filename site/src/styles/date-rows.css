@@ -1,0 +1,83 @@
+/*
+ * Rows of dates for a repeating shift (decision 0066 item 3; PROJECT.md 2, 5).
+ * Used in the series card's open/close list (<Disclosure>) and on a listing
+ * page under "This shift has 9 dates at 8 places". Each row is one link to
+ * that date's own listing page. Phone first; tokens only. See docs/design.md.
+ *
+ * <ol class="date-rows">
+ *   <li class="date-row [date-row--current]">
+ *     <a class="date-row__link" href="...">
+ *       <span class="date-row__when">Sat, Nov 21, 9 AM to 12 PM</span>
+ *       <span class="date-row__where"><Icon name="pin" /> Kensington</span>
+ *       <span class="date-row__status">6 spots left</span>   (only when known)
+ *     </a>
+ *   </li>
+ * </ol>
+ * The current date (listing page) is a plain <div class="date-row__link">
+ * with "(this date)" in words, not a link.
+ */
+
+.date-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.date-row {
+  border-top: 1px solid var(--color-line-soft);
+}
+.date-row__link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-3);
+  align-items: center;
+  min-height: var(--tap);
+  padding-block: var(--space-2);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.date-row__when {
+  grid-column: 1;
+  font-weight: var(--weight-strong);
+}
+/* The link words are underlined, so they never rely on colour alone. */
+a.date-row__link .date-row__when {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+a.date-row__link:hover .date-row__when {
+  color: var(--color-primary-hover);
+  text-decoration-thickness: 0.14em;
+}
+.date-row__where {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-ink-muted);
+  font-size: var(--text-min);
+}
+.date-row__status {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: var(--text-min);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+/* The date the person is on: a thick start bar, plus "(this date)" in words. */
+.date-row--current .date-row__link {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 4px solid var(--color-primary);
+}
+
+/* The "9 dates, 8 places" line on a card's dark band, with the repeat icon. */
+.series-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  color: var(--color-on-band);
+  font-size: var(--text-min);
+  font-weight: var(--weight-heavy);
+}

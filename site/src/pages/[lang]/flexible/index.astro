@@ -22,7 +22,7 @@ import WishForm from "../../../components/WishForm.astro";
 import MapView from "../../../components/MapView.astro";
 import { mapAttrs } from "../../../lib/map-build.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
-import { cardSearchText, placeSpoken, placeText, requirementFacts, type CardFact } from "../../../lib/words.ts";
+import { cardNotes, cardSearchText, placeSpoken, placeText, type CardFact } from "../../../lib/words.ts";
 import { listingText, shownListing } from "../../../i18n/listing-text.ts";
 
 export const getStaticPaths = languagePaths;
@@ -37,8 +37,6 @@ const any = opportunities.length > 0;
 
 function facts(o: (typeof opportunities)[number]) {
   const out: CardFact[] = [];
-  if (o.min_age !== null) out.push({ template: t("listing.min_age"), name: "age", value: tr.formatNumber(o.min_age) });
-  out.push(...requirementFacts(tr, o));
   if (o.commitment) {
     out.push({ template: t("flexible.commitment"), name: "commitment", value: listingText(o, "commitment", lang)!.text, lang: listingText(o, "commitment", lang)!.lang });
   }
@@ -117,6 +115,7 @@ function facts(o: (typeof opportunities)[number]) {
                   placeSpoken={placeSpoken(tr, o, settings)}
                   flexibleLabel={t("flexible.tag")}
                   facts={facts(o)}
+                  notes={cardNotes(tr, o)}
                   cause={o.cause}
                   joinMethod={o.join_method}
                   joinLabel={t(`filters.join.${o.join_method}`)}

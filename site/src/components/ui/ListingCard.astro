@@ -30,6 +30,7 @@ import Icon from "./Icon.astro";
 import IconButton from "./IconButton.astro";
 import Pill from "./Pill.astro";
 import SpotsBadge from "./SpotsBadge.astro";
+import type { IconName } from "./icons";
 import { splitAround } from "../../lib/words.ts";
 
 interface Props {
@@ -78,6 +79,13 @@ interface Props {
    * organization's own wording.
    */
   facts?: Array<{ template: string; name: string; value: string; lang?: string }>;
+  /**
+   * "Before you go" notes and the minimum age, shown as pills right after
+   * how to join (decision 0066 item 5; owner Q275 (a)). Already translated.
+   */
+  notes?: Array<{ kind: "before" | "who"; icon: IconName; label: string }>;
+  /** A repeating shift's "9 dates, 8 places" line, after the place and fact lines (decision 0066 item 3). */
+  seriesLine?: string;
   /** The title links to the organization's own page, not ours. */
   external?: boolean;
   /** Id of a paragraph on the page that screen readers read after the title link, e.g. "sign-up happens on the organization's website". */
@@ -112,6 +120,8 @@ const {
   flexibleLabel,
   teamLabel,
   facts = [],
+  notes = [],
+  seriesLine,
   external = false,
   describedBy,
   cause,
@@ -193,10 +203,19 @@ const titleTail = external ? title.slice(titleHead.length) : "";
         </p>
       ))
     }
+    {
+      seriesLine && (
+        <p class="card__line series-line">
+          <Icon name="repeat" />
+          <span>{seriesLine}</span>
+        </p>
+      )
+    }
     <div class="card__pills">
       {flexibleLabel && <Pill kind="tag" icon="calendar" label={flexibleLabel} tone="on-band" />}
       {teamLabel && <Pill kind="tag" icon="team" label={teamLabel} tone="on-band" />}
       <Pill kind="join" value={joinMethod} label={joinLabel} tone="on-band" />
+      {notes.map((n) => <Pill kind={n.kind} icon={n.icon} label={n.label} tone="on-band" />)}
       {type && typeLabel && <Pill kind="type" value={type} label={typeLabel} tone="on-band" />}
       {businessLabel && <Pill kind="business" label={businessLabel} tone="on-band" />}
     </div>
@@ -309,6 +328,13 @@ const titleTail = external ? title.slice(titleHead.length) : "";
     margin: 0 0 var(--space-1);
     color: var(--color-on-band-muted);
     font-size: var(--text-min);
+  }
+  /* A repeating shift's "9 dates, 8 places": white and heavy, so it reads as a fact about the card. */
+  .series-line {
+    align-items: center;
+    margin-top: var(--space-2);
+    color: var(--color-on-band);
+    font-weight: var(--weight-heavy);
   }
   /* Long organization names and fact lines wrap; nothing is cut off. */
   .card__host,

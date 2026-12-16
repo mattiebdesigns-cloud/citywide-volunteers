@@ -198,6 +198,9 @@
     "business_led_note": "Una empresa organizó esta jornada de voluntariado. La empresa puede presentar el trabajo que usted haga, y sus resultados, como logros propios.",
     "spanish_spoken": "Se habla español",
     "recurring": "Se repite con regularidad",
+    "requires_application": "Requiere formulario de solicitud",
+    "requires_clearances": "Requiere verificación de antecedentes",
+    "requires_training": "Requiere capacitación",
     "original_language": "Se muestra en el idioma que usó la organización.",
     "original_text": "Texto original:",
     "original_title": "Título: {title}",
@@ -898,5 +901,21 @@
       "empty": "Describa un turno, o elija una opción en al menos un menú.",
       "failed": "Algo salió mal y sus respuestas no se enviaron. Inténtelo de nuevo más tarde."
     }
+  },
+  "notes": {
+    "before": {"heading": "Antes de ir"},
+    "who": {"heading": "Quién puede venir"},
+    "check": {"heading": "Tenga en cuenta"}
+  },
+  "series": {
+    "dates": {"one": "{count} fecha", "other": "{count} fechas"},
+    "places": {"one": "{count} lugar", "other": "{count} lugares"},
+    "summary": "{dates}, {places}",
+    "next": "Próxima: {when}",
+    "next_place": "Próximo lugar: {place}",
+    "see_all": "Ver las {count} fechas y lugares",
+    "see_all_spoken": "Ver las {count} fechas y lugares de {title}",
+    "heading": "Este turno tiene {dates} en {places}",
+    "this_date": "(esta fecha)"
   }
 }

@@ -11,6 +11,7 @@ import {
 import { FLEXIBLE_FILTERS_KEY, readFilters, writeFilters } from "./device.ts";
 import { searchMatches } from "../lib/search.ts";
 import { setupSearch } from "./search.ts";
+import { foldList } from "./series.ts";
 
 const panel = document.getElementById("filter-panel");
 const toggle = document.getElementById("filters-toggle") as HTMLButtonElement | null;
@@ -20,7 +21,8 @@ const noneEl = document.getElementById("results-none");
 
 if (panel && toggle && list && countEl) {
   const storageKey = panel.dataset.storageKey || FLEXIBLE_FILTERS_KEY;
-  const cards = [...list.querySelectorAll<HTMLElement>("li[data-id]")].map((li): [HTMLElement, FlexibleFacts] => [
+  const items = [...list.querySelectorAll<HTMLElement>("li[data-id]")];
+  const cards = items.map((li): [HTMLElement, FlexibleFacts] => [
     li,
     { section: li.dataset.section ?? "", cause: li.dataset.cause ?? "", join: li.dataset.join ?? "", date: li.dataset.date ?? "", group: li.dataset.group ?? "" },
   ]);
@@ -56,13 +58,15 @@ if (panel && toggle && list && countEl) {
     let shown = 0;
     const query = search?.query() ?? "";
     const now = Date.now();
-    for (const [li, facts] of cards) {
+    const passed = cards.map(([li, facts]) => {
       // A dated shift that ended after the page was built is hidden, as on the home page.
       const over = Number(li.dataset.overAt ?? Infinity) < now;
-      const visible = !over && flexibleMatches(facts, state) && searchMatches(li.dataset.search ?? "", query);
-      li.hidden = !visible;
-      if (visible) shown += 1;
-    }
+      return !over && flexibleMatches(facts, state) && searchMatches(li.dataset.search ?? "", query);
+    });
+    // A series shows as one card, at its next date that passed (decision 0066 item 3).
+    // While the map is on every date stays its own card, so each place keeps its pin.
+    const mapOn = document.querySelector<HTMLElement>("[data-map-root]")?.dataset.mapOn === "true";
+    for (const visible of foldList(items, passed, mapOn)) if (visible) shown += 1;
     countEl!.textContent = plural(countEl!, shown);
     if (noneEl) {
       noneEl.hidden = shown > 0;

@@ -1,0 +1,91 @@
+---
+/**
+ * Every date of a recurring series, closed until tapped (decision 0066
+ * item 3; owner Q275.3 (a); PROJECT.md 2). A native open/close list
+ * (pv-design's Disclosure), so it opens with a finger, the keyboard (Enter
+ * or Space on the summary) and a screen reader, and works without scripts.
+ *
+ * Each row shows only what that date's own card shows (date and time, the
+ * place line, open spots or "Full") and links to that date's listing page,
+ * so saving, sharing and "Add to my calendar" still work one date at a time.
+ *
+ * On the home and Teams lists it sits under the series card, outside the
+ * card's link. The page's filter script moves it under whichever date of the
+ * series is showing (scripts/series.ts). On a listing page `current` marks
+ * the date the person is on, as words, not a link.
+ */
+import Disclosure from "./ui/Disclosure.astro";
+import Icon from "./ui/Icon.astro";
+import type { SeriesRow } from "../lib/series.ts";
+import { paths, translator } from "../lib/site.ts";
+import { splitAround } from "../lib/words.ts";
+
+interface Props {
+  lang: string;
+  series: string;
+  rows: SeriesRow[];
+  /** The shift's title as shown, and its language: read by screen readers after "See all ... dates and places". */
+  title: string;
+  titleLang: string;
+  /** The listing page's own date. */
+  current?: string;
+  attached?: boolean;
+}
+
+const { lang, series, rows, title, titleLang, current, attached = false } = Astro.props;
+const t = translator(lang).t;
+const count = translator(lang).formatNumber(rows.length);
+const [spokenBefore, spokenAfter] = splitAround(t("series.see_all_spoken", { count }), "title");
+---
+
+<div class="series-dates" data-series-dates={series}>
+  <Disclosure attached={attached}>
+    <Fragment slot="summary">
+      <span aria-hidden="true">{t("series.see_all", { count })}</span>
+      <span class="sr-only">{spokenBefore}<span lang={titleLang}>{title}</span>{spokenAfter}</span>
+    </Fragment>
+    <ol class="date-rows">
+      {
+        rows.map((row) => {
+          const inner = (
+            <>
+              <span class="date-row__when">
+                <time datetime={row.datetime}>{row.when}</time>
+                {row.id === current && <> {t("series.this_date")}</>}
+              </span>
+              <span class="date-row__where">
+                <Icon name="pin" />
+                {row.placeSpoken ? (
+                  <>
+                    <span aria-hidden="true">{row.place}</span>
+                    <span class="sr-only">{row.placeSpoken}</span>
+                  </>
+                ) : (
+                  <span>{row.place}</span>
+                )}
+              </span>
+              {row.spots && <span class="date-row__status">{row.spots.label}</span>}
+            </>
+          );
+          return (
+            <li class:list={["date-row", { "date-row--current": row.id === current }]} data-series-row={row.id}>
+              {row.id === current ? (
+                <div class="date-row__link" aria-current="page">{inner}</div>
+              ) : (
+                <a class="date-row__link" href={paths.listing(lang, row.id)}>{inner}</a>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+  </Disclosure>
+</div>
+
+<style>
+  /* pv-design's Disclosure "attached" tucks under the card above it; the card
+     sits on top so its rounded bottom shows (docs/design.md, series card). */
+  :global(li:has(> .series-dates) > .card) {
+    z-index: 1;
+  }
+</style>
