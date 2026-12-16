@@ -79,7 +79,27 @@ test("no site address: og:url and og:image are left out, the rest stays", () => 
 // What an open build's robots.txt says before any site map line (decision 0081).
 const OPEN_ROBOTS =
   "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nDisallow: /listings.json\nAllow: /\n" +
-  ["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Google-Extended", "GPTBot", "meta-externalagent"]
+  [
+    "Amazonbot",
+    "anthropic-ai",
+    "Applebot-Extended",
+    "Bytespider",
+    "CCBot",
+    "Claude-Web",
+    "ClaudeBot",
+    "cohere-ai",
+    "Cotoyogi",
+    "Diffbot",
+    "Google-CloudVertexBot",
+    "Google-Extended",
+    "GoogleOther",
+    "GPTBot",
+    "ICC-Crawler",
+    "meta-externalagent",
+    "MistralAI-Training",
+    "omgili",
+    "TikTokSpider",
+  ]
     .map((name) => `\nUser-agent: ${name}\nDisallow: /\n`)
     .join("");
 
@@ -120,7 +140,7 @@ test("robots.txt: an open build lets every crawler in and names the site map whe
   // Crawlers that only collect text to train AI models are asked to stay out, each by name.
   assert.deepEqual(named, TRAINING_CRAWLERS.map((name) => `User-agent: ${name}\nDisallow: /`));
   // Search engines and the readers AI tools use to answer a question are never on that list.
-  for (const reader of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot"]) {
+  for (const reader of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Baiduspider", "PetalBot"]) {
     assert.ok(!(TRAINING_CRAWLERS as readonly string[]).includes(reader), reader);
   }
 });

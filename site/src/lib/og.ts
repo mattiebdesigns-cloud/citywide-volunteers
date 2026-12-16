@@ -78,20 +78,37 @@ export function previewTags(p: PreviewInput): MetaTag[] {
  */
 /**
  * Crawlers that only collect text to train AI models. An open build asks them to
- * stay out, because some organizations whose listings we show ask the same on
- * their own sites (decision 0081). Search engines and the readers AI tools use to
- * answer a question are not on this list. The names are the ones Cloudflare's
- * managed robots.txt used on 2026-12-10; review them with the quarterly re-check.
+ * stay out, because some organizations on the calendar ask the same on their own
+ * sites (decision 0081). The list is every training-only name those
+ * organizations' own robots.txt files turn away, read 2026-12-15; review it with
+ * the quarterly re-check. Search engines and the readers AI tools use to answer a
+ * question are not on this list. Names those files also turn away, left out:
+ *   Baiduspider, PetalBot: search engines.
+ *   SemrushBot-SWA, atlassian-bot: fetch a page when a person asks their tool to.
+ *   AwarioSmartBot, AwarioRssBot, magpie-crawler: brand-mention monitoring, not training.
+ *   BorderxBot, CitibotSiteCrawler, FishBot, KimiBot, NavuBot, QualifiedBot, WARDBot:
+ *   their makers do not say what they collect for; add one once it is shown to train.
  */
 export const TRAINING_CRAWLERS = [
   "Amazonbot",
+  "anthropic-ai",
   "Applebot-Extended",
   "Bytespider",
   "CCBot",
+  "Claude-Web",
   "ClaudeBot",
+  "cohere-ai",
+  "Cotoyogi",
+  "Diffbot",
+  "Google-CloudVertexBot",
   "Google-Extended",
+  "GoogleOther",
   "GPTBot",
+  "ICC-Crawler",
   "meta-externalagent",
+  "MistralAI-Training",
+  "omgili",
+  "TikTokSpider",
 ] as const;
 
 export function robotsTxt(testBuild: boolean, open: { findable?: boolean; siteUrl?: string } = {}): string {
