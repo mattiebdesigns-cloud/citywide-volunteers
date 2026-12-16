@@ -8,6 +8,7 @@ import type { EventsFile, OpportunitiesFile, Opportunity, PreparedListing, SiteS
 import { checkManifest, type BasemapManifest } from "./map.ts";
 import { readTotals, type AboutTotals } from "./about.ts";
 import { openToSearch } from "./findable.ts";
+import { mlkDays, promoteNow, weekendWords } from "./mlk.ts";
 
 export interface SiteData {
   settings: SiteSettings;
@@ -123,3 +124,16 @@ export const paths = {
   /** The home page with its map open (MAP_HASH in lib/map.ts): a fixed address, nothing else in it. */
   homeMap: (lang: string) => `/${lang}/#map`,
 };
+
+/**
+ * The link in the line at the top of a test build (owner, 2026-12-15; decision 0083):
+ * the Martin Luther King Jr. Day of Service page, on the same days the header links
+ * to it (src/data/mlk-day.json, decided when the site is built). Undefined on other days.
+ */
+export function topLineLink(lang: string): { href: string; text: string } | undefined {
+  const { builtAt, settings } = siteData();
+  const days = mlkDays();
+  if (!promoteNow(builtAt, settings.site.timezone, days)) return undefined;
+  const tr = translator(lang);
+  return { href: paths.mlk(lang), text: tr.t("mlk.banner", weekendWords(tr.lang, days)) };
+}

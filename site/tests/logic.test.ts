@@ -479,7 +479,7 @@ test("progress data: checked plainly; news dates as a day, a range or a month", 
 
 // Martin Luther King Jr. Day of Service page (decision 0041).
 test("MLK Day page: the weekend window, its days, the home link's dates, and the group and day filters", async () => {
-  const { mlkDays, inWeekend, weekendDays, promoteNow, goodForGroups } = await import("../src/lib/mlk.ts");
+  const { mlkDays, inWeekend, weekendDays, weekendWords, promoteNow, goodForGroups } = await import("../src/lib/mlk.ts");
   const days = mlkDays();
   assert.deepEqual([days.from, days.to], ["2027-01-16", "2027-01-18"]);
   assert.equal(inWeekend("2027-01-15", days), false, "Friday is out");
@@ -487,6 +487,9 @@ test("MLK Day page: the weekend window, its days, the home link's dates, and the
   assert.equal(inWeekend("2027-01-18", days), true, "Monday is in");
   assert.equal(inWeekend("2027-01-19", days), false, "Tuesday is out");
   assert.deepEqual(weekendDays(days), ["2027-01-16", "2027-01-17", "2027-01-18"]);
+  // The weekend in words, for the link in the line at the top of a test build (decision 0083).
+  assert.deepEqual(weekendWords("en", days), { from: "January 16", to: "January 18" });
+  assert.deepEqual(weekendWords("es", days), { from: "16 de enero", to: "18 de enero" });
   const tz = "America/New_York";
   // Shown early, to help groups plan (owner, 2026-11-10): from November 10.
   assert.equal(days.promote_from, "2026-11-10");

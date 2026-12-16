@@ -40,7 +40,7 @@ A city keeps its settings in its own private place. If they are in YAML, convert
 
 `npm run build:test` (or `PV_TEST_BUILD=1`) makes a build for trying things out:
 
-- a "Test version" line at the top of every page;
+- a line at the top of every page that says the site is new and not finished ("New site. The calendar is open, and more features are coming."; decisions 0009 and 0083), with a link to the MLK Day of Service page on the days the header links to it;
 - `noindex, nofollow` on every page;
 - a `robots.txt` that lets in only Facebook's link-preview bot (`facebookexternalhit`) and asks every other crawler to stay out (decision 0014).
 
@@ -48,7 +48,7 @@ A normal build's `robots.txt` is the open one described under "Being found" belo
 
 ### Being found by search engines and AI readers (decision 0081)
 
-A normal build is open to search. A test build is hidden, unless it also has `PV_FINDABLE=1`: then it keeps the "Test version" line and is open to search like a normal build. Use that when a city wants to be found before every feature is live.
+A normal build is open to search. A test build is hidden, unless it also has `PV_FINDABLE=1`: then it keeps the line at the top and is open to search like a normal build. Use that when a city wants to be found before every feature is live.
 
 An open build:
 
