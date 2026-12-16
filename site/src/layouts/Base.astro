@@ -1,6 +1,6 @@
 ---
 /**
- * The frame of every page (PROJECT.md 2, 5; decisions 0009 and 0081).
+ * The frame of every page (PROJECT.md 2, 5; decisions 0009, 0081 and 0083).
  * Language, title, the test-build line, what search engines are told
  * (noindex, or the page's one true address), skip link, header,
  * rewards line, main content and footer. Styles come from pv-design
@@ -12,7 +12,7 @@ import TestBanner from "../components/ui/TestBanner.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import PreviewTags from "../components/PreviewTags.astro";
-import { siteData, translator } from "../lib/site.ts";
+import { siteData, topLineLink, translator } from "../lib/site.ts";
 import { accountsUrl } from "../lib/accounts.ts";
 
 interface Props {
@@ -104,8 +104,9 @@ const fallback = alternates[i18n.defaultLanguage];
   </head>
   <body>
     <SvgSprite />
-    {testBuild && <TestBanner text={tr.t("site.test_version")} note={tr.t("site.footer_sources")} />}
+    {/* First, so it stays the first stop for the Tab key now that the line below can hold a link (decision 0083). */}
     <a class="skip-link" href="#main">{tr.t("site.skip_to_content")}</a>
+    {testBuild && <TestBanner text={tr.t("site.test_version")} note={tr.t("site.footer_sources")} link={topLineLink(lang)} />}
     <SiteHeader lang={lang} alternates={alternates} noStorage={noStorage} path={path} />
     <main id="main" tabindex="-1">
       <slot />

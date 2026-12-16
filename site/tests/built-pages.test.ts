@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { createI18n } from "../src/i18n/index.ts";
 import { cityName, previewTags, robotsTxt, TRAINING_CRAWLERS, type MetaTag } from "../src/lib/og.ts";
 import { eventData, jsonLdText, openToSearch, sitemapXml } from "../src/lib/findable.ts";
-import { mlkWhere } from "../src/lib/mlk.ts";
+import { mlkDays, mlkWhere, weekendWords } from "../src/lib/mlk.ts";
 import type { EventsFile, OpportunitiesFile, SiteSettings } from "../src/lib/types.ts";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
@@ -853,6 +853,18 @@ test("header as before (1715dec): logo, About, languages; footer: calculator, Da
       assert.ok(!text(tf).includes(tr.t("site.footer_sources")));
       const banner = home.match(/<div class="test-banner[^"]*"[^>]*>([\s\S]*?)<\/div>/)![1];
       assert.ok(text(banner).includes(tr.t("site.footer_sources")));
+      // The line's own link to the MLK Day of Service page, on the days the header links to it
+      // (owner, 2026-12-15; decision 0083). The skip link stays the first stop for the Tab key.
+      const mlkWin = mlkDays();
+      const builtOn = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      const bannerLink = banner.match(/<a\b([^>]*class="test-banner__link[^"]*"[^>]*)>([\s\S]*?)<\/a>/);
+      assert.equal(bannerLink !== null, builtOn >= mlkWin.promote_from && builtOn <= mlkWin.promote_until, `${lang}: the line's MLK link shows only in its window`);
+      if (bannerLink) {
+        assert.ok(bannerLink[1].includes(`href="/${lang}/mlk-day/"`), `${lang}: the line links to the MLK page`);
+        assert.equal(text(bannerLink[2]), tr.t("mlk.banner", weekendWords(tr.lang, mlkWin)), `${lang}: the link's words`);
+        assert.doesNotMatch(text(bannerLink[2]), /mlk\.banner|[{}]/, `${lang}: no missing string or empty date`);
+      }
+      assert.ok(home.indexOf('class="skip-link') !== -1 && home.indexOf('class="skip-link') < home.indexOf('class="test-banner'), `${lang}: skip link before the line`);
       // By Date · Flexible Shifts · Team Shifts under the heading; the page you are on is not a link.
       for (const [page, current] of [["index.html", "home.dated_link"], ["flexible/index.html", "home.flexible_link"], ["teams/index.html", "home.teams_link"]]) {
         const html = b.read(`${lang}/${page}`);
@@ -986,7 +998,7 @@ test("About page: ten sections in order (Your account only with accounts on), ea
       assert.equal([...main.matchAll(/<svg/g)].length, 10);
       // "Ways to join" reuses the onboarding's drawing for that screen (decision 0066 amendment, 2026-11-18).
       assert.match(main, /<div class="about-art" data-art="ways-to-join"[^>]*>\s*<svg[^>]*data-art="set-time"/);
-      const h2 = [...main.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map((m) => decode(m[1])).filter((h) => h !== tr.t("about_page.open.heading"));
+      const h2 = [...main.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map((m) => decode(m[1]));
       assert.deepEqual(h2, [
         tr.t("about_page.shifts.heading"),
         tr.t("about_page.near_you.heading"),
@@ -1407,7 +1419,7 @@ test("footer: a plain Instagram link on every page, from the links file; nothing
   for (const f of ["src/components/SiteFooter.astro"]) assert.doesNotMatch(readFileSync(join(site, f), "utf8"), /instagram\.com/);
 });
 
-test("About page: open source, built by one person so far, near the top, with the code link and 'Reach out' (owner, 2026-11-10)", () => {
+test("About page: the 'Open source, built by one person so far' box is gone (owner, 2026-12-15; decision 0083); Progress still links the code", () => {
   const data = JSON.parse(readFileSync(join(site, "src/data/links.json"), "utf8"));
   const b = build({});
   try {
@@ -1415,14 +1427,13 @@ test("About page: open source, built by one person so far, near the top, with th
       const tr = i18n.translator(lang);
       const html = b.read(`${lang}/about/index.html`);
       const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
-      const box = main.slice(main.indexOf("data-about-open"), main.indexOf("</section>", main.indexOf("data-about-open")));
-      // Prominent: right after the lead paragraph, before the first numbered section.
-      assert.ok(main.indexOf("about__lead") < main.indexOf("data-about-open") && main.indexOf("data-about-open") < main.indexOf('aria-labelledby="about-shifts"'));
-      assert.match(box, new RegExp(`<h2[^>]*>${tr.t("about_page.open.heading")}</h2>`));
-      for (const key of ["about_page.open.code", "about_page.open.private"]) assert.ok(decode(box).includes(tr.t(key)), key);
-      assert.ok(decode(box).includes(tr.t("about_page.open.solo", { site_name: tr.setting(settings.site.name) })));
-      assert.match(box, new RegExp(`<a href="${data.code_url}"[^>]*>${tr.t("site.footer_code_link")}</a>`));
-      assert.match(box, new RegExp(`<a href="mailto:${settings.site.contact_email}"[^>]*>${tr.t("progress.reach_out_link")}</a>`));
+      assert.doesNotMatch(main, /data-about-open|about__open|about_page\.open/, `${lang}: no box`);
+      assert.ok(!main.includes(data.code_url), `${lang}: no code link in the page's own text`);
+      // The first section now follows the lead paragraph directly.
+      assert.match(main, /<p class="about__lead"[^>]*>[\s\S]*?<\/p>\s*<section class="about__section"[^>]*aria-labelledby="about-shifts"/, lang);
+      // The code is still one tap away on the Progress page.
+      const progress = b.read(`${lang}/progress/index.html`);
+      assert.match(progress, new RegExp(`<a href="${data.code_url}"[^>]*>${tr.t("site.footer_code_link")}</a>`), `${lang}: Progress links the code`);
     }
   } finally {
     b.done();
