@@ -72,9 +72,53 @@ export function previewTags(p: PreviewInput): MetaTag[] {
 /**
  * robots.txt. A test build lets in only Facebook's link-preview bot, so shared
  * links show a picture; every other crawler stays out (decision 0014). A
- * normal build lets everyone in.
+ * normal build lets everyone in, and so does a test build that is open to
+ * search (PV_FINDABLE=1, decision 0081). An open build with a site address
+ * also says where the site map is.
  */
-export function robotsTxt(testBuild: boolean): string {
-  if (!testBuild) return "User-agent: *\nAllow: /\n";
-  return "User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n";
+/**
+ * Crawlers that only collect text to train AI models. An open build asks them to
+ * stay out, because some organizations on the calendar ask the same on their own
+ * sites (decision 0081). The list is every training-only name those
+ * organizations' own robots.txt files turn away, read 2026-12-15; review it with
+ * the quarterly re-check. Search engines and the readers AI tools use to answer a
+ * question are not on this list. Names those files also turn away, left out:
+ *   Baiduspider, PetalBot: search engines.
+ *   SemrushBot-SWA, atlassian-bot: fetch a page when a person asks their tool to.
+ *   AwarioSmartBot, AwarioRssBot, magpie-crawler: brand-mention monitoring, not training.
+ *   BorderxBot, CitibotSiteCrawler, FishBot, KimiBot, NavuBot, QualifiedBot, WARDBot:
+ *   their makers do not say what they collect for; add one once it is shown to train.
+ */
+export const TRAINING_CRAWLERS = [
+  "Amazonbot",
+  "anthropic-ai",
+  "Applebot-Extended",
+  "Bytespider",
+  "CCBot",
+  "Claude-Web",
+  "ClaudeBot",
+  "cohere-ai",
+  "Cotoyogi",
+  "Diffbot",
+  "Google-CloudVertexBot",
+  "Google-Extended",
+  "GoogleOther",
+  "GPTBot",
+  "ICC-Crawler",
+  "meta-externalagent",
+  "MistralAI-Training",
+  "omgili",
+  "TikTokSpider",
+] as const;
+
+export function robotsTxt(testBuild: boolean, open: { findable?: boolean; siteUrl?: string } = {}): string {
+  if (testBuild && !open.findable) return "User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n";
+  // Everyone else is welcome. Content-Signal says the same in words crawlers read:
+  // search and AI answers yes, AI training no. The listings data file is for the
+  // account pages, not for search: it holds every listing, sensitive ones included,
+  // so crawlers are asked to leave it alone. Disallow comes before Allow for
+  // crawlers that stop at the first rule that matches.
+  const everyone = "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nDisallow: /listings.json\nAllow: /\n";
+  const training = TRAINING_CRAWLERS.map((name) => `\nUser-agent: ${name}\nDisallow: /\n`).join("");
+  return everyone + training + (open.siteUrl ? `\nSitemap: ${open.siteUrl}/sitemap.xml\n` : "");
 }

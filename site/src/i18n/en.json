@@ -9,6 +9,8 @@
   "site": {
     "tagline": "Volunteer shifts in {region}, any day or night.",
     "description": "Find a volunteer shift in {region} this week. Every listing links to the organization's own sign-up page.",
+    "page_title": "{title} - {site_name}",
+    "home_title": "{site_name} - Volunteer shifts in {region}",
     "skip_to_content": "Skip to main content",
     "nav_label": "Main menu",
     "nav_calendar": "Calendar",
