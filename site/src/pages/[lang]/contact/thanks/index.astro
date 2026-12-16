@@ -15,7 +15,7 @@ const t = tr.t;
 const alternates = Object.fromEntries(i18n.languages.map((code) => [code, `${paths.contact(code)}thanks/`]));
 ---
 
-<Base lang={lang} title={t("contact.thanks.title")} alternates={alternates} path={`${paths.contact(lang)}thanks/`}>
+<Base lang={lang} title={t("contact.thanks.title")} alternates={alternates} path={`${paths.contact(lang)}thanks/`} noindex>
   <div class="page contact-thanks" data-contact-thanks>
     <h1>{t("contact.thanks.title")}</h1>
     <p>{t("contact.thanks.body")}</p>
