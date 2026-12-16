@@ -19,7 +19,7 @@
     "footer_sources": "Listings come from organizations' public calendars.",
     "footer_open_source": "Anyone can see and reuse the code for this site.",
     "footer_code_link": "See the code",
-    "test_version": "Test version. Website still under construction.",
+    "test_version": "New site. The calendar is open, and more features are coming.",
     "pages_nav": "Pages",
     "menu": "Menu",
     "instagram": "Instagram: {handle}",
@@ -461,12 +461,6 @@
       "phone": "Made for phones first.",
       "access": "Built to work with screen readers and keyboards."
     },
-    "open": {
-      "heading": "Open source, built by one person so far",
-      "code": "The code for this calendar is open source: the website, the programs that collect the listings, and the listing format. Anyone can see it and reuse it.",
-      "private": "The code for accounts and points, when they come, will stay private.",
-      "solo": "{site_name} is built by one person so far."
-    },
     "private": {
       "heading": "Safe and private",
       "account": "You do not need an account.",
@@ -765,6 +759,7 @@
   },
   "mlk": {
     "nav": "MLK Day of Service",
+    "banner": "MLK Day of Service weekend, {from} to {to}: find a shift",
     "title": "Martin Luther King Jr. Day of Service",
     "intro": "Shifts on the Martin Luther King Jr. Day of Service weekend, {from} to {to}.",
     "empty": "We add shifts for this day from December, as organizations post them. Planning a group? Check back then, or see {team_shifts}.",

@@ -47,6 +47,15 @@ export function promoteNow(builtAt: Date, timeZone: string, days: Pick<MlkDays, 
   return today >= days.promote_from && today <= days.promote_until;
 }
 
+/**
+ * The weekend's first and last day in words, month and day only ("January 16",
+ * "16 de enero"), for the link in the line at the top of a test build (decision 0083).
+ */
+export function weekendWords(locale: string, days: Pick<MlkDays, "from" | "to">): { from: string; to: string } {
+  const words = (d: string) => new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+  return { from: words(days.from), to: words(days.to) };
+}
+
 /** Good for groups (the existing group_friendly field), or the listing needs a team. */
 export function goodForGroups(e: { group_friendly?: boolean | null; team_required?: boolean }): boolean {
   return e.group_friendly === true || e.team_required === true;

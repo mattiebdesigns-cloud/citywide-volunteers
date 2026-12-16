@@ -19,7 +19,7 @@
     "footer_sources": "Los anuncios vienen de los calendarios públicos de las organizaciones.",
     "footer_open_source": "Cualquier persona puede ver y reutilizar el código de este sitio.",
     "footer_code_link": "Ver el código",
-    "test_version": "Versión de prueba. El sitio web sigue en construcción.",
+    "test_version": "Sitio nuevo. El calendario ya está abierto y habrá más funciones.",
     "pages_nav": "Páginas",
     "menu": "Menú",
     "instagram": "Instagram: {handle}",
@@ -467,12 +467,6 @@
       "phone": "Pensado primero para el teléfono.",
       "access": "Hecho para funcionar con lectores de pantalla y con el teclado."
     },
-    "open": {
-      "heading": "Código abierto, hecho por una sola persona hasta ahora",
-      "code": "El código de este calendario es abierto: el sitio web, los programas que recogen los anuncios y el formato de los anuncios. Cualquier persona puede verlo y reutilizarlo.",
-      "private": "El código de las cuentas y los puntos, cuando lleguen, seguirá siendo privado.",
-      "solo": "Hasta ahora, una sola persona construye {site_name}."
-    },
     "private": {
       "heading": "Seguro y privado",
       "account": "No necesita una cuenta.",
@@ -771,6 +765,7 @@
   },
   "mlk": {
     "nav": "Día de Servicio MLK",
+    "banner": "Fin de semana del Día de Servicio MLK, del {from} al {to}: encuentre un turno",
     "title": "Día de Servicio en honor a Martin Luther King Jr.",
     "intro": "Turnos durante el fin de semana del Día de Servicio en honor a Martin Luther King Jr., del {from} al {to}.",
     "empty": "Agregamos turnos para este día a partir de diciembre, a medida que las organizaciones los publican. ¿Está organizando un grupo? Vuelva a consultar entonces o visite la página {team_shifts}.",

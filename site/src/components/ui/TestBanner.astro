@@ -10,20 +10,24 @@
  * {isTestBuild && <TestBanner text={t("site.test_version")} note={t("site.footer_sources")} />}
  * `note` (owner, 2026-11-10): "Listings come from organizations' public calendars.",
  * moved here from the footer.
+ * `link` (owner, 2026-12-15, decision 0083): one link on a line of its own, under the
+ * words. The page decides when it shows (lib/site.ts, topLineLink).
  */
 
 interface Props {
   text: string;
   /** A second sentence under the first, optional. */
   note?: string;
+  /** One link on its own line under the words, optional. */
+  link?: { href: string; text: string };
 }
 
-const { text, note } = Astro.props;
+const { text, note, link } = Astro.props;
 ---
 
 <div class="test-banner" role="note">
   <span class="test-banner__icon" aria-hidden="true">🚧</span>
-  <p>{text}{note && <span class="test-banner__note"> {note}</span>}</p>
+  <p>{text}{note && <span class="test-banner__note"> {note}</span>}{link && <span class="test-banner__more"> <a class="test-banner__link" href={link.href}>{link.text}</a></span>}</p>
 </div>
 
 <style>
@@ -59,5 +63,19 @@ const { text, note } = Astro.props;
   .test-banner__note {
     display: block;
     font-weight: var(--weight-normal, 400);
+  }
+  /* The link on its own line, in the banner's own ink (14.3:1 light, 12.9:1 dark), */
+  /* underlined like every link and tall enough to tap. */
+  .test-banner__more {
+    display: block;
+  }
+  .test-banner__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: inherit;
+  }
+  .test-banner__link:hover {
+    color: inherit;
   }
 </style>
