@@ -4,7 +4,7 @@ The Phase 1 calendar: a static website built with Astro. It reads one events fil
 
 ## Build it
 
-You need Node 22.22 or newer to build and test (Astro 7.4 requires it; `npm test` also runs TypeScript directly). Node 24 is recommended; `.nvmrc` names it.
+You need Node 22.23.4 or newer to build and test (Astro 7.5 requires it; `npm test` also runs TypeScript directly). Node 24 is recommended; `.nvmrc` names it.
 
 ```sh
 cd site
