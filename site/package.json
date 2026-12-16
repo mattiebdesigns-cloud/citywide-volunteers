@@ -6,7 +6,7 @@
   "type": "module",
   "description": "Phase 1 calendar website for Citywide Volunteers (static, Astro).",
   "engines": {
-    "node": ">=22.22.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@protomaps/basemaps": "5.7.2",
-    "astro": "7.4.0",
+    "astro": "7.5.2",
     "lightningcss": "file:vendor/no-lightningcss",
     "maplibre-gl": "6.17.0",
     "pmtiles": "4.5.0",
