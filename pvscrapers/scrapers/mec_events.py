@@ -11,7 +11,9 @@ its street address.
 Only the visible list is read. The page also carries schema.org data for each
 event; it is never read (on the site this was built for, its times were
 wrong). The organizer block (a person's name) is never read. The short
-description is read only to drop an event that shows a price. A "Sold Out"
+description is read only to drop an event that shows a price, and to pass it
+on as `kid_text` for the Kid friendly guess (decision 0082; never kept, see
+`pvscrapers.core`). A "Sold Out"
 label marks the listing full; other labels ("Last Few Tickets") are ignored.
 
 What it takes: title, link to the event's own page, date, times, place and
@@ -127,7 +129,7 @@ def parse_with_report(page_text: str, source: dict, fetched_at: datetime) -> Par
         where = ", ".join(x for x in (place, address) if x) or None
         label = heading.find(cls="mec-event-title-soldout") if heading else None
         full = bool(label and label.text().casefold() == "sold out")
-        result.events.append(
+        result.add(
             defaults.listing(
                 own_id=href,
                 title=title,
@@ -137,6 +139,7 @@ def parse_with_report(page_text: str, source: dict, fetched_at: datetime) -> Par
                 link=href,
                 fetched_at=fetched_at,
                 full=full,
-            )
+            ),
+            _text(card, "mec-event-description"),
         )
     return result

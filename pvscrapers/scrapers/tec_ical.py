@@ -10,9 +10,12 @@ What it takes from each event: title (SUMMARY), start and end (DTSTART,
 DTEND), address (LOCATION), link (URL), categories (CATEGORIES, used only
 for the source's filter rule), and a repeat rule (RRULE) if one is given.
 
-What it never takes: the description, images or attachments (facts and a
-link only), and the organizer, attendee or contact fields (nothing about
-people). Everything else comes from the source entry or stays unknown; see
+The description (DESCRIPTION) is read only to pass it on, as plain text, as
+`kid_text` for the listing-quality step's Kid friendly guess (decision 0082);
+it is never part of a listing and never kept (see `pvscrapers.core`).
+
+What it never takes: images or attachments (facts and a link only), and the
+organizer, attendee or contact fields (nothing about people). Everything else comes from the source entry or stays unknown; see
 `pvscrapers.core`. A source entry may also set `listing_title` and
 `signup_url_always` (see `pvscrapers.core`) when each public event on its
 calendar is a volunteer shift with its own title and sign-up page.
@@ -140,7 +143,7 @@ def parse_with_report(page_text: str, source: dict, fetched_at: datetime) -> Par
             continue
         seen.add(own_id)
 
-        result.events.append(
+        result.add(
             defaults.listing(
                 own_id=own_id,
                 title=title,
@@ -152,7 +155,8 @@ def parse_with_report(page_text: str, source: dict, fetched_at: datetime) -> Par
                 recurrence_rule=_rrule(event),
                 # The feed's UID names the repeating event itself (never a title or date).
                 series_key=event.text("UID"),
-            )
+            ),
+            event.text("DESCRIPTION"),
         )
     return result
 

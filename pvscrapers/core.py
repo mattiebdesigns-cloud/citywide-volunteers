@@ -71,6 +71,15 @@ before anything is fetched, on the local date of the read):
     read_until            date (YYYY-MM-DD): no read after this day. The source
                           stays off afterwards until someone changes the date.
 
+The description, read and never kept (`kid_text`)
+-------------------------------------------------
+A scraper that already reads an event's description as part of its normal
+fetch may put it, as plain text (`kid_text_from`), in `ParseResult.kid_text`,
+keyed by listing id. It is used only by the listing-quality step to guess the
+"Kid friendly" tag, then thrown away: it is not part of the shared format,
+never in a listing, never in a file. No page is ever fetched just for it. A
+scraper leaves it out for a listing marked sensitive.
+
 Fetching (read by the fetcher, not by parse):
     crawl_delay_seconds   minimum seconds between requests to this site, on
                           top of (never instead of) its robots.txt Crawl-delay
@@ -84,12 +93,13 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
-from pvscrapers import ids
+from pvscrapers import html, ids
 
 TYPES = ("service", "training", "campaign", "protest_action")
 JOIN_METHODS = ("drop_in", "signup", "application")
 _SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 _LANGUAGE = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+KID_TEXT_LIMIT = 2000  # characters of a description passed on as kid_text
 
 
 class SourceError(ValueError):
@@ -167,6 +177,26 @@ class Dropped:
 class ParseResult:
     events: list[dict] = field(default_factory=list)
     dropped: list[Dropped] = field(default_factory=list)
+    # Listing id -> its description as plain text, for the Kid friendly guess only.
+    # Never part of a listing and never written anywhere (see "The description" above).
+    kid_text: dict[str, str] = field(default_factory=dict)
+
+    def add(self, listing: dict, description: str | None = None) -> None:
+        """Keep a listing, and its description as kid_text unless it is sensitive."""
+        self.events.append(listing)
+        if listing.get("sensitive") is True:
+            return
+        if text := kid_text_from(description):
+            self.kid_text[listing["id"]] = text
+
+
+def kid_text_from(text: str | None) -> str | None:
+    """A description as plain text: tags removed, entities read, runs of spaces and
+    line breaks made one space, cut to KID_TEXT_LIMIT characters. None when empty."""
+    if not text or not text.strip():
+        return None
+    plain = html.parse(text).text() if "<" in text or "&" in text else " ".join(text.split())
+    return plain[:KID_TEXT_LIMIT].rstrip() or None
 
 
 def event_id(source_id: str, own_id: str) -> str:

@@ -55,10 +55,10 @@ from pathlib import Path
 from pvscrapers import __version__, html, scrapers
 from pvscrapers.fetch import BOT_NAME, SIDECAR_SUFFIX, Fetcher, FetchError
 
-# Properties a fixture never keeps. DESCRIPTION is replaced by a placeholder
-# so the fixture still shows the scraper ignores it.
+# Properties a fixture never keeps. DESCRIPTION is replaced by a placeholder:
+# a real description is never kept in a fixture (it is read only as kid_text).
 ICAL_REMOVE = ("DESCRIPTION", "X-ALT-DESC", "ATTACH", "ORGANIZER", "ATTENDEE", "CONTACT", "COMMENT")
-ICAL_PLACEHOLDER = "DESCRIPTION:(removed from this fixture; the scraper never reads descriptions)"
+ICAL_PLACEHOLDER = "DESCRIPTION:(removed from this fixture; descriptions are never kept)"
 
 
 def clean_ical(text: str) -> tuple[str, dict[str, int]]:

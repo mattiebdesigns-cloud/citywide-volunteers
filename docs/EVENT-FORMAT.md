@@ -119,7 +119,11 @@ Parents can look for shifts they can bring children to (decision 0082). One fiel
 
 - `org`: the organization says children are welcome, for example "all ages", "families welcome" or "kids with an adult", or its `min_age` is under the city's child age (13 in the example city).
 - `teen`: `min_age` is from the child age up to just below the city's adult age (13 to 17 in the example city). The site still shows teen shifts under its Kid friendly filter.
-- `assumed`: our guess from the kind of work, such as tree planting, a community garden or a farm, when the organization says nothing either way. The site adds a note to check with the organization before bringing children.
+- `assumed`: our guess from the kind of work, such as tree planting, a community garden, a farm, an orchard or a harvest, when the organization says nothing either way. The site adds a note to check with the organization before bringing children. The guess looks for the city's work words in:
+  - the title;
+  - the description, which is read for this and then dropped: it is never written to the listing, so it is not a field here;
+  - the names of the listing's cause and activities;
+  - the organization's name, when it clearly says garden, farm or orchard.
 - null: adults only, a `min_age` at or above the adult age, or nothing known.
 - The organization's own words always win over our guess, either way: if it says adults only, the listing is null even for garden work. When the signs are unclear, write null.
 - Never `assumed` on a sensitive listing. The schema checks this. An organization's own statement on a sensitive listing may still show, like any other fact.

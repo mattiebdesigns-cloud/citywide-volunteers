@@ -8,7 +8,8 @@ guessed; the link's month and day must match the card's.
 
 What it takes: title, link, date, times and place name (as `address`). The
 teaser is read only to drop an event that asks for money (PROJECT.md 8:
-pay-to-volunteer is never listed). No images, nothing about people.
+pay-to-volunteer is never listed), and to pass it on as `kid_text` for the Kid
+friendly guess (decision 0082; never kept, see `pvscrapers.core`). No images, nothing about people.
 
 Source entry options (besides those in `pvscrapers.core`):
     timezone      required: the page's times are local
@@ -102,7 +103,7 @@ def parse_with_report(page_text: str, source: dict, fetched_at: datetime) -> Par
         seen.add(key)
         place = _text(card, "the-location") or None
         link_back = f"{own.scheme}://{own.netloc}{own.path}?eDate={stamp}"
-        result.events.append(
+        result.add(
             defaults.listing(
                 own_id=f"{own.path}?eDate={stamp}",
                 title=title,
@@ -111,6 +112,7 @@ def parse_with_report(page_text: str, source: dict, fetched_at: datetime) -> Par
                 address=place,
                 link=link_back,
                 fetched_at=fetched_at,
-            )
+            ),
+            _text(card, "desc"),
         )
     return result
