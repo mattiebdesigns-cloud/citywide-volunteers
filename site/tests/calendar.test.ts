@@ -1,5 +1,6 @@
 // "Add to my calendar" with reminders (PROJECT.md 2, 8.1; decision 0066 item 1,
-// owner 2026-11-18; sensitive links: owner Q288, 2026-12-11).
+// owner 2026-11-18; sensitive links: owner Q288, 2026-12-11), and the share
+// panel's invite line (PROJECT.md 2, 5; decision 0066 item 2).
 // Run from site/: npm test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -158,7 +159,7 @@ const shift = (iso: string) => iso.replace(/^20(\d\d)/, (_, yy) => `21${yy}`);
 const decode = (s: string) =>
   s.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&#13;/g, "\r").replace(/&#10;/g, "\n");
 
-test("built pages: same calendar title and reminders on a sensitive listing as on any other, its links carry no details", () => {
+test("built pages: same calendar title and reminders on a sensitive listing as on any other, its links carry no details; invite line on every page with cards", () => {
   const dir = buildFolder();
   try {
     const file = structuredClone(sample);
@@ -186,6 +187,8 @@ test("built pages: same calendar title and reminders on a sensitive listing as o
         // Tab order matches the screen: button, then Save and Share, then the list (accessibility gate).
         const order = ["data-calendar-toggle", "data-save-id", "data-share-url", 'id="calendar-choices"'].map((m) => page.indexOf(m));
         assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), `${code}: order ${order}`);
+        // Share panel: the invite line right under its heading, sensitive or not (decision 0066 item 2).
+        assert.match(page, new RegExp(`id="share-heading"[^>]*>[^<]*</h2>[\\s\\S]*?</div>\\s*<p class="share-panel__invite"[^>]*>${tr.share.invite.replace(/[?¿]/g, "\\$&")}</p>`), `${code}: invite under the heading`);
         const choices = page.slice(page.indexOf('id="calendar-choices"'));
         const links = {
           googleKeys: [...google.searchParams.keys()],
@@ -226,8 +229,10 @@ test("built pages: same calendar title and reminders on a sensitive listing as o
       for (const kept of [plain.org_name, plain.signup_url]) assert.ok(p.hrefs.includes(kept), `${code}: the plain links keep ${kept}`);
       assert.deepEqual(s.notes, p.notes, `${code}: the same notes under the links on both`);
       assert.deepEqual(p.notes, [tr.listing.calendar_link_reminder, tr.listing.calendar_lock_screen_tip], `${code}: no added note`);
-      // Flexible cards get no calendar choices.
+      // The home page's share panel carries the line too; flexible cards get no calendar choices.
+      assert.ok(read(`${code}/index.html`).includes(tr.share.invite), `${code}: invite on the home page`);
       const flexible = read(`${code}/flexible/index.html`);
+      assert.ok(flexible.includes(tr.share.invite), `${code}: invite on the flexible page`);
       assert.doesNotMatch(flexible, /data-calendar-toggle|data-ics=|calendar\.google\.com|outlook\.live\.com/);
     }
   } finally {

@@ -527,7 +527,8 @@
     "picture_shared": "Imagen compartida.",
     "picture_saved": "Imagen guardada. Abra Instagram y agréguela a su historia o publicación. Al publicarla, por favor agregue una descripción de la imagen (texto alternativo) para las personas que usan lectores de pantalla.",
     "file_name": "oportunidad-de-voluntariado.png",
-    "picture_failed": "No se pudo crear la imagen."
+    "picture_failed": "No se pudo crear la imagen.",
+    "invite": "¿Quién podría ir con usted? Envíe esto a una amistad."
   },
   "search": {
     "label_dated": "Buscar turnos",

@@ -521,7 +521,8 @@
     "picture_shared": "Picture shared.",
     "picture_saved": "Picture saved. Open Instagram and add it to your story or post. When you post, please add a description of the picture (alt text) for people who use screen readers.",
     "file_name": "volunteer-opportunity.png",
-    "picture_failed": "Could not make the picture."
+    "picture_failed": "Could not make the picture.",
+    "invite": "Who could come with you? Send this to a friend."
   },
   "search": {
     "label_dated": "Search shifts",

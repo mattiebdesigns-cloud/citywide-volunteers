@@ -9,6 +9,7 @@
  * action: no outside script, SDK or image, and nothing is sent to us.
  * Instagram draws a picture of the card on the device (scripts/share-picture.ts).
  * Sensitive events get the same panel (owner, 2026-11-08).
+ * Under the heading: "Who could come with you? ..." on every card (decision 0066 item 2).
  */
 import Icon from "./ui/Icon.astro";
 import IconButton from "./ui/IconButton.astro";
@@ -55,6 +56,8 @@ const words = {
     <h2 id="share-heading" class="share-panel__heading">{t("share.heading")}</h2>
     <IconButton icon="close" label={t("share.close")} tone="plain" data-share-close />
   </div>
+  {/* Same line on every card, sensitive or not (decision 0066 item 2; 0027 item 4). */}
+  <p class="share-panel__invite">{t("share.invite")}</p>
   <p class="share-panel__what" data-share-what></p>
   <ul class="share-panel__list">
     {
@@ -112,6 +115,9 @@ const words = {
   .share-panel__heading {
     margin: 0;
     font-size: var(--text-h3);
+  }
+  .share-panel__invite {
+    margin: var(--space-2) 0 0;
   }
   .share-panel__what {
     margin: var(--space-2) 0 var(--space-3);
