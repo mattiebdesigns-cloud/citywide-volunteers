@@ -32,12 +32,15 @@ const t = translator(Astro.props.lang).t;
     display: none;
   }
   .map-switch__button {
-    min-height: var(--tap);
-    padding: 0 0.75rem;
+    /* 43 px tall, was 48: the switch shrinks with its text (owner, 2026-12-23). */
+    min-height: 2.6875rem;
+    padding: 0 0.625rem;
     border: 0;
     background: var(--color-surface);
     color: var(--color-primary);
     font: inherit;
+    /* 16 px, 2 px under body text (owner, 2026-12-23). */
+    font-size: 1rem;
     font-weight: var(--weight-strong, 600);
     cursor: pointer;
   }
