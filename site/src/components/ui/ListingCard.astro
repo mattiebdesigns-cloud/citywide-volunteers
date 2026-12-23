@@ -98,6 +98,12 @@ interface Props {
    * how to join (decision 0066 item 5; owner Q275 (a)). Already translated.
    */
   notes?: Array<{ kind: "before" | "who"; icon: IconName; label: string }>;
+  /**
+   * The two-state box at the bottom left of the band, beside "More info"
+   * (owner, 2026-12-23): cardStart(tr, listing) from lib/words.ts. "go" is
+   * pale green ("Just sign up"), "prep" pale yellow ("Prep first").
+   */
+  start?: { state: "go" | "prep"; label: string };
   /** The listing's short note, such as "40-hour training" (owner, 2026-12-23): the last line under "More info". Leave out when there is none. */
   note?: string;
   /** The note's language (its own, or the page's for a machine translation). */
@@ -150,6 +156,7 @@ const {
   cause,
   joinMethod,
   joinLabel,
+  start,
   type,
   typeLabel,
   businessLabel,
@@ -217,60 +224,72 @@ const titleTail = external ? title.slice(titleHead.length) : "";
         </p>
       )
     }
-    <details class="card__more">
-      <summary class="card__more-summary">
-        <span class="card__more-button">
-          <Icon name="chevron" class="card__more-chevron" />
-          <span aria-hidden="true">{moreLabel}</span>
-          <span class="sr-only">{moreBefore}<span lang={titleLang}>{title}</span>{moreAfter}</span>
-        </span>
-      </summary>
-      <div class="card__more-body">
-        {
-          street && (
-            <p class="card__line card__address">
-              <Icon name="pin" />
-              <span>{street}</span>
-            </p>
-          )
-        }
-        {
-          factLines.map((f) => (
-            <p class="card__line card__fact">
-              <span>
-                {f.parts[0]}
-                {f.lang ? <span lang={f.lang}>{f.value}</span> : f.value}
-                {f.parts[1]}
-              </span>
-            </p>
-          ))
-        }
-        {
-          seriesLine && (
-            <p class="card__line series-line">
-              <Icon name="repeat" />
-              <span>{seriesLine}</span>
-            </p>
-          )
-        }
-        <div class="card__pills">
-          {flexibleLabel && <Pill kind="tag" icon="calendar" label={flexibleLabel} tone="on-band" />}
-          {teamLabel && <Pill kind="tag" icon="team" label={teamLabel} tone="on-band" />}
-          <Pill kind="join" value={joinMethod} label={joinLabel} tone="on-band" />
-          {notes.map((n) => <Pill kind={n.kind} icon={n.icon} label={n.label} tone="on-band" />)}
-          {type && typeLabel && <Pill kind="type" value={type} label={typeLabel} tone="on-band" />}
-          {businessLabel && <Pill kind="business" label={businessLabel} tone="on-band" />}
+    <div class="card__foot">
+      {
+        start && (
+          <p class:list={["card__start", `card__start--${start.state}`]}>
+            <span class="card__start-box">
+              <span class="card__start-dot" aria-hidden="true" />
+              <span>{start.label}</span>
+            </span>
+          </p>
+        )
+      }
+      <details class="card__more">
+        <summary class="card__more-summary">
+          <span class="card__more-button">
+            <Icon name="chevron" class="card__more-chevron" />
+            <span aria-hidden="true">{moreLabel}</span>
+            <span class="sr-only">{moreBefore}<span lang={titleLang}>{title}</span>{moreAfter}</span>
+          </span>
+        </summary>
+        <div class="card__more-body">
+          {
+            street && (
+              <p class="card__line card__address">
+                <Icon name="pin" />
+                <span>{street}</span>
+              </p>
+            )
+          }
+          {
+            factLines.map((f) => (
+              <p class="card__line card__fact">
+                <span>
+                  {f.parts[0]}
+                  {f.lang ? <span lang={f.lang}>{f.value}</span> : f.value}
+                  {f.parts[1]}
+                </span>
+              </p>
+            ))
+          }
+          {
+            seriesLine && (
+              <p class="card__line series-line">
+                <Icon name="repeat" />
+                <span>{seriesLine}</span>
+              </p>
+            )
+          }
+          <div class="card__pills">
+            {flexibleLabel && <Pill kind="tag" icon="calendar" label={flexibleLabel} tone="on-band" />}
+            {teamLabel && <Pill kind="tag" icon="team" label={teamLabel} tone="on-band" />}
+            <Pill kind="join" value={joinMethod} label={joinLabel} tone="on-band" />
+            {notes.map((n) => <Pill kind={n.kind} icon={n.icon} label={n.label} tone="on-band" />)}
+            {type && typeLabel && <Pill kind="type" value={type} label={typeLabel} tone="on-band" />}
+            {businessLabel && <Pill kind="business" label={businessLabel} tone="on-band" />}
+          </div>
+          {
+            note && (
+              <p class="card__line card__note">
+                <Icon name="info" />
+                <span lang={noteLang}>{note}</span>
+              </p>
+            )
+          }
         </div>
-        {
-          note && (
-            <p class="card__line card__note">
-              <Icon name="info" />
-              <span lang={noteLang}>{note}</span>
-            </p>
-          )
-        }
-      </div>
-    </details>
+      </details>
+    </div>
   </div>
 
   {
@@ -413,8 +432,55 @@ const titleTail = external ? title.slice(titleHead.length) : "";
 
   /* "More info": a white pill on the right of the band, blue words and arrow (owner, 2026-12-23).
      The summary is 48 px tall to tap; the pill inside it is 36 px with 14 px words. */
-  .card__more {
+  .card__foot {
+    position: relative; /* the two-state box sits on the "More info" row */
     margin-top: var(--space-1);
+  }
+
+  /* "Just sign up" / "Prep first": a rounded box at the bottom left, on the
+     same row as "More info" and exactly its height, 36 px, 2 points in from
+     the band's edge (owner, 2026-12-23, mock-ups v14 to v19). Words carry the
+     state; the colour and the dot only back them up. */
+  .card__start {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 2pt;
+    display: flex;
+    align-items: center;
+    height: var(--tap);
+    margin: 0;
+  }
+  .card__start-box {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--start-ink);
+    font-size: 0.875rem;
+    font-weight: var(--weight-strong);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .card__start-dot {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+  }
+  .card__start--go .card__start-box {
+    background: var(--start-go-bg);
+  }
+  .card__start--go .card__start-dot {
+    background: var(--start-go-dot);
+  }
+  .card__start--prep .card__start-box {
+    background: var(--start-prep-bg);
+  }
+  .card__start--prep .card__start-dot {
+    background: var(--start-prep-dot);
   }
   .card__more-summary {
     position: relative; /* over the card's link, like the heart and share buttons */
@@ -433,9 +499,10 @@ const titleTail = external ? title.slice(titleHead.length) : "";
   .card__more-button {
     display: inline-flex;
     align-items: center;
+    box-sizing: border-box;
     gap: 0.375rem;
-    min-height: 2.25rem;
-    padding: var(--space-1) 0.875rem;
+    height: 2.25rem; /* the two-state box beside it is the same height */
+    padding: 0 0.875rem;
     border-radius: 999px;
     background: var(--color-on-band);
     color: var(--color-band);

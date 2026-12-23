@@ -27,7 +27,7 @@ import { seriesByListing, seriesCardWords, seriesRows } from "../../../lib/serie
 import { mapAttrs } from "../../../lib/map-build.ts";
 import { TEAMS_FILTERS_KEY } from "../../../scripts/device.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
-import { cardNotes, cardSearchText, joinLabel, placeSpoken, placeText, whenText } from "../../../lib/words.ts";
+import { cardNotes, cardStart, cardSearchText, joinLabel, placeSpoken, placeText, whenText } from "../../../lib/words.ts";
 import { kidAttr, kidValue, seriesKid } from "../../../lib/kid.ts";
 import { listingText, shownListing } from "../../../i18n/listing-text.ts";
 import type { Opportunity, PreparedListing } from "../../../lib/types.ts";
@@ -156,6 +156,7 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
                   facts={teamFacts(e)}
                   cause={e.cause}
                   joinMethod={e.join_method}
+                  start={cardStart(tr, e)}
                   joinLabel={joinLabel(tr, e)}
                   headingLevel={2}
                 />
@@ -210,6 +211,7 @@ function teamFacts(o: PreparedListing | Opportunity): Fact[] {
                   notes={cardNotes(tr, o)}
                   cause={o.cause}
                   joinMethod={o.join_method}
+                  start={cardStart(tr, o)}
                   joinLabel={t(`filters.join.${o.join_method}`)}
                   headingLevel={2}
                 />

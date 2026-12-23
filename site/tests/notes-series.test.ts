@@ -10,7 +10,7 @@ import { astroBuild, buildFolder, removeFolder } from "./build-helper.ts";
 import { createI18n } from "../src/i18n/index.ts";
 import { foldSeries } from "../src/lib/filter-logic.ts";
 import { groupSeries, placeKey, seriesCounts, seriesOf, seriesSummary } from "../src/lib/series.ts";
-import { cardNotes, pageNotes } from "../src/lib/words.ts";
+import { cardNotes, cardStart, pageNotes } from "../src/lib/words.ts";
 import type { EventsFile, SiteSettings } from "../src/lib/types.ts";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
@@ -21,6 +21,23 @@ const languageFiles = Object.fromEntries(
 );
 const i18n = createI18n(settings, languageFiles);
 const en = i18n.translator("en");
+
+// ---- The card's two-state box (owner, 2026-12-23) ----
+
+test("the card's box says 'Prep first' for an application, required training or background checks, or an unknown way to join; 'Just sign up' otherwise", () => {
+  const es = i18n.translator("es");
+  const plain = { training_required: null, clearances_required: null } as const;
+  for (const join_method of ["drop_in", "signup"] as const) {
+    assert.deepEqual(cardStart(en, { ...plain, join_method }), { state: "go", label: "Just sign up" });
+    assert.deepEqual(cardStart(en, { join_method, training_required: false, clearances_required: false }), { state: "go", label: "Just sign up" });
+    assert.equal(cardStart(en, { ...plain, join_method, training_required: true }).state, "prep");
+    assert.equal(cardStart(en, { ...plain, join_method, clearances_required: true }).state, "prep");
+  }
+  assert.deepEqual(cardStart(en, { ...plain, join_method: "application" }), { state: "prep", label: "Prep first" });
+  assert.equal(cardStart(en, { ...plain, join_method: "unknown" }).state, "prep", "the organizer has to be asked first");
+  assert.deepEqual(cardStart(es, { ...plain, join_method: "signup" }), { state: "go", label: "Solo inscribirse" });
+  assert.deepEqual(cardStart(es, { ...plain, join_method: "application" }), { state: "prep", label: "Prepararse antes" });
+});
 
 // ---- Series: plain functions ----
 

@@ -169,6 +169,8 @@
     "hosted_by": "Hosted by {org}",
     "more_info": "More info",
     "more_info_spoken": "More info about {title}",
+    "start_go": "Just sign up",
+    "start_prep": "Prep first",
     "when": "When",
     "where": "Where",
     "place_pair": "{section} · {neighborhood}",

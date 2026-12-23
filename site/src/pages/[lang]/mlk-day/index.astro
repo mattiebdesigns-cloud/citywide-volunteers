@@ -22,7 +22,7 @@ import CardFavorite from "../../../components/CardFavorite.astro";
 import WishForm from "../../../components/WishForm.astro";
 import { MLK_FILTERS_KEY } from "../../../scripts/device.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
-import { cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, cardNotes, spotsLabel, typeLabel, whenText } from "../../../lib/words.ts";
+import { cardSearchText, businessLabel, joinLabel, placeSpoken, placeText, cardNotes, cardStart, spotsLabel, typeLabel, whenText } from "../../../lib/words.ts";
 import { kidAttr, kidValue } from "../../../lib/kid.ts";
 import { shownListing } from "../../../i18n/listing-text.ts";
 import { goodForGroups, inWeekend, localInstant, mlkDays, mlkWhere, weekendDays } from "../../../lib/mlk.ts";
@@ -149,6 +149,7 @@ const showWhere = Boolean(where.signup || where.walkUp || where.organizers.lengt
                   placeSpoken={placeSpoken(tr, e, settings)}
                   cause={e.cause}
                   joinMethod={e.join_method}
+                  start={cardStart(tr, e)}
                   joinLabel={joinLabel(tr, e)}
                   type={typeLabel(tr, e) ? e.type : undefined}
                   typeLabel={typeLabel(tr, e)}

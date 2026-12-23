@@ -685,6 +685,45 @@ test("cards: the band shows the title, organization, time and area; 'More info' 
   }
 });
 
+test("cards: a two-state box, 'Just sign up' or 'Prep first', sits on the More info row and is the button's height (owner, 2026-12-23)", () => {
+  const b = build({});
+  try {
+    const seen = new Set<string>();
+    for (const lang of ["en", "es"]) {
+      const tr = i18n.translator(lang);
+      const html = b.read(`${lang}/index.html`);
+      for (const e of sample.events) {
+        const start = html.indexOf(`data-listing-id="${e.id}"`);
+        const card = html.slice(start, html.indexOf("</article>", start));
+        const prep =
+          e.join_method === "application" || e.join_method === "unknown" || e.training_required === true || e.clearances_required === true;
+        const box = card.match(/<p class="card__start card__start--(go|prep)"[^>]*>([\s\S]*?)<\/p>/);
+        assert.ok(box, `${lang} ${e.id}: the box`);
+        assert.equal((card.match(/class="card__start /g) ?? []).length, 1, `${lang} ${e.id}: one box`);
+        assert.equal(box[1], prep ? "prep" : "go", `${lang} ${e.id}: state`);
+        // The words say the state; the dot is hidden from screen readers.
+        assert.equal(decode(box[2].replace(/<[^>]+>/g, "")).trim(), tr.t(prep ? "listing.start_prep" : "listing.start_go"));
+        assert.match(box[2], /<span class="card__start-dot"[^>]*aria-hidden="true"/);
+        // In the same wrapper as More info, before it, and outside the part that opens.
+        const foot = card.indexOf('<div class="card__foot"');
+        assert.ok(foot !== -1 && foot < card.indexOf(box[0]) && card.indexOf(box[0]) < card.indexOf('<details class="card__more"'), `${lang} ${e.id}: order`);
+        seen.add(box[1]);
+      }
+    }
+    assert.deepEqual([...seen].sort(), ["go", "prep"], "the sample shows both states");
+    const css = readFileSync(new URL("../src/components/ui/ListingCard.astro", import.meta.url), "utf8");
+    const rule = (name: string) => (css.match(new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`)) ?? ["", ""])[1];
+    // Same height as the More info button (36 px), centred on the same 48 px row, 2 points in from the edge.
+    assert.match(rule("card__start-box"), /(?<![\w-])height:\s*2\.25rem/);
+    assert.match(rule("card__more-button"), /(?<![\w-])height:\s*2\.25rem/);
+    assert.match(rule("card__start"), /(?<![\w-])height:\s*var\(--tap\)/);
+    assert.match(rule("card__start"), /inset-inline-start:\s*2pt/);
+    assert.match(rule("card__start"), /align-items:\s*center/);
+  } finally {
+    b.done();
+  }
+});
+
 test("cards and listing pages: a listing's short note is the last line under More info and the last line of 'Before you go' (owner, 2026-12-23)", () => {
   const noted = sample.events.find((e) => typeof e.note === "string" && e.note.trim() !== "");
   assert.ok(noted, "the sample has a listing with a note");
