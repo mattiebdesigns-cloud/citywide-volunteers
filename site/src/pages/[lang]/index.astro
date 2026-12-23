@@ -121,7 +121,7 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
       {
         listings.map((e) => {
           const group = series.get(e.id);
-          const words = group ? seriesCardWords(tr, e, group.members, settings) : null;
+          const words = group ? seriesCardWords(tr, group.members) : null;
           // A series card is tagged only when all its dates agree (decision 0082, settled by the builder).
           const kid = group ? seriesKid(group.members) : kidValue(e);
           return (
@@ -157,10 +157,13 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
               translatedLabel={shownListing(e, lang).translated ? t("listing.translated_automatically") : undefined}
               org={e.org_name}
               hostedBy={t("listing.hosted_by")}
-              when={words?.when ?? whenText(tr, e)}
+              moreLabel={t("listing.more_info")}
+              moreLabelSpoken={t("listing.more_info_spoken")}
+              address={e.address}
+              when={whenText(tr, e)}
               datetime={e.start}
-              place={words?.place ?? placeText(tr, e, settings)}
-              placeSpoken={words ? words.placeSpoken : placeSpoken(tr, e, settings)}
+              place={placeText(tr, e, settings)}
+              placeSpoken={placeSpoken(tr, e, settings)}
               seriesLine={words?.seriesLine}
               notes={cardNotes(tr, { ...e, kid_friendly: kid })}
               cause={e.cause}
@@ -224,6 +227,9 @@ function flexibleFacts(o: (typeof opportunities)[number]) {
               translatedLabel={shownListing(o, lang).translated ? t("listing.translated_automatically") : undefined}
               org={o.org_name}
               hostedBy={t("listing.hosted_by")}
+              moreLabel={t("listing.more_info")}
+              moreLabelSpoken={t("listing.more_info_spoken")}
+              address={o.address}
               place={placeText(tr, o, settings)}
               placeSpoken={placeSpoken(tr, o, settings)}
               flexibleLabel={t("flexible.tag")}

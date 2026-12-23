@@ -167,6 +167,8 @@
   },
   "listing": {
     "hosted_by": "Hosted by {org}",
+    "more_info": "More info",
+    "more_info_spoken": "More info about {title}",
     "when": "When",
     "where": "Where",
     "place_pair": "{section} · {neighborhood}",
@@ -902,8 +904,6 @@
     "dates": {"one": "{count} date", "other": "{count} dates"},
     "places": {"one": "{count} place", "other": "{count} places"},
     "summary": "{dates}, {places}",
-    "next": "Next: {when}",
-    "next_place": "Next place: {place}",
     "see_all": "See all {count} dates and places",
     "see_all_spoken": "See all {count} dates and places for {title}",
     "heading": "This shift has {dates} at {places}",
