@@ -9,7 +9,7 @@ _PROJECT.md sections 2 and 5; docs/briefs/phase1-home-page.md; decision 0009. Ow
 Friendly, civic, fast. The site opens straight into this week's shifts: a header, a line about rewards, quick day chips, then one column of cards. Nothing else competes for attention.
 
 - **Phone first.** Everything is designed at 360 px wide, then allowed to widen to one 40rem column.
-- **Readable at arm's length.** Body text is 18 px, and no text anywhere is smaller than 16 px (1rem).
+- **Readable at arm's length.** Body text is 18 px, and no text anywhere is smaller than 16 px (1rem), with two exceptions the owner asked for on 2026-12-23: the Filters button's label (13 px) and the By Date · Flexible Shifts · Team Shifts links (14 px).
 - **One thumb.** Every button and filter choice is at least 48 px tall. The Filters button sits at the bottom of the screen, where a thumb reaches.
 - **Fast.** System fonts, no web fonts, no images to download: the cause drawings are small inline SVG.
 - **Nothing by colour alone.** Every state and category has an icon, a shape or words as well (table below).
@@ -63,7 +63,9 @@ System fonts (the phone's own), so there is nothing to download.
 | `--text-lead` | 20 px | Card titles |
 | `--text-h3` / `--text-h2` | 22 / 26 px | Section headings ("This week's picks", "Tonight") |
 | `--text-h1` | 30 to 40 px | The listing title on its own page |
-| `--text-h1-list` | 28 to 36 px | The shift lists' heading ("Find a shift"), a touch under h1 so it does not outweigh the site's name (owner, 2026-11-30, trial) |
+| `--text-h1-list` | 26 to 34 px | The shift lists' heading ("Find a shift"), under h1 so it does not outweigh the site's name (owner, 2026-11-30, trial; 2 px smaller, owner 2026-12-23) |
+
+Smaller than their tokens on the shift lists (owner, 2026-12-23): the Menu button and the List | Map switch are 16 px, the By Date · Flexible Shifts · Team Shifts links 14 px, and the Filters button's label 13 px. Each control keeps its height.
 
 Line height 1.55 for body text, 1.25 for headings. Links are always underlined.
 

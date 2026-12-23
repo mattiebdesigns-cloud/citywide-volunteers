@@ -166,6 +166,10 @@ const logoSvg = logo.replace(/<!--[\s\S]*?-->\s*/g, "");
       justify-self: end;
     }
   }
+  /* 16 px, 2 px under other buttons (owner, 2026-12-23). The button stays 48 px tall. */
+  .site-header__menu :global(.site-header__menu-button) {
+    font-size: 1rem;
+  }
   .site-header__menu :global(.site-header__menu-button[hidden]) {
     display: none;
   }

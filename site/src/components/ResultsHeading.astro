@@ -72,6 +72,8 @@ const tr = translator(lang);
   /* Never squeezed: keeps its full size, or moves to the next line. */
   .results-heading :global(.results-heading__filters) {
     flex: none;
+    /* 13 px, 5 px under other buttons (owner, 2026-12-23). The button stays 48 px tall. */
+    font-size: 0.8125rem;
   }
   .results-heading :global(.results-heading__filters[hidden]) {
     display: none;
