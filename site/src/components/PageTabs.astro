@@ -73,7 +73,8 @@ const items = [
     flex: 1;
     align-items: center;
     justify-content: center;
-    min-height: 2.75rem;
+    /* 38 px tall, was 44: the pills shrink with their text (owner, 2026-12-23). */
+    min-height: 2.375rem;
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-pill);
     /* 14 px, 2 px smaller (owner, 2026-12-23). */
