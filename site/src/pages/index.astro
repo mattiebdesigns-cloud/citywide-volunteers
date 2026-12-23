@@ -1,70 +1,228 @@
 ---
 /**
- * The site's front door. Sends the visitor to their language's home page:
- * their saved choice first, then their browser's languages, then the city's
- * default language (PROJECT.md 5). This happens in the browser; no request
- * carries the choice. Without JavaScript, the page lists each language.
+ * The site's front door (PROJECT.md 2 and 5; decisions 0081 and 0088).
+ *
+ * A visitor whose browser runs scripts is still sent straight to their
+ * language's home page: their saved choice first, then their browser's
+ * languages, then the city's default language. This happens in the browser;
+ * no request carries the choice.
+ *
+ * Since decision 0088 (owner, 2026-12-23) the page itself is a real page, for
+ * readers that run no scripts: some search engines, AI tools, link previews
+ * and people with scripts off. In the default language it says what the site
+ * is, links to each way of finding a shift, and lists the next few shifts.
+ * Each other language gets a short section of its own, in that language.
+ * Search engines are still pointed to the default language's home page as
+ * the page to list (decision 0081).
  */
-import "../styles/global.css";
-import SvgSprite from "../components/ui/SvgSprite.astro";
-import TestBanner from "../components/ui/TestBanner.astro";
-import PreviewTags from "../components/PreviewTags.astro";
-import { paths, siteData, topLineLink } from "../lib/site.ts";
+import Base from "../layouts/Base.astro";
+import Button from "../components/ui/Button.astro";
+import { paths, siteData } from "../lib/site.ts";
 import { STORAGE_KEY } from "../i18n/index.ts";
+import { shownListing } from "../i18n/listing-text.ts";
+import { mlkDays, promoteNow, weekendWords } from "../lib/mlk.ts";
+import { isSensitive } from "../lib/prepare.ts";
+import { seriesByListing } from "../lib/series.ts";
+import { placeText, whenText } from "../lib/words.ts";
 
-const { i18n, settings, testBuild, openToSearch, siteUrl } = siteData();
-const tr = i18n.translator(i18n.defaultLanguage);
+const { i18n, settings, listings, builtAt, testBuild } = siteData();
+const lang = i18n.defaultLanguage;
+const tr = i18n.translator(lang);
+const t = tr.t;
 const homes = Object.fromEntries(i18n.languages.map((code) => [code, paths.home(code)]));
-const absolute = (path: string) => (siteUrl ? siteUrl + path : path);
-const config = { available: i18n.languages, fallback: i18n.defaultLanguage, homes, key: STORAGE_KEY };
+const others = i18n.languages.filter((code) => code !== lang);
+const config = { available: i18n.languages, fallback: lang, homes, key: STORAGE_KEY };
+
+// The same cards the home page shows at first: one per recurring series, soonest first.
+const series = seriesByListing(listings);
+const shownFirst = listings.filter((e) => !series.has(e.id) || series.get(e.id)!.members[0].id === e.id);
+// The next few shifts. A sensitive listing (PROJECT.md 8.1) is never named here:
+// this page is written for search engines and AI tools, which its own page keeps out.
+const NEXT = 3;
+const next = shownFirst.filter((e) => !isSensitive(e)).slice(0, NEXT);
+
+const days = mlkDays();
+const mlkOpen = promoteNow(builtAt, settings.site.timezone, days);
+const ways = [
+  { href: paths.home(lang), label: t("home.dated_link"), note: t("front_door.ways.dated") },
+  { href: paths.homeMap(lang), label: t("map.view_map"), note: t("front_door.ways.map") },
+  { href: paths.flexible(lang), label: t("home.flexible_link"), note: t("front_door.ways.flexible") },
+  { href: paths.teams(lang), label: t("home.teams_link"), note: t("front_door.ways.teams") },
+  // Only on the days the header links to it (src/data/mlk-day.json).
+  ...(mlkOpen ? [{ href: paths.mlk(lang), label: t("mlk.nav"), note: t("front_door.ways.mlk", weekendWords(tr.lang, days)) }] : []),
+];
 ---
 
-<!doctype html>
-<html lang={tr.lang}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>{tr.t("site.home_title")}</title>
-    <meta name="description" content={tr.t("site.description")} />
-    {!openToSearch && <meta name="robots" content="noindex, nofollow" />}
-    {/* This page only sends people on, so search engines list the default language's home page in its place (decision 0081). */}
-    {siteUrl && openToSearch && <link rel="canonical" href={siteUrl + homes[i18n.defaultLanguage]} />}
-    <PreviewTags lang={i18n.defaultLanguage} path="/" />
-    {i18n.languages.map((code) => <link rel="alternate" hreflang={code} href={absolute(homes[code])} />)}
-    <link rel="alternate" hreflang="x-default" href={absolute(homes[i18n.defaultLanguage])} />
-    <script is:inline define:vars={{ config }}>
-      (function () {
-        var stored = null;
-        try { stored = localStorage.getItem(config.key); } catch (e) {}
-        var candidates = [stored].concat(navigator.languages || [navigator.language]);
-        for (var i = 0; i < candidates.length; i++) {
-          if (!candidates[i]) continue;
-          var code = String(candidates[i]).toLowerCase().split(/[-_]/)[0];
-          if (config.available.indexOf(code) !== -1) { location.replace(config.homes[code]); return; }
+<Base lang={lang} alternates={homes} path="/" canonicalPath={homes[lang]}>
+  <script is:inline slot="head" define:vars={{ config }}>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem(config.key); } catch (e) {}
+      var candidates = [stored].concat(navigator.languages || [navigator.language]);
+      for (var i = 0; i < candidates.length; i++) {
+        if (!candidates[i]) continue;
+        var code = String(candidates[i]).toLowerCase().split(/[-_]/)[0];
+        if (config.available.indexOf(code) !== -1) { location.replace(config.homes[code]); return; }
+      }
+      location.replace(config.homes[config.fallback]);
+    })();
+  </script>
+  <div class="page front-door">
+    <section aria-labelledby="front-door-name">
+      <h1 id="front-door-name">{tr.setting(settings.site.name)}</h1>
+      <p class="front-door__tagline">{t("site.tagline")}</p>
+      <p class="front-door__lede">{t("site.description")}</p>
+      <div class="front-door__actions">
+        <Button href={homes[lang]} data-store-lang={lang}>{t("filters.heading")}</Button>
+        {
+          others.map((code) => (
+            <Button variant="secondary" href={homes[code]} lang={code} hreflang={code} data-store-lang={code}>
+              {i18n.translator(code).t("front_door.other_language_button", {
+                action: i18n.translator(code).t("filters.heading"),
+                language: i18n.languageName(code),
+              })}
+            </Button>
+          ))
         }
-        location.replace(config.homes[config.fallback]);
-      })();
-    </script>
-  </head>
-  <body>
-    <SvgSprite />
-    {testBuild && <TestBanner link={topLineLink(i18n.defaultLanguage)} />}
-    <main class="page">
-      <h1>{tr.setting(settings.site.name)}</h1>
-      <nav aria-label={tr.t("language.choose")}>
-        <ul>
-          {
-            i18n.languages.map((code) => (
-              <li>
-                <a href={homes[code]} lang={code} hreflang={code}>
-                  {i18n.languageName(code)}
+      </div>
+      <p class="front-door__count muted">{tr.plural("front_door.count", shownFirst.length)}</p>
+    </section>
+
+    <section aria-labelledby="front-door-ways">
+      <h2 id="front-door-ways">{t("front_door.ways_heading")}</h2>
+      <ul class="front-door__list">
+        {
+          ways.map((way) => (
+            <li class="front-door__row">
+              <a class="front-door__link" href={way.href}>{way.label}</a>
+              <span class="front-door__note muted">{way.note}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      next.length > 0 && (
+        <section aria-labelledby="front-door-next">
+          <h2 id="front-door-next">{t("front_door.next_heading")}</h2>
+          <ul class="front-door__list">
+            {next.map((e) => (
+              <li class="front-door__row">
+                <a class="front-door__link" href={paths.listing(lang, e.id)} lang={shownListing(e, lang).title.lang}>
+                  {shownListing(e, lang).title.text}
                 </a>
+                <span class="front-door__note muted" lang={e.listing_language}>{e.org_name}</span>
+                <span class="front-door__note muted">
+                  <time datetime={e.start}>{whenText(tr, e)}</time>
+                </span>
+                <span class="front-door__note muted">{placeText(tr, e, settings)}</span>
               </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </main>
-  </body>
-</html>
+            ))}
+          </ul>
+          <a class="front-door__all" href={homes[lang]}>{tr.plural("front_door.see_all", shownFirst.length)}</a>
+        </section>
+      )
+    }
+
+    {
+      others.map((code) => {
+        const other = i18n.translator(code);
+        return (
+          <section class="front-door__other" lang={code} aria-labelledby={`front-door-${code}`}>
+            <h2 id={`front-door-${code}`}>{other.t("front_door.in_language")}</h2>
+            <p>{other.t("site.tagline")}</p>
+            <p>{other.t("site.description")}</p>
+            <Button variant="secondary" href={homes[code]} hreflang={code} data-store-lang={code}>
+              {other.t("filters.heading")}
+            </Button>
+          </section>
+        );
+      })
+    }
+
+    {/* In a normal build the footer carries this sentence (components/SiteFooter.astro). */}
+    {testBuild && <p class="front-door__sources muted">{t("site.footer_sources")}</p>}
+  </div>
+</Base>
+
+<style>
+  .front-door {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block: var(--space-5) var(--space-6);
+  }
+  .front-door h1 {
+    margin: 0 0 var(--space-2);
+  }
+  .front-door h2 {
+    margin: 0 0 var(--space-3);
+  }
+  .front-door__tagline {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-heading);
+    font-size: var(--text-lead);
+    font-weight: var(--weight-strong);
+    line-height: var(--leading-tight);
+  }
+  .front-door__lede {
+    margin: 0;
+  }
+  /* Two buttons side by side when there is room, one under the other on a narrow phone. */
+  .front-door__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+  .front-door__actions > :global(.btn) {
+    flex: 1 1 14rem;
+    max-width: 20rem;
+  }
+  .front-door__count {
+    margin: var(--space-3) 0 0;
+  }
+  /* A white panel of rows, each a link with a line or more of plain words under it. */
+  .front-door__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-soft);
+    border-radius: var(--radius);
+  }
+  .front-door__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: var(--space-3) var(--space-4);
+  }
+  .front-door__row + .front-door__row {
+    border-top: 1px solid var(--color-line-soft);
+  }
+  /* 48 px tap targets, like every link that stands alone. */
+  .front-door__link,
+  .front-door__all {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: var(--tap);
+    font-weight: var(--weight-strong);
+  }
+  .front-door__all {
+    margin-top: var(--space-2);
+  }
+  /* The other language's section: the pale blue of the "Who can come" notes. Ink on it 13.8:1. */
+  .front-door__other {
+    padding: var(--space-4);
+    background: var(--note-who-bg);
+    border-radius: var(--radius);
+  }
+  .front-door__other p {
+    margin: 0 0 var(--space-3);
+  }
+  .front-door__sources {
+    margin: 0;
+  }
+</style>

@@ -919,5 +919,26 @@
     "tag_assumed": "Kid friendly (our guess)",
     "tag_teen": "Teen",
     "assumed_note": "This is our guess from the kind of work. Check with the organization before you bring children."
+  },
+  "front_door": {
+    "count": {
+      "one": "{count} shift on the calendar today.",
+      "other": "{count} shifts on the calendar today."
+    },
+    "other_language_button": "{action} ({language})",
+    "ways_heading": "Ways to find a shift",
+    "ways": {
+      "dated": "Every shift with a day and time, soonest first.",
+      "map": "Find one near you.",
+      "flexible": "No set dates or times. You choose a time with the organization.",
+      "teams": "For a team, not one person. Bring your team and sign up together.",
+      "mlk": "Shifts on the weekend of {from} to {to}."
+    },
+    "next_heading": "Coming up next",
+    "see_all": {
+      "one": "See the {count} shift",
+      "other": "See all {count} shifts"
+    },
+    "in_language": "In English"
   }
 }

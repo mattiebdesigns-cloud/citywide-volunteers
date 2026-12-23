@@ -925,5 +925,26 @@
     "tag_assumed": "Apto para niños (según creemos)",
     "tag_teen": "Para adolescentes",
     "assumed_note": "Lo creemos por el tipo de trabajo. Consulte con la organización antes de ir con niños."
+  },
+  "front_door": {
+    "count": {
+      "one": "{count} turno en el calendario hoy.",
+      "other": "{count} turnos en el calendario hoy."
+    },
+    "other_language_button": "{action} ({language})",
+    "ways_heading": "Formas de buscar un turno",
+    "ways": {
+      "dated": "Todos los turnos con día y hora, primero los más próximos.",
+      "map": "Encuentre uno cerca de usted.",
+      "flexible": "Sin fechas ni horarios fijos. Usted elige un horario con la organización.",
+      "teams": "Para un equipo, no para una sola persona. Venga con su equipo e inscríbanse juntos.",
+      "mlk": "Turnos del fin de semana del {from} al {to}."
+    },
+    "next_heading": "Próximos turnos",
+    "see_all": {
+      "one": "Ver {count} turno",
+      "other": "Ver los {count} turnos"
+    },
+    "in_language": "En español"
   }
 }

@@ -165,7 +165,7 @@ test("pages are light by default, say we have our own dark colours, and apply a 
     const html = readFileSync(p, "utf8");
     if (!html.includes("<head>")) continue;
     assert.match(html, /<meta name="color-scheme" content="light dark"\s*\/?>/, p.slice(out.length));
-    // Pages built on the site's layout (the root language page and 404 have their own frame).
+    // Only pages built on the site's layout (every page with the site header).
     if (!html.includes('class="site-header"')) continue;
     assert.match(html, /<html[^>]*data-theme="light"/, p.slice(out.length));
     if (!p.includes("medicaid-hours")) {

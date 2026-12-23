@@ -61,6 +61,8 @@ An open build:
 
 Pages that stay out of search results even then (`noindex`): **a sensitive listing's own page** (PROJECT.md 8.1), which is also left out of the site map and gets no `Event` block; "page not found"; the contact form's thank-you page. Sensitive listings still appear in the lists on the home, Teams, Flexible and special-day pages, as they do for every visitor. `noindex` asks search engines not to list a page; it does not stop a crawler that is let in from reading it.
 
+**The front door (decision 0088).** The page at the site's bare address (`src/pages/index.astro`) still sends a visitor whose browser runs scripts straight to their language's home page. For readers that run no scripts (some search engines, AI tools, link previews, people with scripts off) it is a real page in the default language: the site's name and what it is, a button per language, a link to each way of finding a shift, the next three shifts, and a short section in each other language. A sensitive listing is never named there. Search engines are still told to list the default language's home page in its place (`canonicalPath` in `src/layouts/Base.astro`), and a hidden build keeps it out of search like every page.
+
 The link preview is unchanged (owner, Q38): no listing's title, date or organization is in any `<meta>` tag, and the `Event` block sits in the page body, not the head. Page titles are "page name - site name" (`site.page_title`); the home page's is `site.home_title`. The code is in `src/lib/findable.ts`.
 
 ### Home page filters
@@ -151,7 +153,7 @@ npm run check:strings  # after a build: any interface text missing from src/i18n
 
 | Folder | What is in it | Who looks after it |
 |---|---|---|
-| `src/pages/` | Root page (sends people to their language), home page, listing pages, 404, robots.txt, sitemap.xml | calendar site |
+| `src/pages/` | Front door (sends people to their language; a real page for readers that run no scripts), home page, listing pages, 404, robots.txt, sitemap.xml | calendar site |
 | `src/layouts/`, `src/components/*.astro` | Page frame, header, language switch, filter panel | calendar site |
 | `src/lib/` | Reading the inputs, time zones, filters, the calendar file, listing words | calendar site |
 | `src/scripts/` | Browser code: filters, heart, share, add to calendar | calendar site |

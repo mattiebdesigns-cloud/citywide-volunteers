@@ -289,7 +289,7 @@ test("test build with a site address: home, listing, sensitive listing, root, 40
       }
     }
 
-    // Root language picker and 404: home-style, in English.
+    // Front door and 404: home-style, in English.
     for (const page of ["index.html", "404.html"]) {
       const tags = tagsIn(b.read(page));
       assert.equal(one(tags, "og:title"), en.setting(settings.site.name), page);
@@ -298,6 +298,9 @@ test("test build with a site address: home, listing, sensitive listing, root, 40
       assert.equal(one(tags, "og:image"), `${URL_}/og/en.png`, page);
       assert.equal(one(tags, "og:url"), `${URL_}/`, page);
     }
+    // The front door is a real page now (decision 0088), and a hidden build still keeps it out of search.
+    assert.match(b.read("index.html"), /<meta name="robots" content="noindex, nofollow"/);
+    assert.doesNotMatch(b.read("index.html"), /rel="canonical"|application\/ld\+json/);
 
     assert.equal(b.read("robots.txt"), robotsTxt(true));
     // Hidden from search: no site map, and nothing on the home page for search engines.
@@ -381,7 +384,8 @@ test("test build open to search (decision 0081): every crawler in, site map, tru
       assert.ok(headOf(b.read(`${lang}/flexible/index.html`)).includes(`<meta name="description" content="${tr.t("flexible.intro")}"`));
     }
 
-    // The front door sends people on, so it names the default language's home page as the page to list.
+    // The front door sends people on, so it names the default language's home page as the page to list
+    // (it is a real page for readers that run no scripts: decision 0088, tested at the end of this file).
     const root = b.read("index.html");
     assert.doesNotMatch(root, /noindex/);
     assert.ok(root.includes(`<link rel="canonical" href="${URL_}/en/"`));
@@ -1886,5 +1890,111 @@ test("search script sends nothing, stores nothing, never changes the address", (
   for (const file of ["src/scripts/filters.ts", "src/scripts/flexible-filters.ts"]) {
     const code = readFileSync(join(site, file), "utf8");
     for (const call of code.matchAll(/writeFilters\(([^)]*)\)/g)) assert.doesNotMatch(call[1], /search|query/, `${file}: ${call[0]}`);
+  }
+});
+
+// ---- The front door (decision 0088) ----
+
+test("front door (decision 0088): a real page for readers that run no scripts; visitors with scripts are still sent on", () => {
+  // The soonest plain shift is flagged sensitive (PROJECT.md 8.1), so "never named on the front door" is
+  // tested on the listing that would otherwise come first.
+  const byStart = (a: { start: string }, c: { start: string }) => Date.parse(a.start) - Date.parse(c.start);
+  const plainOnes = sample.events.filter((e) => e.sensitive !== true && e.type !== "protest_action").sort(byStart);
+  const flagged = plainOnes[0];
+  const expected = plainOnes.slice(1, 4);
+  assert.ok(expected.length >= 1, "the sample has plain listings left to show");
+  const b = build({ PV_TEST_BUILD: "1", PV_FINDABLE: "1", PV_SITE_URL: URL_ }, (file) => {
+    file.events.find((e) => e.id === flagged.id)!.sensitive = true;
+  });
+  try {
+    const en = i18n.translator("en");
+    const es = i18n.translator("es");
+    const root = b.read("index.html");
+    const head = root.slice(0, root.indexOf("</head>"));
+
+    // People whose browser runs scripts go straight to their language, as before; the saved choice is read
+    // in the browser only. Search engines are still pointed to the default language's home page (decision 0081).
+    assert.match(head, /location\.replace\(/);
+    assert.ok(head.includes("cvh.language"), "the saved language choice is still read");
+    assert.ok(head.includes(`<link rel="canonical" href="${URL_}/en/"`));
+    assert.doesNotMatch(root, /noindex/);
+
+    // The site's own frame: skip link first, the strip, the header with its language switch, the footer.
+    assert.match(root, /<html[^>]*lang="en"/);
+    assert.ok(root.indexOf('class="skip-link') !== -1 && root.indexOf('class="skip-link') < root.indexOf('class="test-banner'));
+    assert.ok(root.includes('class="site-header"') && root.includes("<footer"));
+
+    const main = root.slice(root.indexOf("<main"), root.indexOf("</main>"));
+    const words = text(main);
+    assert.doesNotMatch(words, /front_door\.|[{}]/, "no missing string and no empty placeholder");
+    assert.equal(main.match(/<h1\b/g)?.length, 1, "one main heading");
+    assert.equal(text(main.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)![1]), en.setting(settings.site.name));
+    for (const key of ["site.tagline", "site.description", "front_door.ways_heading", "front_door.next_heading", "site.footer_sources"]) {
+      assert.ok(words.includes(en.t(key)), key);
+    }
+
+    /** Links inside the page's main part that go to one address. */
+    const links = (href: string) =>
+      [...main.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter((m) => m[1].includes(`href="${href}"`)).map((m) => ({ attrs: m[1], words: text(m[2]) }));
+
+    // One button per language, each in its own language; a click remembers the choice like the language switch.
+    assert.ok(links("/en/").some((a) => a.words === en.t("filters.heading") && a.attrs.includes('data-store-lang="en"')), "English button");
+    const spanishButton = es.t("front_door.other_language_button", { action: es.t("filters.heading"), language: i18n.languageName("es") });
+    assert.equal(spanishButton, "Buscar un turno (Español)");
+    assert.ok(
+      links("/es/").some((a) => a.words === spanishButton && a.attrs.includes('lang="es"') && a.attrs.includes('data-store-lang="es"')),
+      "Spanish button, marked as Spanish",
+    );
+
+    // Each way of finding a shift: a link with the site's own name for it, and a plain line under it.
+    for (const [href, label, note] of [
+      ["/en/", "home.dated_link", "front_door.ways.dated"],
+      ["/en/#map", "map.view_map", "front_door.ways.map"],
+      ["/en/flexible/", "home.flexible_link", "front_door.ways.flexible"],
+      ["/en/teams/", "home.teams_link", "front_door.ways.teams"],
+    ]) {
+      assert.ok(links(href).some((a) => a.words === en.t(label)), `${href}: ${label}`);
+      assert.ok(words.includes(en.t(note)), note);
+    }
+    // The MLK Day of Service page, only on the days the header links to it.
+    const mlkWin = mlkDays();
+    const builtOn = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    const mlkOpen = builtOn >= mlkWin.promote_from && builtOn <= mlkWin.promote_until;
+    assert.equal(links("/en/mlk-day/").some((a) => a.words === en.t("mlk.nav")), mlkOpen, "the MLK link shows only in its window");
+    assert.equal(words.includes(en.t("front_door.ways.mlk", weekendWords("en", mlkWin))), mlkOpen);
+
+    // The count is the home page's own count.
+    const home = b.read("en/index.html");
+    const count = Number(text(home.match(/<p[^>]*id="results-count"[^>]*>([\s\S]*?)<\/p>/)![1]).match(/\d+/)![0]);
+    assert.ok(count >= expected.length);
+    assert.ok(words.includes(en.plural("front_door.count", count)), "the count line");
+    assert.ok(links("/en/").some((a) => a.words === en.plural("front_door.see_all", count)), "the link to every shift");
+
+    // The next shifts, soonest first, each with its organization, its day and time and its place.
+    const next = [...main.matchAll(/<a\b[^>]*href="\/en\/listing\/([^"/]+)\/"[^>]*>/g)].map((m) => m[1]);
+    assert.deepEqual(next, expected.map((e) => e.id));
+    assert.equal(main.match(/<time\b/g)?.length, expected.length);
+    for (const e of expected) {
+      const link = links(`/en/listing/${e.id}/`)[0];
+      assert.equal(link.words, e.title);
+      // A title in the organization's own language is marked with that language.
+      assert.ok(link.attrs.includes(`lang="${e.listing_language}"`), `${e.id}: title language`);
+      assert.ok(words.includes(e.org_name), `${e.id}: organization`);
+      assert.ok(main.includes(`<time datetime="${shift(e.start)}"`), `${e.id}: start time`);
+    }
+    // A sensitive listing is on the home page's list but is never named here.
+    for (const hiddenOne of [flagged, sensitive!]) {
+      assert.ok(home.includes(`/en/listing/${hiddenOne.id}/`), `${hiddenOne.id} is on the home page`);
+      assert.ok(!main.includes(hiddenOne.id), `${hiddenOne.id} is not on the front door`);
+    }
+
+    // The other language's own section, in that language.
+    const other = main.match(/<section\b([^>]*class="front-door__other[^"]*"[^>]*)>([\s\S]*?)<\/section>/);
+    assert.ok(other, "a section for Spanish");
+    assert.ok(other[1].includes('lang="es"'));
+    for (const key of ["front_door.in_language", "site.tagline", "site.description"]) assert.ok(text(other[2]).includes(es.t(key)), key);
+    assert.ok(/<a\b[^>]*href="\/es\/"/.test(other[2]) && text(other[2]).includes(es.t("filters.heading")));
+  } finally {
+    b.done();
   }
 });
