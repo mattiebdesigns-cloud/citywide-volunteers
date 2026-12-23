@@ -83,20 +83,12 @@ export function seriesRows(
   }));
 }
 
-/** What a card of a series says (design note 3A): "Next: ...", "Next place: ...", "9 dates, 8 places". */
+/** What a card of a series adds under "More info": "9 dates, 8 places". The card shows the next date and place as they are, with no "Next:" in front (owner, 2026-12-23). */
 export function seriesCardWords(
   tr: Translator,
-  e: PreparedListing,
   members: readonly PreparedListing[],
-  settings: Pick<SiteSettings, "sections">,
-): { when: string; place: string; placeSpoken: string; seriesLine: string } {
-  const spoken = placeSpoken(tr, e, settings);
-  return {
-    when: tr.t("series.next", { when: whenText(tr, e) }),
-    place: tr.t("series.next_place", { place: placeText(tr, e, settings) }),
-    placeSpoken: spoken ? tr.t("series.next_place", { place: spoken }) : "",
-    seriesLine: seriesSummary(tr, seriesCounts(members)),
-  };
+): { seriesLine: string } {
+  return { seriesLine: seriesSummary(tr, seriesCounts(members)) };
 }
 
 /** Each listing id in a series of two or more dates, with its series id and every date of the series. */

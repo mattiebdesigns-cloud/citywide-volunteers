@@ -472,7 +472,12 @@ test("cards show the hosting organization as it writes it, marked with the listi
         const [before, after] = tr.t("listing.hosted_by").split("{org}");
         const line = card.match(/<p class="card__line card__host[^"]*"[^>]*>([\s\S]*?)<\/p>/);
         assert.ok(line, `${lang} ${e.id}: host line`);
-        assert.equal(decode(line[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(), `${before}${org}${after}`.trim());
+        // What a screen reader says: "Hosted by <name>". The two dots are for the eye only (owner, 2026-12-23).
+        const spoken = line[1].replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, "");
+        assert.equal(decode(spoken.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(), `${before}${org}${after}`.trim());
+        // What the eye sees: the name between two dots, with "Hosted by" kept for screen readers.
+        const seen = line[1].replace(/<span class="sr-only"[^>]*>[^<]*<\/span>/g, "");
+        assert.equal(decode(seen.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(), `• ${org} •`);
         // The name carries the listing's own language, like the title.
         assert.match(line[1], new RegExp(`<span lang="${e.listing_language}"[^>]*>${org.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</span>`));
         // Under the title and before the time and place lines.
@@ -624,6 +629,59 @@ test("Flexible page: campaigns switched off leave no campaign opportunity in the
   } finally {
     b.done();
     done();
+  }
+});
+
+test("cards: the band shows the title, organization, time and area; 'More info' opens the address, the dates line and the pills (owner, 2026-12-23)", () => {
+  const b = build({});
+  try {
+    for (const lang of ["en", "es"]) {
+      const tr = i18n.translator(lang);
+      const html = b.read(`${lang}/index.html`);
+      for (const e of sample.events) {
+        const start = html.indexOf(`data-listing-id="${e.id}"`);
+        const card = html.slice(start, html.indexOf("</article>", start));
+        // One closed <details> per card: it works without scripts, with a finger, the keyboard and a screen reader.
+        assert.equal((card.match(/<details class="card__more"/g) ?? []).length, 1, `${lang} ${e.id}: one More info`);
+        assert.doesNotMatch(card, /<details class="card__more"[^>]*\bopen\b/, `${lang} ${e.id}: closed at first`);
+        const at = card.indexOf('<details class="card__more"');
+        const top = card.slice(0, at);
+        const more = card.slice(at, card.indexOf("</details>", at));
+        // The button: the words for the eye, and "More info about <title>" for screen readers.
+        const summary = more.slice(more.indexOf("<summary"), more.indexOf("</summary>"));
+        assert.match(summary, new RegExp(`<span aria-hidden="true"[^>]*>${tr.t("listing.more_info")}</span>`));
+        const [mb, ma] = tr.t("listing.more_info_spoken").split("{title}");
+        const spoken = summary.match(/<span class="sr-only"[^>]*>([\s\S]*?)<\/span>\s*<\/span>/);
+        assert.ok(spoken, `${lang} ${e.id}: spoken name`);
+        assert.ok(decode(spoken[1].replace(/<[^>]+>/g, "")).startsWith(mb) && decode(spoken[1].replace(/<[^>]+>/g, "")).endsWith(ma));
+        // Above the button: title, organization, time, area. No pills and no address there.
+        assert.ok(top.includes("card__title") && top.includes("card__host") && top.includes("<time"), `${lang} ${e.id}: basics above`);
+        assert.ok(!top.includes('class="pill') && !top.includes("card__pills"), `${lang} ${e.id}: no pills above the button`);
+        assert.ok(!top.includes("card__address"), `${lang} ${e.id}: no address above the button`);
+        // Under the button: how to join, always; the street address when the listing has one.
+        assert.ok(more.includes("pill--join"), `${lang} ${e.id}: join pill under More info`);
+        const address = (e.address ?? "").trim();
+        if (address) {
+          const line = more.match(/<p class="card__line card__address"[^>]*>([\s\S]*?)<\/p>/);
+          assert.ok(line, `${lang} ${e.id}: address line`);
+          assert.equal(decode(line[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(), address);
+        } else {
+          assert.ok(!more.includes("card__address"), `${lang} ${e.id}: no empty address line`);
+        }
+      }
+    }
+    const css = readFileSync(new URL("../src/components/ui/ListingCard.astro", import.meta.url), "utf8");
+    // The button sits over the card's link and is 48 px tall to tap; a series' list of dates waits until it is open.
+    const summary = css.match(/\.card__more-summary\s*\{([^}]*)\}/);
+    assert.ok(summary && /z-index:\s*2/.test(summary[1]) && /min-height:\s*var\(--tap\)/.test(summary[1]));
+    assert.match(css, /li:has\(\.card__more:not\(\[open\]\)\) > \.series-dates\)\s*\{\s*display:\s*none/);
+    // No "Next:" in front of a series card's date and place any more.
+    for (const lang of ["en", "es"]) {
+      const keys = JSON.parse(readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), "utf8"));
+      assert.ok(!("next" in keys.series) && !("next_place" in keys.series), `${lang}: no Next labels`);
+    }
+  } finally {
+    b.done();
   }
 });
 

@@ -167,6 +167,8 @@
   },
   "listing": {
     "hosted_by": "Organiza: {org}",
+    "more_info": "Más información",
+    "more_info_spoken": "Más información sobre {title}",
     "when": "Cuándo",
     "where": "Dónde",
     "place_pair": "{section} · {neighborhood}",
@@ -908,8 +910,6 @@
     "dates": {"one": "{count} fecha", "other": "{count} fechas"},
     "places": {"one": "{count} lugar", "other": "{count} lugares"},
     "summary": "{dates}, {places}",
-    "next": "Próxima: {when}",
-    "next_place": "Próximo lugar: {place}",
     "see_all": "Ver las {count} fechas y lugares",
     "see_all_spoken": "Ver las {count} fechas y lugares de {title}",
     "heading": "Este turno tiene {dates} en {places}",

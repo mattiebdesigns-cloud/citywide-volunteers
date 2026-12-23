@@ -102,7 +102,13 @@ Every word comes in through props or the slot, already translated with `site/src
 Every icon and cause drawing, drawn once as a hidden SVG that `Icon` and `CauseArt` point to. Put `<SvgSprite />` first inside `<body>` in the main layout. **Without it, icons and drawings do not show.** It keeps a page of 300 cards at about 2.6 KB per card (about 775 KB before compression), where copying each drawing into every card would be several times that.
 
 ### `ListingCard`
-One listing in the home list: cause drawing on top, a solid dark band of real text over its lower edge (title, when, where, how to join, type, business-led tag), the spots badge at top left, and heart and share at top right. The whole card links to the detail page, and the two buttons work on their own.
+One listing in the home list: cause drawing on top, a solid dark band of real text over its lower edge, the spots badge at top left, and heart and share at top right. The whole card links to the detail page, and the buttons work on their own.
+
+The simpler card (owner, 2026-12-23, after mock-ups v3 to v13): the band shows only the title, the organization, the date and time, and the area. The organization's name is centered between two dots; "Hosted by" stays for screen readers. A series card shows its next date and place with no "Next:" in front. A **More info** button on the right opens the rest inside the band: the street address (when the listing has one), a flexible card's fact lines, a series' "9 dates, 8 places" line, and every pill (how to join, the notes, type, business-led tag). A series' "See all dates and places" list under the card shows only while More info is open.
+
+- The button is a native `<details>` summary: it opens with a finger, Enter or Space and a screen reader, and works without scripts. Screen readers hear "More info about" and the title in its own language (`listing.more_info_spoken`).
+- Looks: a white pill (`--color-on-band`) with the band's blue words (`--color-band`, 14.5:1 light, 12.1:1 dark) and a chevron that turns when open. The pill is 36 px tall with 14 px words (the owner's size, under the 16 px floor); its summary is 48 px tall to tap and sits over the card's link (`z-index: 2`). The focus ring is coral, on the pill.
+- Pass `moreLabel={t("listing.more_info")}`, `moreLabelSpoken={t("listing.more_info_spoken")}` and `address={e.address}`.
 
 ```astro
 <ListingCard
@@ -185,6 +191,7 @@ New icons: `steps`, `orientation`, `idcheck`, `age`, `welcome`, `repeat`, `pins`
 ### Series card and closed-until-tapped lists (decision 0066 item 3; owner Q275 (a))
 
 - `Disclosure`: a native `<details>`, closed at first. The summary is underlined link-coloured words with a chevron that turns when open; at least 48 px tall. `attached` tucks it under a card (the card needs `position: relative; z-index: 1`).
+- On the lists, a series card's `Disclosure` is hidden until the card's More info is open (owner, 2026-12-23): `li:has(.card__more:not([open])) > .series-dates { display: none; }` in `ListingCard.astro`.
 - `styles/date-rows.css`: `.date-rows` (the `<ol>`), `.date-row`, `.date-row__link`, `.date-row__when` (underlined when a link), `.date-row__where` (pin icon), `.date-row__status`, `.date-row--current` (thick start bar plus "(this date)" in words), and `.series-line` ("9 dates, 8 places" with the `repeat` icon on the band).
 
 ## Header logo (owner's pick A4, 2026-11-10)
