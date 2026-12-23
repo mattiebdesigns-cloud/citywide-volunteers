@@ -55,6 +55,7 @@ const shown = shownListing(e, lang);
 const originalLines = [
   shown.title.translated ? { parts: splitAround(t("listing.original_title"), "title"), text: shown.title } : null,
   shown.team_task?.translated ? { parts: splitAround(t("teams.task"), "task"), text: shown.team_task } : null,
+  shown.note?.translated ? { parts: splitAround(t("listing.original_note"), "note"), text: shown.note } : null,
 ].filter((x) => x !== null);
 // The organization's name is its own wording, so it carries the listing's language.
 const [hostBefore, hostAfter] = splitAround(t("listing.hosted_by"), "org");
@@ -247,11 +248,13 @@ const reportHref =
       </dl>
 
       {
-        groups.before.length > 0 && (
+        (groups.before.length > 0 || shown.note) && (
           <NoteGroup group="before" heading={t("notes.before.heading")}>
             {groups.before.map((n) => (
               <NoteItem icon={n.icon} label={n.label} needs={n.needs} />
             ))}
+            {/* The listing's short note, such as "40-hour training" (owner, 2026-12-23): the last line of the group. */}
+            {shown.note && <NoteItem icon="info" label={shown.note.text} lang={shown.note.lang} class="listing__note" />}
           </NoteGroup>
         )
       }

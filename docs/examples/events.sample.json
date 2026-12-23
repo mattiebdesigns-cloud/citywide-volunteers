@@ -88,6 +88,7 @@
       "clearances_required": true,
       "group_friendly": false,
       "kid_friendly": null,
+      "note": "Email the coordinator first",
       "recurring": false,
       "recurrence_rule": null,
       "source_url": "https://tutoring.example.org/calendar",

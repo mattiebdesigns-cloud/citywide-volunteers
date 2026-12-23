@@ -200,7 +200,8 @@ export function prepareOpportunities(file: OpportunitiesFile, settings: SiteSett
 }
 
 /** Volunteer Team fields (decision 0020): true only when the file says true; blank words count as none. */
-function teamFields(e: Pick<Listing, "team_required" | "team_size" | "team_task">) {
+function teamFields(e: Pick<Listing, "team_required" | "team_size" | "team_task" | "note">) {
   const words = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
-  return { team_required: e.team_required === true, team_size: words(e.team_size), team_task: words(e.team_task) };
+  // The short note (owner, 2026-12-23) is tidied the same way: blank words count as none.
+  return { team_required: e.team_required === true, team_size: words(e.team_size), team_task: words(e.team_task), note: words(e.note) };
 }

@@ -109,6 +109,7 @@ The simpler card (owner, 2026-12-23, after mock-ups v3 to v13): the band shows o
 - The button is a native `<details>` summary: it opens with a finger, Enter or Space and a screen reader, and works without scripts. Screen readers hear "More info about" and the title in its own language (`listing.more_info_spoken`).
 - Looks: a white pill (`--color-on-band`) with the band's blue words (`--color-band`, 14.5:1 light, 12.1:1 dark) and a chevron that turns when open. The pill is 36 px tall with 14 px words (the owner's size, under the 16 px floor); its summary is 48 px tall to tap and sits over the card's link (`z-index: 2`). The focus ring is coral, on the pill.
 - Pass `moreLabel={t("listing.more_info")}`, `moreLabelSpoken={t("listing.more_info_spoken")}` and `address={e.address}`.
+- The listing's short note (`note` in the listing format; owner, 2026-12-23: "Don't lose any key detail, add it to a note at the bottom"), such as "40-hour training", is the last line under More info, after the pills, with the `info` icon and white words. Pass `note` and `noteLang` from `shownListing(e, lang).note`. The listing page shows it as the last line of "Before you go". A machine-translated note is marked with the page's language, and its original words are kept one tap away like a translated title.
 
 ```astro
 <ListingCard

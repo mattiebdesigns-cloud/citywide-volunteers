@@ -685,6 +685,50 @@ test("cards: the band shows the title, organization, time and area; 'More info' 
   }
 });
 
+test("cards and listing pages: a listing's short note is the last line under More info and the last line of 'Before you go' (owner, 2026-12-23)", () => {
+  const noted = sample.events.find((e) => typeof e.note === "string" && e.note.trim() !== "");
+  assert.ok(noted, "the sample has a listing with a note");
+  const plain = sample.events.find((e) => !e.note && !e.sensitive);
+  assert.ok(plain, "the sample has a listing without a note");
+  const b = build({}, (file) => {
+    const e = file.events.find((x) => x.id === noted.id)!;
+    e.machine_translations = { es: { note: "Escriba primero a la coordinación" } };
+  });
+  try {
+    for (const lang of ["en", "es"]) {
+      const html = b.read(`${lang}/index.html`);
+      const cardOf = (id: string) => {
+        const start = html.indexOf(`data-listing-id="${id}"`);
+        return html.slice(start, html.indexOf("</article>", start));
+      };
+      const card = cardOf(noted.id);
+      const more = card.slice(card.indexOf('<details class="card__more"'), card.indexOf("</details>"));
+      const line = more.match(/<p class="card__line card__note"[^>]*>([\s\S]*?)<\/p>/);
+      assert.ok(line, `${lang}: note line under More info`);
+      const want: string = lang === "es" ? "Escriba primero a la coordinación" : noted.note!;
+      assert.equal(decode(line[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(), want);
+      // Marked with its own language: the page's for a translation, the listing's otherwise.
+      assert.match(line[1], new RegExp(`<span lang="${lang === "es" ? "es" : noted.listing_language}"`));
+      // After the pills: the bottom of the card. Never above the button.
+      assert.ok(more.indexOf("card__pills") < more.indexOf("card__note"), `${lang}: after the pills`);
+      assert.ok(!card.slice(0, card.indexOf('<details class="card__more"')).includes("card__note"));
+      assert.ok(!cardOf(plain.id).includes("card__note"), `${lang}: no empty note line`);
+      // The listing page says it too, as the last line of "Before you go".
+      const page = b.read(`${lang}/listing/${noted.id}/index.html`);
+      const group = page.slice(page.indexOf('data-note-group="before"'));
+      assert.ok(page.includes('data-note-group="before"') && group.slice(0, group.indexOf("</section>")).includes(want), `${lang}: note on the listing page`);
+      // It is the group's last line, after the notes the tags give.
+      const items = group.slice(0, group.indexOf("</section>")).split('<li class="note-item');
+      assert.ok(items[items.length - 1].startsWith(" listing__note"), `${lang}: the note is the last line`);
+      assert.ok(!b.read(`${lang}/listing/${plain.id}/index.html`).includes("listing__note"));
+    }
+    // The Spanish listing page keeps the original words one tap away, like a translated title.
+    assert.ok(b.read(`es/listing/${noted.id}/index.html`).includes(noted.note!), "the original note is on the Spanish page");
+  } finally {
+    b.done();
+  }
+});
+
 test("Flexible page: a named opportunities file that is missing stops the build plainly", () => {
   assert.throws(
     () => build({ PV_OPPORTUNITIES: join(tmpdir(), "pv-no-such-folder", "opportunities.json") }),

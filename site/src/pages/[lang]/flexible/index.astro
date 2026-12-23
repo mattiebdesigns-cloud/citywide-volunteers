@@ -116,6 +116,8 @@ function facts(o: (typeof opportunities)[number]) {
                   moreLabel={t("listing.more_info")}
                   moreLabelSpoken={t("listing.more_info_spoken")}
                   address={o.address}
+                  note={shownListing(o, lang).note?.text}
+                  noteLang={shownListing(o, lang).note?.lang}
                   place={placeText(tr, o, settings)}
                   placeSpoken={placeSpoken(tr, o, settings)}
                   flexibleLabel={t("flexible.tag")}

@@ -207,6 +207,7 @@
     "original_language": "Se muestra en el idioma que usó la organización.",
     "original_text": "Texto original:",
     "original_title": "Título: {title}",
+    "original_note": "Nota: {note}",
     "show_original": "Ver el texto original",
     "translated_automatically": "Traducido automáticamente",
     "translated_note": "Una computadora tradujo este texto y puede tener errores. Consulte la página de la organización para ver los detalles exactos.",
