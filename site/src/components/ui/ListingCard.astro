@@ -285,7 +285,8 @@ const titleTail = external ? title.slice(titleHead.length) : "";
 
   .card__title {
     margin: 0 0 var(--space-2);
-    font-size: var(--text-lead);
+    /* 18 px, 2 px under --text-lead (owner, 2026-12-23). */
+    font-size: 1.125rem;
     line-height: var(--leading-tight);
   }
   .card__link {
@@ -329,12 +330,14 @@ const titleTail = external ? title.slice(titleHead.length) : "";
     color: var(--color-on-band-muted);
     font-size: var(--text-min);
   }
-  /* A repeating shift's "9 dates, 8 places": white and heavy, so it reads as a fact about the card. */
+  /* A repeating shift's "9 dates, 8 places": white, so it reads as a fact about the card.
+     14 px and regular weight (owner, 2026-12-23; it was 16 px and heavy). */
   .series-line {
     align-items: center;
     margin-top: var(--space-2);
     color: var(--color-on-band);
-    font-weight: var(--weight-heavy);
+    font-size: 0.875rem;
+    font-weight: var(--weight-normal);
   }
   /* Long organization names and fact lines wrap; nothing is cut off. */
   .card__host,
@@ -350,6 +353,10 @@ const titleTail = external ? title.slice(titleHead.length) : "";
     margin-top: 0.1em;
   }
 
+  /* Pills on a card are regular weight (owner, 2026-12-23); elsewhere they keep their own. */
+  .card__pills :global(.pill) {
+    font-weight: var(--weight-normal);
+  }
   .card__pills {
     display: flex;
     flex-wrap: wrap;

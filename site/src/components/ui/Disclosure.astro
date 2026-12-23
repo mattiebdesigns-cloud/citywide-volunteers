@@ -59,6 +59,10 @@ const { attached = false, open = false, class: className } = Astro.props;
     color: var(--color-primary);
     font-weight: var(--weight-strong);
   }
+  /* Under a card ("See all 17 dates and places"): regular weight (owner, 2026-12-23). */
+  .disclosure--attached > .disclosure__summary {
+    font-weight: var(--weight-normal);
+  }
   .disclosure__summary::-webkit-details-marker {
     display: none;
   }
