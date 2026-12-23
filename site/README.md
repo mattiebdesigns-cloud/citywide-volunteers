@@ -181,3 +181,17 @@ We use Astro 7 because it has the security fixes. Astro 7 brings two packages wh
 | `lightningcss` (CSS tool inside Vite) | MPL-2.0 | `astro.config.mjs` tells Vite to handle CSS with PostCSS and not to minify it. The CSS ships unminified (about 16 KB before compression). |
 
 If anything ever calls a stand-in, the build stops with an error naming the setting to keep (for lightningcss: `lightningcss.bundleAsync was called, but lightningcss is not installed ... Keep vite.css.transformer 'postcss' ...`). `npm test` checks that the stand-ins are installed and that the settings are in place.
+
+## Three packages held at patched versions
+
+Astro lists `svgo`, an SVG clean-up tool, as a dependency. The newest svgo (4.1.0) still asks for versions of `css-select`, `css-what` and `domutils` that have known security advisories (December 2026), and no fixed release exists in the version lines it asks for. `overrides` in `package.json` therefore holds each at its fixed release:
+
+| Package | svgo 4.1.0 would bring | Held at | Advisories fixed from |
+|---|---|---|---|
+| `css-select` | 6.0.0 | 7.0.0 | the first release that takes the fixed `css-what` and `domutils` |
+| `css-what` | 7.0.0 | 8.1.0 | 8.1.0 |
+| `domutils` | 3.2.2 | 4.1.2 | 4.1.0 (every release up to 4.0.2 is affected) |
+
+The site never runs this code: Astro loads svgo only when a site switches SVG clean-up on in its settings, and this one does not. The CI step `npm audit --audit-level=high` reads the lock file all the same, so the old versions failed it.
+
+Take these three lines out once svgo itself asks for fixed versions: remove them, run `npm install --package-lock-only --ignore-scripts`, and keep the change only if `npm audit` stays clean. Before switching SVG clean-up on, check svgo's output with these versions; svgo's authors have not tested the pairing.
