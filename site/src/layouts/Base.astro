@@ -106,7 +106,7 @@ const fallback = alternates[i18n.defaultLanguage];
     <SvgSprite />
     {/* First, so it stays the first stop for the Tab key now that the line below can hold a link (decision 0083). */}
     <a class="skip-link" href="#main">{tr.t("site.skip_to_content")}</a>
-    {testBuild && <TestBanner text={tr.t("site.test_version")} note={tr.t("site.footer_sources")} link={topLineLink(lang)} />}
+    {testBuild && <TestBanner link={topLineLink(lang)} />}
     <SiteHeader lang={lang} alternates={alternates} noStorage={noStorage} path={path} />
     <main id="main" tabindex="-1">
       <slot />

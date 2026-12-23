@@ -40,7 +40,7 @@ A city keeps its settings in its own private place. If they are in YAML, convert
 
 `npm run build:test` (or `PV_TEST_BUILD=1`) makes a build for trying things out:
 
-- a line at the top of every page that says the site is new and not finished ("New site. The calendar is open, and more features are coming."; decisions 0009 and 0083), with a link to the MLK Day of Service page on the days the header links to it;
+- a strip at the top of every page with a striped tape edge (decisions 0009 and 0084): on the days the header links to the MLK Day of Service page it holds a link to that page, and on other days the tape alone;
 - `noindex, nofollow` on every page;
 - a `robots.txt` that lets in only Facebook's link-preview bot (`facebookexternalhit`) and asks every other crawler to stay out (decision 0014).
 

@@ -338,8 +338,8 @@ test("test build open to search (decision 0081): every crawler in, site map, tru
       assert.equal(site[0]["@type"], "WebSite");
       assert.equal(site[0].name, name);
       assert.equal(site[0].url, `${URL_}/${lang}/`);
-      // Still a test version: the line at the top stays (the owner asked to be found, not to drop it).
-      assert.ok(decode(home).includes(tr.t("site.test_version")), `${lang} home keeps the test line`);
+      // Still a test version: the strip at the top stays (the owner asked to be found, not to drop it).
+      assert.match(home, /<div class="test-banner[^"]*"/, `${lang} home keeps the strip at the top`);
 
       // A plain listing: listed, with the facts search engines read for events.
       const page = b.read(`${lang}/listing/${plain.id}/index.html`);
@@ -846,13 +846,15 @@ test("header as before (1715dec): logo, About, languages; footer: calculator, Da
         assert.match(footer, new RegExp(`<button type="button" class="theme-switch[^"]*" aria-pressed="false" data-theme-toggle hidden[^>]*>[\\s\\S]*?${tr.t("site.theme_dark")}`));
         assert.ok(text(footer).includes(tr.t("site.footer_sources")), page);
       }
-      // A test build: the footer is back (calculator and switch); the sources line is in the banner instead.
+      // A test build: the footer is back (calculator and switch), without the sources line. The strip at the
+      // top holds no words of its own, no sources line and no sign (owner, 2026-12-23; decision 0084).
       const home = t.read(`${lang}/index.html`);
       const tf = home.slice(home.indexOf("<footer"), home.indexOf("</footer>"));
       assert.ok(home.includes("<footer") && text(tf).includes(calc));
       assert.ok(!text(tf).includes(tr.t("site.footer_sources")));
       const banner = home.match(/<div class="test-banner[^"]*"[^>]*>([\s\S]*?)<\/div>/)![1];
-      assert.ok(text(banner).includes(tr.t("site.footer_sources")));
+      assert.ok(!text(banner).includes(tr.t("site.footer_sources")), `${lang}: no sources line in the strip`);
+      assert.ok(!banner.includes("🚧") && !banner.includes("test-banner__icon"), `${lang}: no construction sign in the strip`);
       // The line's own link to the MLK Day of Service page, on the days the header links to it
       // (owner, 2026-12-15; decision 0083). The skip link stays the first stop for the Tab key.
       const mlkWin = mlkDays();
@@ -863,6 +865,12 @@ test("header as before (1715dec): logo, About, languages; footer: calculator, Da
         assert.ok(bannerLink[1].includes(`href="/${lang}/mlk-day/"`), `${lang}: the line links to the MLK page`);
         assert.equal(text(bannerLink[2]), tr.t("mlk.banner", weekendWords(tr.lang, mlkWin)), `${lang}: the link's words`);
         assert.doesNotMatch(text(bannerLink[2]), /mlk\.banner|[{}]/, `${lang}: no missing string or empty date`);
+        assert.equal(text(banner), text(bannerLink[2]), `${lang}: the strip holds the MLK link and nothing else`);
+        assert.match(home, /<div class="test-banner[^"]*"[^>]*role="note"/, `${lang}: the strip with the link is a note`);
+      } else {
+        // Outside the link's dates only the striped tape shows: no words, hidden from screen readers.
+        assert.equal(text(banner), "", `${lang}: the strip is empty outside the MLK dates`);
+        assert.match(home, /<div class="test-banner[^"]*test-banner--tape[^"]*"[^>]*aria-hidden="true"/, `${lang}: the tape alone is decoration`);
       }
       assert.ok(home.indexOf('class="skip-link') !== -1 && home.indexOf('class="skip-link') < home.indexOf('class="test-banner'), `${lang}: skip link before the line`);
       // By Date · Flexible Shifts · Team Shifts under the heading; the page you are on is not a link.
