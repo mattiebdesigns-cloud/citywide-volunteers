@@ -90,7 +90,7 @@ Line height 1.55 for body text, 1.25 for headings. Links are always underlined.
 | Filter chip on | Main colour fill | Check mark appears; `aria-pressed` |
 | Links | Main colour | Always underlined |
 | By Date / Flexible / Team bar | Bar in the test banner's colour with an ink outline; the page you are on is a band-navy chip with an ink ring | That chip is not a link and has no underline; `aria-current="page"` for screen readers |
-| Test build | Pale coral strip (dark rust in dark mode) | Striped edge, the 🚧 emoji and the words "Test version" |
+| Test build | Pale coral strip (dark rust in dark mode) | Striped edge |
 
 ## Components
 
@@ -145,7 +145,7 @@ A one-tap filter choice ("Evening", "No training needed"). Fills in and shows a 
 The plain boxed note on a business-led listing's detail page: `heading={tr.listName("host_types","business-led")} text={t("listing.business_led_note")}`.
 
 ### `TestBanner`
-The "Test version" strip at the top of every page of a test build (decision 0009). Show it only in test builds, for example when the build sets `PV_TEST_BUILD=1`. `text={t("site.test_version")}`. Its icon is the 🚧 construction sign emoji (owner 2026-11-10, in place of a drawn hard hat), the same size as the text, decorative (`aria-hidden`).
+The strip at the top of every page of a test build (decision 0009). Show it only in test builds, for example when the build sets `PV_TEST_BUILD=1`. Since decision 0084 (owner 2026-12-23) it has no words of its own and no sign: `link={topLineLink(lang)}` is the link to the MLK Day of Service page on the days that link shows, with the striped tape edge under it; on other days only the tape shows, hidden from screen readers.
 
 ### `Icon`
 Small line icons drawn for this project, listed in `icons.ts` (needs `SvgSprite` on the page). Always next to words, so they are hidden from screen readers.

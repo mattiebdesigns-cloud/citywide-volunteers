@@ -49,7 +49,7 @@ const config = { available: i18n.languages, fallback: i18n.defaultLanguage, home
   </head>
   <body>
     <SvgSprite />
-    {testBuild && <TestBanner text={tr.t("site.test_version")} link={topLineLink(i18n.defaultLanguage)} />}
+    {testBuild && <TestBanner link={topLineLink(i18n.defaultLanguage)} />}
     <main class="page">
       <h1>{tr.setting(settings.site.name)}</h1>
       <nav aria-label={tr.t("language.choose")}>

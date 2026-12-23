@@ -185,11 +185,11 @@ test("header logo: the lettering follows the tokens, so dark mode shows white an
   assert.equal(dark.get("--logo-volunteers"), "#f08a6c");
 });
 
-test("test-version notice: the 🚧 sign (owner, 2026-11-10), hidden from screen readers; text 3:1 or more in both modes", () => {
+test("strip at the top of a test build: no sign of any kind (owner, 2026-12-23); text 3:1 or more in both modes", () => {
   const html = readFileSync(join(out, "en/index.html"), "utf8");
   const banner = html.match(/<div class="test-banner[^"]*"[^>]*>([\s\S]*?)<\/div>/);
-  assert.ok(banner, "banner present in a test build");
-  assert.match(banner[1], /<span class="test-banner__icon"[^>]*aria-hidden="true"[^>]*>🚧<\/span>/);
+  assert.ok(banner, "strip present in a test build");
+  assert.doesNotMatch(banner[1], /🚧|test-banner__icon/, "the construction sign is gone (owner, 2026-12-23; decision 0084)");
   assert.doesNotMatch(banner[1], /#icon-hard-hat/, "the drawn hard hat is no longer used (owner)");
   assert.doesNotMatch(banner[1], /#icon-info/);
   for (const set of [light, dark]) assert.ok(contrast(set.get("--color-ink")!, set.get("--color-notice-bg")!) >= 3);

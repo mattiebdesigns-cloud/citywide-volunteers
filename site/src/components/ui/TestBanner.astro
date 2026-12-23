@@ -1,41 +1,42 @@
 ---
 /**
- * The "Test version" line at the very top of every page of a test build
- * (decision 0009). Striped edge plus words, so it is clear without colour.
- * The 🚧 construction sign (owner's choice, 2026-11-10, in place of a drawn hard hat),
- * decorative and hidden from screen readers: the words carry the meaning. Sized like
- * the old 20 px icon. The striped warning-tape edge stays as it was (owner).
+ * The strip at the very top of every page of a test build (decision 0009).
+ * Since the owner's request of 2026-12-23 (decision 0084) it holds no words of its
+ * own and no sign: only the link to the Martin Luther King Jr. Day of Service page
+ * on the days that link shows, and the striped warning-tape edge under it (owner).
+ * On other days only the tape shows, as decoration, hidden from screen readers.
  * Shown only when the build is a test build; the page decides.
  *
- * {isTestBuild && <TestBanner text={t("site.test_version")} note={t("site.footer_sources")} />}
- * `note` (owner, 2026-11-10): "Listings come from organizations' public calendars.",
- * moved here from the footer.
- * `link` (owner, 2026-12-15, decision 0083): one link on a line of its own, under the
- * words. The page decides when it shows (lib/site.ts, topLineLink).
+ * {isTestBuild && <TestBanner link={topLineLink(lang)} />}
+ * `link` (owner, 2026-12-15, decision 0083): one link. The page decides when it
+ * shows (lib/site.ts, topLineLink).
  */
 
 interface Props {
-  text: string;
-  /** A second sentence under the first, optional. */
-  note?: string;
-  /** One link on its own line under the words, optional. */
+  /** The one link in the strip, optional. Without it only the tape shows. */
   link?: { href: string; text: string };
 }
 
-const { text, note, link } = Astro.props;
+const { link } = Astro.props;
 ---
 
-<div class="test-banner" role="note">
-  <span class="test-banner__icon" aria-hidden="true">🚧</span>
-  <p>{text}{note && <span class="test-banner__note"> {note}</span>}{link && <span class="test-banner__more"> <a class="test-banner__link" href={link.href}>{link.text}</a></span>}</p>
-</div>
+{
+  link ? (
+    <div class="test-banner" role="note">
+      <p>
+        <a class="test-banner__link" href={link.href}>{link.text}</a>
+      </p>
+    </div>
+  ) : (
+    <div class="test-banner test-banner--tape" aria-hidden="true"></div>
+  )
+}
 
 <style>
   .test-banner {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2);
     padding: var(--space-2) var(--page-pad);
     background: var(--color-notice-bg);
     color: var(--color-ink);
@@ -50,25 +51,15 @@ const { text, note, link } = Astro.props;
       )
       6;
   }
+  /* No link today: the tape alone, with no band above it. */
+  .test-banner--tape {
+    padding: 0;
+  }
   .test-banner p {
     margin: 0;
   }
-  /* The same size as the 1.25rem (20 px) icon it replaces. */
-  .test-banner__icon {
-    flex: none;
-    font-size: 1.25rem;
-    line-height: 1;
-  }
-  /* The second sentence on its own line, in regular weight. */
-  .test-banner__note {
-    display: block;
-    font-weight: var(--weight-normal, 400);
-  }
-  /* The link on its own line, in the banner's own ink (14.3:1 light, 12.9:1 dark), */
+  /* The link in the strip's own ink (14.3:1 light, 12.9:1 dark), */
   /* underlined like every link and tall enough to tap. */
-  .test-banner__more {
-    display: block;
-  }
   .test-banner__link {
     display: inline-flex;
     align-items: center;
