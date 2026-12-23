@@ -97,6 +97,12 @@ BAD_LISTINGS = {
     "full listing with spots left": lambda e: e.update(spots_left=2, spots_total=10, full=True),
     "negative spots_left": lambda e: e.update(spots_left=-1, spots_total=10, full=False),
     "spots_total of 0": lambda e: e.update(spots_left=0, spots_total=0, full=False),
+    # The short note (owner, 2026-12-23): real words, at most 120 characters.
+    "empty note": lambda e: e.update(note=""),
+    "note over 120 characters": lambda e: e.update(note="x" * 121),
+    "translation of an unknown field": lambda e: e.update(
+        machine_translations={"es": {"org_name": "Despensa"}}
+    ),
     # Section (decision 0013; PROJECT.md 4).
     "section typed as a place name": lambda e: e.update(section="River Wards"),
     "section as an empty string": lambda e: e.update(section=""),
@@ -190,6 +196,13 @@ GOOD_LISTINGS = {
         machine_translations={"es": {"title": "Turno", "team_task": "cocinar la cena"}},
     ),
     "no translations yet": lambda e: e.update(machine_translations={}),
+    # The short note (owner, 2026-12-23): optional, so older files still pass.
+    "note left out": lambda e: e.pop("note", None),
+    "note null": lambda e: e.update(note=None),
+    "note with its translation": lambda e: e.update(
+        note="40-hour training",
+        machine_translations={"es": {"note": "Capacitación de 40 horas"}},
+    ),
 }
 
 

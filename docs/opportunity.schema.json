@@ -111,6 +111,9 @@
     "team_task": {
       "$ref": "urn:citywide-volunteers:schema:event#/properties/team_task"
     },
+    "note": {
+      "$ref": "urn:citywide-volunteers:schema:event#/properties/note"
+    },
     "kid_friendly": {
       "$ref": "urn:citywide-volunteers:schema:event#/properties/kid_friendly"
     },
@@ -170,6 +173,10 @@
             "minLength": 1
           },
           "commitment": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
             "type": "string",
             "minLength": 1
           }

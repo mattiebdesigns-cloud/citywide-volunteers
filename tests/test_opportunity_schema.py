@@ -97,6 +97,7 @@ def test_fields_are_the_ones_decisions_0018_0020_0035_0036_and_0060_name():
         + MAP_FIELDS
         + FAVORITE_FIELDS
         + ["machine_translations", "kid_friendly"]
+        + ["note"]  # the short note (owner, 2026-12-23), same as in a listing
     )
     assert "series_id" not in schema["properties"]
     assert sorted(schema["required"]) == sorted(DECISION_0018_FIELDS)

@@ -17,7 +17,8 @@
  * organization, the date and time and the area. "More info" is a native
  * <details>, so it opens with a finger, the keyboard and a screen reader and
  * works without scripts. It opens the rest: the street address, the fact
- * lines, a repeating shift's "9 dates, 8 places" and the pills. A series
+ * lines, a repeating shift's "9 dates, 8 places", the pills and, at the
+ * bottom, the listing's short note ("40-hour training"). A series
  * card's "See all dates" list under the card shows only while it is open.
  *
  * Every word is passed in, already translated (site/src/i18n/). The whole
@@ -97,6 +98,10 @@ interface Props {
    * how to join (decision 0066 item 5; owner Q275 (a)). Already translated.
    */
   notes?: Array<{ kind: "before" | "who"; icon: IconName; label: string }>;
+  /** The listing's short note, such as "40-hour training" (owner, 2026-12-23): the last line under "More info". Leave out when there is none. */
+  note?: string;
+  /** The note's language (its own, or the page's for a machine translation). */
+  noteLang?: string;
   /** A repeating shift's "9 dates, 8 places" line, after the place and fact lines (decision 0066 item 3). */
   seriesLine?: string;
   /** The title links to the organization's own page, not ours. */
@@ -137,6 +142,8 @@ const {
   teamLabel,
   facts = [],
   notes = [],
+  note,
+  noteLang,
   seriesLine,
   external = false,
   describedBy,
@@ -254,6 +261,14 @@ const titleTail = external ? title.slice(titleHead.length) : "";
           {type && typeLabel && <Pill kind="type" value={type} label={typeLabel} tone="on-band" />}
           {businessLabel && <Pill kind="business" label={businessLabel} tone="on-band" />}
         </div>
+        {
+          note && (
+            <p class="card__line card__note">
+              <Icon name="info" />
+              <span lang={noteLang}>{note}</span>
+            </p>
+          )
+        }
       </div>
     </details>
   </div>
@@ -386,8 +401,14 @@ const titleTail = external ? title.slice(titleHead.length) : "";
   .card__host {
     text-align: center;
   }
-  .card__address {
+  .card__address,
+  .card__note {
     overflow-wrap: anywhere;
+  }
+  /* The listing's short note: the last line under "More info", white like the dates line. */
+  .card__note {
+    margin: var(--space-3) 0 0;
+    color: var(--color-on-band);
   }
 
   /* "More info": a white pill on the right of the band, blue words and arrow (owner, 2026-12-23).

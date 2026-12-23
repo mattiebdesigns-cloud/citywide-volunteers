@@ -190,6 +190,19 @@ Published tips from earlier volunteers can be tied to a place, so a tip stays us
 - A sensitive listing gets a `place_id` the same way as any other.
 - A flexible opportunity gets one too, when it has an `org_id` and an address.
 
+### Note (optional)
+
+A short note that no tag on the card carries, for example "40-hour training", "Orientation on your first day" or "Email first". The site shows it at the bottom of the card, under More info, and on the listing page.
+
+| Field | Type | Notes |
+|---|---|---|
+| note | text or null | At most 120 characters, in the listing's language |
+
+- Written by whoever keeps the listings, for hand-entered listings. A scraper never fills it.
+- Do not repeat what a tag already says ("Apply first", "Training required", "Background checks required", "Ages 18 and up"). Set the listing's fields for those.
+- Optional, so older files still pass. Leave it out or write null when there is none.
+- Flexible opportunities can carry it too.
+
 ### Machine translations (optional)
 
 On a page in another language, the site shows the organization's own words machine translated, labeled "Translated automatically", with the original one tap away (decision 0036). The pipeline adds them after the run.
@@ -199,7 +212,7 @@ On a page in another language, the site shows the organization's own words machi
 ```
 
 - Keyed by a language code: two or three lowercase letters, for example `es`.
-- Each language holds at least one of `title` and `team_task`, never empty text. A flexible opportunity may also hold `commitment`.
+- Each language holds at least one of `title`, `team_task` and `note`, never empty text. A flexible opportunity may also hold `commitment`.
 - Never holds the organization's name, the address or any other field. Those always stay as the organization wrote them.
 - Left out (or `{}`) when nothing is translated. The original `title` and `team_task` are never replaced.
 
@@ -228,7 +241,8 @@ If the source does not say, record that it does not say. Each field has exactly 
 - A listing with a `series_id` must have `recurring: true`; `org_id` and `series_id`, when not null, must have their fixed shape (`o-` or `s-` and 16 lowercase hex characters).
 - A listing with `full: true` must have `spots_left` of 0 or null.
 - `lat`, `lon` and `approximate` come together or not at all, and `lat` and `lon` are in range.
-- `machine_translations` holds only `title` and `team_task` (plus `commitment` for a flexible opportunity), under language codes.
+- `machine_translations` holds only `title`, `team_task` and `note` (plus `commitment` for a flexible opportunity), under language codes.
+- `note`, when not null, is 1 to 120 characters.
 - Dates must include a UTC offset (`Z` or `-04:00`).
 - `area`, and `section`, `cause`, `host_type`, `faith_tradition` and each `activity` when not null, must look like an id: lowercase letters, digits and hyphens. Whether it is on the city's lists is checked against the city's settings file, not here.
 - `activity`, when not null, lists at least one id and no id twice.

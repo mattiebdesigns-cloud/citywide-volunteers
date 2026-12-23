@@ -25,6 +25,7 @@ const lines = [
   shown.title.translated ? { parts: splitAround(t("listing.original_title"), "title"), text: shown.title } : null,
   item.team_required && shown.team_task?.translated ? { parts: splitAround(t("teams.task"), "task"), text: shown.team_task } : null,
   shown.commitment?.translated ? { parts: splitAround(t("flexible.commitment"), "commitment"), text: shown.commitment } : null,
+  shown.note?.translated ? { parts: splitAround(t("listing.original_note"), "note"), text: shown.note } : null,
 ].filter((x) => x !== null);
 ---
 

@@ -1,7 +1,7 @@
 // Which words a listing shows in a page's language (decision 0036; PROJECT.md 2 and 5).
 //
 // The pipeline may add `machine_translations` to a listing: the organization's
-// own text (title, team task, time asked) translated by machine, by language
+// own text (title, team task, time asked) and the listing's note translated by machine, by language
 // code, for example `{ es: { title: "Turno de voluntariado en la cocina" } }`.
 // On a page in that language the translation is shown, marked with its own
 // language and labeled "Translated automatically", and the original is shown
@@ -16,7 +16,7 @@
 // language in the settings file, and this helper picks the page's language.
 
 /** The listing fields that may carry a machine translation. */
-export type ListingTextField = "title" | "team_task" | "commitment";
+export type ListingTextField = "title" | "team_task" | "commitment" | "note";
 
 /** `machine_translations` in the event format, by language code. */
 export type MachineTranslations = Record<string, Partial<Record<ListingTextField, string>>>;
@@ -26,6 +26,8 @@ export interface HasListingText {
   title: string;
   team_task?: string | null;
   commitment?: string | null;
+  /** The listing's short note (owner, 2026-12-23), written by whoever keeps the listings. */
+  note?: string | null;
   machine_translations?: MachineTranslations | null;
 }
 
@@ -62,6 +64,7 @@ export function shownListing(item: HasListingText, lang: string) {
   const title = listingText(item, "title", lang)!;
   const team_task = listingText(item, "team_task", lang);
   const commitment = listingText(item, "commitment", lang);
-  const translated = [title, team_task, commitment].some((s) => s?.translated);
-  return { title, team_task, commitment, translated };
+  const note = listingText(item, "note", lang);
+  const translated = [title, team_task, commitment, note].some((s) => s?.translated);
+  return { title, team_task, commitment, note, translated };
 }

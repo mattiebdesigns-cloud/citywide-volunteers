@@ -49,6 +49,8 @@ export interface Listing {
   team_size?: string | null;
   /** What the team does, in the organization's own words, or null. */
   team_task?: string | null;
+  /** A short note no tag carries, such as "40-hour training" (owner, 2026-12-23). Optional; null when none. */
+  note?: string | null;
   spots_left?: number | null;
   spots_total?: number | null;
   full?: boolean;
@@ -111,6 +113,7 @@ export interface Opportunity
     | "team_required"
     | "team_size"
     | "team_task"
+    | "note"
     | "lat"
     | "lon"
     | "approximate"

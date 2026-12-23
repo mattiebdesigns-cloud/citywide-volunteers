@@ -47,3 +47,17 @@ test("a listing written in the page's language is never replaced", () => {
   const spanish = { ...listing, listing_language: "es-US", machine_translations: { es: { title: "otra cosa" } } };
   assert.equal(listingText(spanish, "title", "es")!.text, "Kitchen volunteer shift");
 });
+
+test("the listing's short note is translated like the title (owner, 2026-12-23)", () => {
+  const noted = { ...listing, note: "40-hour training", machine_translations: { es: { note: "Capacitación de 40 horas" } } };
+  assert.deepEqual(listingText(noted, "note", "es"), {
+    text: "Capacitación de 40 horas",
+    lang: "es",
+    translated: true,
+    original: "40-hour training",
+    originalLang: "en",
+  });
+  assert.equal(shownListing(noted, "es").translated, true, "a translated note counts as translated text");
+  assert.equal(shownListing(noted, "en").note!.text, "40-hour training");
+  assert.equal(shownListing(listing, "en").note, null, "no note, nothing to show");
+});

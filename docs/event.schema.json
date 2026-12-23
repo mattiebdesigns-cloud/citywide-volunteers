@@ -166,6 +166,12 @@
       "type": ["string", "null"],
       "minLength": 1
     },
+    "note": {
+      "description": "A short note that no tag on the card carries, for example \"40-hour training\" or \"Email first\". Written by whoever keeps the listings, in the listing's language. null or left out when there is none. The site shows it at the bottom of the card and on the listing page.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 120
+    },
     "kid_friendly": {
       "description": "Whether children can come (decision 0082). \"org\": the organization says children are welcome (all ages, families welcome, kids with an adult), or its min_age is under the city's child age (13 in the example city). \"teen\": min_age is from that child age up to below the city's adult age (13 to 17 in the example city). \"assumed\": our guess from the kind of work (for example tree planting, a community garden or a farm) when the organization says nothing either way; never on a sensitive listing. null: not tagged (adults only, a min_age at or above the adult age, or nothing known). The organization's own words always win over our guess; when unclear, null. The ages and the words come from the city's settings file. Optional so older files still validate; new output should always write it.",
       "enum": ["org", "assumed", "teen", null]
@@ -256,7 +262,8 @@
         "additionalProperties": false,
         "properties": {
           "title": { "type": "string", "minLength": 1 },
-          "team_task": { "type": "string", "minLength": 1 }
+          "team_task": { "type": "string", "minLength": 1 },
+          "note": { "type": "string", "minLength": 1 }
         }
       }
     }
