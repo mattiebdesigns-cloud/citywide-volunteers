@@ -174,6 +174,26 @@ export function cardNotes(
   return out;
 }
 
+/** The card's two-state box: "go" (Just sign up) or "prep" (Prep first). */
+export type CardStart = { state: "go" | "prep"; label: string };
+
+/**
+ * The box at the bottom left of a card (owner, 2026-12-23, mock-ups v14 to
+ * v19): "Prep first" when something comes before the first shift (an
+ * application, required training, required background checks, or a listing
+ * whose way to join is not known, so the organizer has to be asked first);
+ * "Just sign up" otherwise. A minimum age or a short note is not a step.
+ * The pills under "More info" still say which it is.
+ */
+export function cardStart(
+  tr: Translator,
+  e: Pick<NoteFields, "join_method" | "training_required" | "clearances_required">,
+): CardStart {
+  const prep =
+    e.join_method === "application" || e.join_method === "unknown" || e.training_required === true || e.clearances_required === true;
+  return prep ? { state: "prep", label: tr.t("listing.start_prep") } : { state: "go", label: tr.t("listing.start_go") };
+}
+
 /** One note on a listing page; `needs` is the asterisk list under "Apply on host's site". */
 export type PageNote = { key: string; icon: IconName; label: string; hint?: string; needs?: string[] };
 

@@ -64,6 +64,15 @@
   --note-check-edge: #a8432b;      /* rust (= notice border). 5.2:1 on its bg, 5.7:1 on paper */
   --note-check-on-band: #f08a6c;   /* coral, 5.9:1 on the band */
 
+  /* The card's "Just sign up" / "Prep first" box (owner, 2026-12-23, mock-ups
+     v14 to v19). Never colour alone: the words say the state. The dot is
+     decoration. The same in both modes, because the band is dark in both. */
+  --start-ink: #17202e;            /* the words: 12.2:1 on go, 12.6:1 on prep */
+  --start-go-bg: #cfe5c8;          /* pale green. 10.9:1 on the band */
+  --start-go-dot: #3f9a52;
+  --start-prep-bg: #f7e2a8;        /* pale yellow. 11.3:1 on the band */
+  --start-prep-dot: #d99a00;
+
   /* Focus ring: dark outline with a white inner ring, visible on every background */
   --color-focus: #17202e;
   --color-focus-inner: #ffffff;
@@ -206,6 +215,13 @@
     --note-check-bg: #3a2420;        /* text 12.9:1 */
     --note-check-edge: #f0937a;      /* 6.3:1 on its bg, 7.8:1 on paper */
     --note-check-on-band: #f08a6c;   /* 4.9:1 on the band */
+
+    /* The card's "Just sign up" / "Prep first" box: as in the light set */
+    --start-ink: #17202e;
+    --start-go-bg: #cfe5c8;          /* 9.1:1 on the band */
+    --start-go-dot: #3f9a52;
+    --start-prep-bg: #f7e2a8;        /* 9.4:1 on the band */
+    --start-prep-dot: #d99a00;
 
     /* Focus: a white ring with a dark inner ring */
     --color-focus: #ffffff;          /* 18.0:1 on paper, 15.7:1 on surface, 12.1:1 on band */

@@ -22,7 +22,7 @@ import WishForm from "../../../components/WishForm.astro";
 import MapView from "../../../components/MapView.astro";
 import { mapAttrs } from "../../../lib/map-build.ts";
 import { languagePaths, paths, siteData, translator } from "../../../lib/site.ts";
-import { cardNotes, cardSearchText, placeSpoken, placeText, type CardFact } from "../../../lib/words.ts";
+import { cardNotes, cardStart, cardSearchText, placeSpoken, placeText, type CardFact } from "../../../lib/words.ts";
 import { kidAttr, kidValue } from "../../../lib/kid.ts";
 import { listingText, shownListing } from "../../../i18n/listing-text.ts";
 
@@ -125,6 +125,7 @@ function facts(o: (typeof opportunities)[number]) {
                   notes={cardNotes(tr, o)}
                   cause={o.cause}
                   joinMethod={o.join_method}
+                  start={cardStart(tr, o)}
                   joinLabel={t(`filters.join.${o.join_method}`)}
                   headingLevel={2}
                 />
