@@ -44,9 +44,15 @@ interface Props {
    * found", the contact form's thank-you page.
    */
   noindex?: boolean;
+  /**
+   * The page search engines should list in this page's place, as a path.
+   * Only the front door uses it: it names the default language's home page
+   * (decisions 0081 and 0088). Every other page is its own true address.
+   */
+  canonicalPath?: string;
 }
 
-const { lang, title, alternates, path, noStorage = false, mapCredits = false, description, noindex = false } = Astro.props;
+const { lang, title, alternates, path, noStorage = false, mapCredits = false, description, noindex = false, canonicalPath } = Astro.props;
 const { testBuild, openToSearch, siteUrl, settings, listings, i18n } = siteData();
 // Every listing in this build and when it is over, so the browser can clear
 // saved shifts that have ended (owner, Q32). Ids are letters, digits, - and _.
@@ -90,7 +96,7 @@ const fallback = alternates[i18n.defaultLanguage];
     <meta name="description" content={description ?? tr.t("site.description")} />
     {hidden ? <meta name="robots" content="noindex, nofollow" /> : noindex && <meta name="robots" content="noindex" />}
     {/* The page's one true address, so copies with extra words in the address count as this page. */}
-    {siteUrl && !hidden && !noindex && <link rel="canonical" href={siteUrl + path} />}
+    {siteUrl && !hidden && !noindex && <link rel="canonical" href={siteUrl + (canonicalPath ?? path)} />}
     {/* Decision 0033: with the account pages on, both sites send no referrer. */}
     <meta name="referrer" content={accountsUrl(settings) ? "no-referrer" : "strict-origin-when-cross-origin"} />
     <PreviewTags lang={lang} path={path} />
